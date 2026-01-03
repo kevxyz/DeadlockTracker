@@ -1,0 +1,34 @@
+{
+  "apollo": {
+    "nombre": "Apollo",
+    "acento": "#d1504c"
+  },
+  "drifter": {
+    "nombre": "Drifter",
+    "acento": "#ea2c2c"
+  },
+  "dynamo": {
+    "nombre": "Dynamo",
+    "acento": "#d1704f"
+  },
+  "haze": {
+    "nombre": "Haze",
+    "acento": "#d16418"
+  },
+  "ivy": {
+    "nombre": "Ivy",
+    "acento": "#8645d3"
+  },
+  "kelvin": {
+    "nombre": "Kelvin",
+    "acento": "#549bd1"
+  },
+  "mirage": {
+    "nombre": "Mirage",
+    "acento": "#d16360"
+  },
+  "warden": {
+    "nombre": "Warden",
+    "acento": "#5873d1"
+  }
+}
