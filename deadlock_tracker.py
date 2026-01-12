@@ -256,3 +256,260 @@ def sync_player(conn, player, fetch):
     except ApiError as err:
         print(f"Aviso: no se pudieron actualizar los nombres de héroes ({err})", file=sys.stderr)
     set_default_player(conn, account_id)
+    return account_id, len(rows), new_ids
+
+
+# ---------------------------------------------------------------------- Stats
+def _avg(rows, key):
+    vals = [r[key] for r in rows if r[key] is not None]
+    return sum(vals) / len(vals) if vals else None
+
+
+def streak(decided: list):
+    """Racha actual sobre partidas con resultado, de la más nueva a la más vieja."""
+    if not decided:
+        return None, 0
+    first, n = decided[0]["won"], 0
+    for r in decided:
+        if r["won"] != first:
+            break
+        n += 1
+    return ("W" if first else "L"), n
+
+
+def summarize(rows: list) -> dict:
+    """Estadísticas de una lista de partidas ordenada de la más nueva a la más vieja."""
+    decided = [r for r in rows if r["won"] is not None]
+    wins = sum(r["won"] for r in decided)
+    k = sum(r["kills"] or 0 for r in rows)
+    d = sum(r["deaths"] or 0 for r in rows)
+    a = sum(r["assists"] or 0 for r in rows)
+    times = [r["start_time"] for r in rows if r["start_time"] is not None]
+    return {
+        "matches": len(rows),
+        "wins": wins,
+        "losses": len(decided) - wins,
+        "win_rate": wins / len(decided) if decided else None,
+        "kda": (k + a) / max(d, 1) if rows else None,  # (K+A)/D, con D mínimo 1
+        "avg_kills": _avg(rows, "kills"),
+        "avg_deaths": _avg(rows, "deaths"),
+        "avg_assists": _avg(rows, "assists"),
+        "avg_duration_s": _avg(rows, "duration_s"),
+        "avg_net_worth": _avg(rows, "net_worth"),
+        "avg_last_hits": _avg(rows, "last_hits"),
+        "avg_denies": _avg(rows, "denies"),
+        "abandons": sum(1 for r in rows if (r["abandoned_time_s"] or 0) > 0),
+        "streak": streak(decided),
+        "form": "".join("W" if r["won"] else "L" for r in decided[:10]),
+        "first_ts": min(times) if times else None,
+        "last_ts": max(times) if times else None,
+    }
+
+
+def by_hero(rows: list, names: dict) -> list:
+    groups: dict = {}
+    for r in rows:
+        groups.setdefault(r["hero_id"], []).append(r)
+    out = []
+    for hero_id, rs in groups.items():
+        label = "?" if hero_id is None else names.get(hero_id, f"Hero {hero_id}")
+        out.append({"hero_id": hero_id, "hero": label, **summarize(rs)})
+    out.sort(key=lambda h: (-h["matches"], -(h["win_rate"] or 0)))
+    return out
+
+
+# ----------------------------------------------------------------- Formatting
+def fmt(x, spec: str) -> str:
+    return "-" if x is None else format(x, spec)
+
+
+def fmt_pct(x) -> str:
+    return "-" if x is None else f"{x * 100:.1f}%"
+
+
+def fmt_dur(seconds) -> str:
+    if seconds is None:
+        return "-"
+    m, s = divmod(int(round(seconds)), 60)
+    return f"{m}:{s:02d}"
+
+
+def fmt_ts(ts) -> str:
+    return "-" if ts is None else datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M")
+
+
+def table(headers: list, rows: list, align=None) -> str:
+    align = align or "<" * len(headers)
+    widths = [max(len(str(c)) for c in col) for col in zip(headers, *rows)]
+
+    def line(cells):
+        return "  ".join(f"{str(c):{a}{w}}" for c, a, w in zip(cells, align, widths)).rstrip()
+
+    return "\n".join([line(headers), "  ".join("-" * w for w in widths)] + [line(r) for r in rows])
+
+
+def print_matches(rows: list, names: dict) -> None:
+    result = {1: "W", 0: "L"}
+    body = [
+        [
+            fmt_ts(r["start_time"]),
+            "?" if r["hero_id"] is None else names.get(r["hero_id"], f"Hero {r['hero_id']}"),
+            result.get(r["won"], "?"),
+            "/".join("-" if r[k] is None else str(r[k]) for k in ("kills", "deaths", "assists")),
+            fmt_dur(r["duration_s"]),
+            fmt(r["net_worth"], ","),
+        ]
+        for r in rows
+    ]
+    print(table(["Fecha", "Héroe", "Res", "K/D/A", "Duración", "Souls"], body, align="<<<<>>"))
+
+
+# ------------------------------------------------------------------- Commands
+def _no_data() -> int:
+    print("No hay partidas guardadas para ese filtro. Correr primero: deadlock_tracker.py sync <jugador>")
+    return 0
+
+
+def cmd_stats(conn, account_id: int, days) -> int:
+    rows = load_matches(conn, account_id, days)
+    if not rows:
+        return _no_data()
+    s = summarize(rows)
+    scope = f"últimos {days} días" if days else "historial guardado"
+    period = f"{fmt_ts(s['first_ts'])[:10]} -> {fmt_ts(s['last_ts'])[:10]}"
+    kind, n = s["streak"]
+    print(f"Jugador {account_id} - {s['matches']} partidas ({scope}, {period})")
+    print(
+        f"Win rate : {fmt_pct(s['win_rate'])}  ({s['wins']}W-{s['losses']}L)"
+        + (f"  racha: {n}{kind}" if kind else "")
+    )
+    print(
+        f"KDA      : {fmt(s['kda'], '.2f')}  (K {fmt(s['avg_kills'], '.1f')} / "
+        f"D {fmt(s['avg_deaths'], '.1f')} / A {fmt(s['avg_assists'], '.1f')} por partida)"
+    )
+    print(
+        f"Promedio : duración {fmt_dur(s['avg_duration_s'])} | net worth {fmt(s['avg_net_worth'], ',.0f')}"
+        f" | last hits {fmt(s['avg_last_hits'], '.0f')} | denies {fmt(s['avg_denies'], '.1f')}"
+    )
+    if s["form"]:
+        print(f"Forma    : {' '.join(s['form'])}  (últimas {len(s['form'])})")
+    if s["abandons"]:
+        print(f"Abandonos: {s['abandons']}")
+    return 0
+
+
+def cmd_heroes(conn, account_id: int, days, min_games: int) -> int:
+    rows = load_matches(conn, account_id, days)
+    heroes = [h for h in by_hero(rows, hero_names(conn)) if h["matches"] >= min_games]
+    if not heroes:
+        return _no_data()
+    body = [
+        [
+            h["hero"],
+            h["matches"],
+            fmt_pct(h["win_rate"]),
+            fmt(h["kda"], ".2f"),
+            f"{fmt(h['avg_kills'], '.1f')}/{fmt(h['avg_deaths'], '.1f')}/{fmt(h['avg_assists'], '.1f')}",
+        ]
+        for h in heroes
+    ]
+    print(table(["Héroe", "Partidas", "Win%", "KDA", "K/D/A prom."], body, align="<>>>>"))
+    return 0
+
+
+def cmd_recent(conn, account_id: int, n: int) -> int:
+    rows = load_matches(conn, account_id)[:n]
+    if not rows:
+        return _no_data()
+    print_matches(rows, hero_names(conn))
+    return 0
+
+
+def cmd_watch(conn, account_id: int, fetch, interval: int) -> int:
+    interval = max(interval, 60)  # no abusar de la API
+    print(f"Vigilando {account_id}: sync cada {interval}s. Ctrl+C para salir.")
+    try:
+        while True:
+            try:
+                _, _, new_ids = sync_player(conn, account_id, fetch)
+                if new_ids:
+                    new_set = set(new_ids)
+                    fresh = [r for r in load_matches(conn, account_id) if r["match_id"] in new_set]
+                    print(f"\n{datetime.now():%H:%M} - {len(new_ids)} partida(s) nueva(s):")
+                    print_matches(fresh[:10], hero_names(conn))
+            except ApiError as err:
+                print(f"Aviso: {err}", file=sys.stderr)
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        print()
+    return 0
+
+
+# ------------------------------------------------------------------------ CLI
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="deadlock_tracker", description="Tracker de partidas de Deadlock")
+    p.add_argument("--db", default=os.environ.get("DEADLOCK_DB", "deadlock.db"), help="archivo SQLite")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("sync", help="bajar partidas nuevas y guardarlas")
+    s.add_argument("player", help="account_id, SteamID64, [U:1:N] o URL /profiles/<steamid64>")
+
+    def player_opt(sp, days=False):
+        sp.add_argument("--player", help="jugador (por defecto, el último sincronizado)")
+        if days:
+            sp.add_argument("--days", type=int, help="solo los últimos N días")
+
+    s = sub.add_parser("stats", help="resumen general")
+    player_opt(s, days=True)
+    s = sub.add_parser("heroes", help="estadísticas por héroe")
+    player_opt(s, days=True)
+    s.add_argument("--min-games", type=int, default=1, help="mínimo de partidas por héroe")
+    s = sub.add_parser("recent", help="últimas partidas")
+    player_opt(s)
+    s.add_argument("-n", type=int, default=15, help="cuántas mostrar")
+    s = sub.add_parser("watch", help="sync periódico, avisa partidas nuevas")
+    player_opt(s)
+    s.add_argument("--interval", type=int, default=600, help="segundos entre syncs (mínimo 60)")
+    return p
+
+
+def _player(conn, arg):
+    if arg:
+        return to_account_id(arg)
+    account_id = default_player(conn)
+    if account_id is None:
+        raise ValueError("No hay jugador guardado: correr 'sync <jugador>' o pasar --player.")
+    return account_id
+
+
+def main(argv=None, fetch=None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+    args = build_parser().parse_args(argv)
+    fetch = fetch or default_fetch()
+    conn = connect(args.db)
+    try:
+        if args.cmd == "sync":
+            account_id, n_api, new_ids = sync_player(conn, args.player, fetch)
+            print(
+                f"Jugador {account_id}: la API devolvió {n_api} partidas, {len(new_ids)} nuevas. "
+                f"Guardadas: {count_matches(conn, account_id)}."
+            )
+            return 0
+        account_id = _player(conn, args.player)
+        if args.cmd == "stats":
+            return cmd_stats(conn, account_id, args.days)
+        if args.cmd == "heroes":
+            return cmd_heroes(conn, account_id, args.days, args.min_games)
+        if args.cmd == "recent":
+            return cmd_recent(conn, account_id, args.n)
+        return cmd_watch(conn, account_id, fetch, args.interval)
+    except (ApiError, ValueError) as err:
+        print(f"Error: {err}", file=sys.stderr)
+        return 1
+    finally:
+        conn.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
