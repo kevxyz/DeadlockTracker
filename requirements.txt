@@ -1,0 +1,2 @@
+streamlit>=1.50
+# tests: pip install pytest
