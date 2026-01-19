@@ -111,6 +111,19 @@ def test_destacado_lleva_acento_y_datos():
     assert "--acento:" in html_ and "12 partidas, 58.3% de victorias" in html_
 
 
+def test_titulo_lleva_portada_tracker_y_detalle_opcional():
+    titulo = ds.titulo_html("Jugador 1, todo el historial")
+    assert "Tracker de partidas" in titulo and "Jugador 1, todo el historial" in titulo
+    assert "encabezado-detalle" not in ds.titulo_html()
+    assert ds.ENCABEZADO.is_file() and ds.ENCABEZADO.read_bytes()[8:12] == b"WEBP"
+    assert 'class="marca-imagen"' in titulo
+
+
+def test_fondo_con_degrade_y_texto_legible():
+    assert "radial-gradient" in ds.FONDO_PAGINA and "linear-gradient" in ds.FONDO_PAGINA
+    assert contraste(ds.CREMA_SUAVE, "#2b3d3a") >= 4.5 and contraste(ds.CREMA, "#2b3d3a") >= 4.5
+
+
 def test_dashboard_compila_sin_streamlit():
     ast.parse((RAIZ / "dashboard.py").read_text(encoding="utf-8"))
 

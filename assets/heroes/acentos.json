@@ -30,5 +30,57 @@
   "warden": {
     "nombre": "Warden",
     "acento": "#5873d1"
+  },
+  "calico": {
+    "nombre": "Calico",
+    "acento": "#5f5dd1"
+  },
+  "doorman": {
+    "nombre": "Doorman",
+    "acento": "#d1688a"
+  },
+  "grey-talon": {
+    "nombre": "Grey Talon",
+    "acento": "#41d165"
+  },
+  "lash": {
+    "nombre": "Lash",
+    "acento": "#3162d1"
+  },
+  "mina": {
+    "nombre": "Mina",
+    "acento": "#d10303"
+  },
+  "mo-krill": {
+    "nombre": "Mo & Krill",
+    "acento": "#d18519"
+  },
+  "paradox": {
+    "nombre": "Paradox",
+    "acento": "#677ed1"
+  },
+  "rem": {
+    "nombre": "Rem",
+    "acento": "#5458d1"
+  },
+  "seven": {
+    "nombre": "Seven",
+    "acento": "#d1592a"
+  },
+  "sinclair": {
+    "nombre": "Sinclair",
+    "acento": "#a8d1bd"
+  },
+  "vindicta": {
+    "nombre": "Vindicta",
+    "acento": "#5ea8d1"
+  },
+  "viscous": {
+    "nombre": "Viscous",
+    "acento": "#15d11b"
+  },
+  "vyper": {
+    "nombre": "Vyper",
+    "acento": "#d1934c"
   }
 }

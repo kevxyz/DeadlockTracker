@@ -22,14 +22,21 @@ from functools import lru_cache
 from pathlib import Path
 
 CARPETA_HEROES = Path(__file__).resolve().parent / "assets" / "heroes"
+ENCABEZADO = Path(__file__).resolve().parent / "assets" / "encabezado.webp"  # la portada de Deadlock, a todo el ancho
 
 # Tonos del juego (los cinco de la paleta de referencia).
 FONDO = "#222021"        # página y gráficos
-SUPERFICIE = "#2f4442"   # barra lateral y tarjetas
+SUPERFICIE = "#2f4442"   # barra de controles y tarjetas
 LINEA = "#3f5d4d"        # separadores, rejilla y pistas
 SALVIA = "#72947f"       # acento de la interfaz
 CREMA = "#efdebf"        # texto principal
 CREMA_SUAVE = "#bfb8a0"  # texto secundario: crema al 75 % sobre superficie
+
+# Fondo de página: un resplandor salvia arriba a la izquierda, como el verde de la portada, y el carbón del juego
+FONDO_PAGINA = (
+    "radial-gradient(90rem 34rem at 12% -8%,rgba(114,148,127,.28),transparent 70%),"
+    "linear-gradient(180deg,#2b3d3a 0,#222021 34rem),#222021"
+)
 
 # Colores de datos, en orden fijo. Sacados de los renders.
 DATO = "#17a2b0"         # ranura 1: cian (Kelvin, Dynamo)
@@ -56,12 +63,14 @@ _VARIABLES = (
     f"--bueno:{ESTADO_BUENO};--malo:{ESTADO_MALO};}}"
 )
 _REGLAS = [
-    # Página, barra lateral y tipografía base
-    f".stApp{{background:var(--fondo);color:var(--crema);font-family:{FUENTE_TEXTO};}}",
-    '[data-testid="stHeader"]{background:var(--fondo);}',
-    '[data-testid="stSidebar"]{background:var(--superficie);border-right:1px solid var(--linea);}',
+    # Página y tipografía base
+    f".stApp{{background:{FONDO_PAGINA};color:var(--crema);font-family:{FUENTE_TEXTO};}}",
+    '[data-testid="stHeader"]{background:transparent;}',
+    # Sin el ícono de enlace que Streamlit pone al lado de cada título
+    '[data-testid="stHeaderActionElements"],h1 a[href^="#"],h2 a[href^="#"],h3 a[href^="#"],h4 a[href^="#"]{display:none!important;}',
     f"h1,h2,h3{{font-family:{FUENTE_TITULO};color:var(--crema);letter-spacing:.01em;}}",
-    '[data-testid="stSidebar"] h2{font-size:1.6rem;font-weight:700;}',
+    # Barra de controles: una franja sobre la superficie, con el borde del tema
+    '[data-testid="stVerticalBlockBorderWrapper"]{background:var(--superficie);border-color:var(--linea)!important;border-radius:8px;}',
     # Indicadores: un divisor fino en vez de tarjetas
     '[data-testid="stMetric"]{border-left:1px solid var(--linea);padding-left:1rem;}',
     '[data-testid="stMetricLabel"] p{color:var(--crema-suave);font-size:.95rem;font-weight:600;}',
@@ -81,8 +90,12 @@ _REGLAS = [
     '[data-baseweb="tag"]{background-color:var(--linea)!important;}',
     ':focus-visible{outline:2px solid var(--crema);outline-offset:2px;}',
     # Encabezado de la página
-    '.encabezado-titulo h1{margin:0;font-size:clamp(3rem,6vw,4.75rem);font-weight:800;line-height:.9;}',
-    '.encabezado-detalle{margin:.9rem 0 0;color:var(--crema-suave);font-size:1.05rem;max-width:52ch;}',
+    # Portada de Deadlock a todo el ancho del encabezado y «Tracker de partidas»; si falta la imagen, el nombre escrito
+    '.solo-lector{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}',
+    '.marca-imagen{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover;object-position:50% 40%;border-radius:8px;}',
+    f'.marca-tracker{{margin:1rem 0 0;font-family:{FUENTE_TITULO};font-size:2.1rem;font-weight:700;line-height:1;letter-spacing:.02em;color:var(--crema);}}',
+    f'.marca-texto{{margin:0;font-family:{FUENTE_TITULO};font-size:clamp(3.6rem,9vw,7.4rem);font-weight:800;line-height:.84;}}',
+    '.encabezado-detalle{margin:1.3rem 0 0;padding-left:.9rem;border-left:3px solid var(--salvia);color:var(--crema-suave);font-size:1.05rem;font-variant-numeric:tabular-nums;max-width:40ch;}',
     # Héroe más jugado, en grande
     '.destacado{margin:0;display:flex;flex-direction:column;align-items:flex-end;text-align:right;}',
     '.destacado-arte{height:250px;width:100%;display:flex;align-items:flex-end;justify-content:flex-end;border-bottom:3px solid var(--acento);}',
@@ -107,7 +120,7 @@ _REGLAS = [
     '.pista::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--crema-suave);}',
     '.pista-etiqueta{margin:.45rem 0 0;color:var(--crema);font-size:.9rem;font-variant-numeric:tabular-nums;}',
     # Pantallas angostas
-    '@media (max-width:760px){.encabezado-titulo h1{font-size:3rem;}.destacado-arte{height:190px;}.tarjetas-heroes{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;}}',
+    '@media (max-width:760px){.destacado{align-items:flex-start;text-align:left;}.destacado-arte{height:190px;justify-content:flex-start;}.tarjetas-heroes{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;}}',
     '@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}',
 ]
 CSS = _IMPORTACION + _VARIABLES + "".join(_REGLAS)
@@ -167,9 +180,23 @@ def _arte(nombre: str, clase: str, alternativo: str) -> str:
     return f'<span class="{clase}" aria-hidden="true">{_e(str(nombre)[:1].upper())}</span>'
 
 
+@lru_cache(maxsize=None)
+def _encabezado_uri() -> str | None:
+    """Portada de Deadlock como data URI (WebP), o None si el archivo no está."""
+    if not ENCABEZADO.is_file():
+        return None
+    return "data:image/webp;base64," + base64.b64encode(ENCABEZADO.read_bytes()).decode("ascii")
+
+
 def titulo_html(detalle: str | None = None) -> str:
+    """Portada de Deadlock, «Tracker de partidas» debajo y, si hay, el detalle (cuenta y período)."""
+    uri = _encabezado_uri()
+    if uri:
+        marca = f'<h1 class="solo-lector">Deadlock tracker</h1><img class="marca-imagen" src="{uri}" alt="Deadlock">'
+    else:
+        marca = '<h1 class="marca-texto">Deadlock tracker</h1>'
     parrafo = f'<p class="encabezado-detalle">{_e(detalle)}</p>' if detalle else ""
-    return f'<div class="encabezado-titulo"><h1>Deadlock tracker</h1>{parrafo}</div>'
+    return f'<div class="encabezado-titulo">{marca}<p class="marca-tracker">Tracker de partidas</p>{parrafo}</div>'
 
 
 def destacado_html(nombre: str, partidas, win_rate) -> str:

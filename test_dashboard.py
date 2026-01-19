@@ -140,7 +140,7 @@ def run_app():
 
 
 def player_box(at):
-    return next(w for w in at.sidebar.text_input if w.label.startswith("SteamID64"))
+    return next(w for w in at.text_input if w.label.startswith("SteamID64"))
 
 
 def metrics(at):
@@ -190,10 +190,10 @@ def test_app_rejects_unrecognized_player(db_path):
 def test_app_filters_by_hero_and_period(db_path):
     seed(db_path, HISTORY)
     at = run_app()
-    at.sidebar.multiselect[0].select("Haze").run()
+    at.multiselect[0].select("Haze").run()
     assert metrics(at)["Partidas"] == "2"
-    at.sidebar.multiselect[0].unselect("Haze").run()
-    at.sidebar.selectbox[0].select("Últimos 7 días").run()  # los datos de prueba son viejos
+    at.multiselect[0].unselect("Haze").run()
+    at.selectbox[0].select("Últimos 7 días").run()  # los datos de prueba son viejos
     assert not at.exception and "No hay partidas" in at.info[0].value
 
 
@@ -205,9 +205,9 @@ def test_app_sync_button_loads_matches(db_path, monkeypatch):
     at = run_app()
     player_box(at).input(str(ACC)).run()
     assert "No hay partidas" in at.info[0].value
-    at.sidebar.button[0].click().run()
+    at.button[0].click().run()
     assert not at.exception
-    assert "3 nuevas" in at.sidebar.success[0].value
+    assert "3 nuevas" in at.success[0].value
     assert metrics(at)["Partidas"] == "3"
 
 
@@ -218,15 +218,14 @@ def test_app_sync_error_is_shown_not_raised(db_path, monkeypatch):
     monkeypatch.setattr(dt, "http_get_json", api)
     at = run_app()
     player_box(at).input(str(ACC)).run()
-    at.sidebar.button[0].click().run()
-    assert not at.exception and "403" in at.sidebar.error[0].value
+    at.button[0].click().run()
+    assert not at.exception and "403" in at.error[0].value
 
 
-def test_app_switching_database_loads_that_databases_player(db_path, tmp_path):
-    other = str(tmp_path / "other.db")
-    seed(other, HISTORY)
-    at = run_app()  # arranca con una base vacía
-    assert "SteamID64" in at.info[0].value
-    at.sidebar.text_input[0].input(other).run()  # cambia la base desde la barra lateral
-    assert not at.exception and metrics(at)["Partidas"] == "3"
-    assert player_box(at).value == str(ACC)
+def test_app_has_no_sidebar_and_no_database_field(db_path):
+    seed(db_path, HISTORY)
+    at = run_app()
+    assert not at.exception
+    assert len(at.sidebar.text_input) == 0 and len(at.sidebar.button) == 0 and len(at.sidebar.selectbox) == 0
+    assert all("base de datos" not in w.label.lower() for w in at.text_input)
+    assert metrics(at)["Partidas"] == "3"  # la base sale de DEADLOCK_DB, sin campo en pantalla
