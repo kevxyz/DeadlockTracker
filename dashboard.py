@@ -238,59 +238,68 @@ def show(chart) -> None:
 
 
 # ------------------------------------------------------------------------- UI
-def _encabezado(account_id: int, period: str, rows: list, names: dict) -> None:
-    """Título de la página, y el héroe más jugado de la selección en grande."""
+def _encabezado(lugar, detalle: str, rows: list, names: dict) -> None:
+    """Título de la página (en `lugar`, un contenedor reservado arriba) y el héroe más jugado en grande."""
     top = hero_frame(rows, names)
-    izquierda, derecha = st.columns([3, 2], vertical_alignment="bottom")
-    izquierda.markdown(diseno.titulo_html(f"Jugador {account_id} · {period.lower()}"), unsafe_allow_html=True)
-    if not top.empty:
-        mas = top.iloc[0]
-        derecha.markdown(
-            diseno.destacado_html(mas["hero"], int(mas["games"]), mas["wr"]), unsafe_allow_html=True
-        )
+    with lugar:
+        izquierda, derecha = st.columns([3, 2], vertical_alignment="bottom")
+        izquierda.markdown(diseno.titulo_html(detalle), unsafe_allow_html=True)
+        if not top.empty:
+            mas = top.iloc[0]
+            derecha.markdown(
+                diseno.destacado_html(mas["hero"], int(mas["games"]), mas["wr"]), unsafe_allow_html=True
+            )
 
 
-def render(conn, db_path: str) -> None:
+def render(conn) -> None:
+    lugar_titulo = st.container()  # el título se completa al final, cuando ya se sabe la cuenta y el período
     default = dt.default_player(conn)
-    st.sidebar.header("Jugador")
-    player = st.sidebar.text_input(
-        "SteamID64 o account_id", value="" if default is None else str(default), key=f"player::{db_path}"
-    )
-    if st.sidebar.button("Sincronizar ahora", type="primary", disabled=not player.strip()):
+    with st.container(border=True):  # barra de controles, arriba de todo
+        c_jugador, c_sincronizar, c_periodo, c_heroes = st.columns(
+            [2.7, 1.25, 1.35, 2.3], vertical_alignment="bottom"
+        )
+        player = c_jugador.text_input(
+            "SteamID64 o account_id", value="" if default is None else str(default), key="player"
+        )
+        sincronizar = c_sincronizar.button("Sincronizar ahora", type="primary", disabled=not player.strip())
+        period = c_periodo.selectbox("Período", list(PERIODS))
+    avisos = st.container()  # resultado de la sincronización, justo debajo de la barra
+    if sincronizar:
         try:
             with st.spinner("Bajando partidas..."):
                 _, n_api, new_ids = dt.sync_player(conn, player, dt.default_fetch())
-            st.sidebar.success(f"La API devolvió {n_api} partidas, {len(new_ids)} nuevas.")
+            avisos.success(f"La API devolvió {n_api} partidas, {len(new_ids)} nuevas.")
         except (dt.ApiError, ValueError) as err:
-            st.sidebar.error(str(err))
+            avisos.error(str(err))
 
     if not player.strip():
-        st.markdown(diseno.titulo_html(), unsafe_allow_html=True)
-        st.info("Ingresar un SteamID64 o account_id en la barra lateral y sincronizar.")
+        with lugar_titulo:
+            st.markdown(diseno.titulo_html(), unsafe_allow_html=True)
+        st.info("Ingresar un SteamID64 o account_id arriba y sincronizar.")
         return
     try:
         account_id = dt.to_account_id(player)
     except ValueError as err:
-        st.markdown(diseno.titulo_html(), unsafe_allow_html=True)
+        with lugar_titulo:
+            st.markdown(diseno.titulo_html(), unsafe_allow_html=True)
         st.error(str(err))
         return
 
-    st.sidebar.header("Filtros")
-    period = st.sidebar.selectbox("Período", list(PERIODS))
-    window = st.sidebar.slider("Ventana móvil (partidas)", 5, 50, 20)
+    detalle = f"Jugador {account_id}, {period.lower()}"
     names = dt.hero_names(conn)
     rows = dt.load_matches(conn, account_id, PERIODS[period])
     if not rows:
-        st.markdown(diseno.titulo_html(f"Jugador {account_id} · {period.lower()}"), unsafe_allow_html=True)
+        with lugar_titulo:
+            st.markdown(diseno.titulo_html(detalle), unsafe_allow_html=True)
         st.info(f"No hay partidas guardadas del jugador {account_id} en ese período. Usar «Sincronizar ahora».")
         return
-    chosen = st.sidebar.multiselect(
+    chosen = c_heroes.multiselect(
         "Héroes", sorted({hero_label(r["hero_id"], names) for r in rows}), placeholder="Todos"
     )
     if chosen:
         rows = [r for r in rows if hero_label(r["hero_id"], names) in chosen]
     df = to_frame(rows, names)
-    _encabezado(account_id, period, rows, names)
+    _encabezado(lugar_titulo, detalle, rows, names)
 
     s = dt.summarize(rows)
     kind, n = s["streak"]
@@ -313,10 +322,11 @@ def render(conn, db_path: str) -> None:
     tab_trend, tab_activity, tab_heroes, tab_matches = st.tabs(["Evolución", "Actividad", "Héroes", "Partidas"])
 
     with tab_trend:
-        tr = trend(df, window)
         if len(df) < MIN_TREND:
             st.info(f"Hacen falta al menos {MIN_TREND} partidas para ver tendencias.")
         else:
+            window = st.slider("Ventana móvil (partidas)", 5, 50, 20)
+            tr = trend(df, window)
             st.subheader(f"Win rate móvil ({window} partidas)")
             if tr["wr"].notna().any():
                 show(line_chart(tr, "wr", "Win rate %", ".1f", rule=50))
@@ -365,14 +375,14 @@ def render(conn, db_path: str) -> None:
 def main() -> None:
     st.set_page_config(page_title="Deadlock tracker", layout="wide")
     st.markdown(f"<style>{diseno.CSS}</style>", unsafe_allow_html=True)
-    db_path = st.sidebar.text_input("Base de datos", os.environ.get("DEADLOCK_DB", "deadlock.db"))
+    db_path = os.environ.get("DEADLOCK_DB", "deadlock.db")  # no hay campo en pantalla: se elige con la variable
     try:
         conn = dt.connect(db_path)
     except sqlite3.Error as err:
-        st.sidebar.error(f"No se pudo abrir la base: {err}")
+        st.error(f"No se pudo abrir {db_path}: {err}")
         st.stop()
     try:
-        render(conn, db_path)
+        render(conn)
     finally:
         conn.close()
 
