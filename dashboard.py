@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from math import ceil
+from statistics import median
 
 import altair as alt
 import pandas as pd
@@ -19,8 +22,313 @@ import streamlit as st
 import deadlock_tracker as dt
 import diseno
 
-PERIODS = {"Todo el historial": None, "Últimos 7 días": 7, "Últimos 30 días": 30, "Últimos 90 días": 90}
 MIN_TREND = 5  # partidas mínimas para dibujar una tendencia
+TEXTS = {
+    "es": {
+        "player_label": "SteamID64 o account_id",
+        "sync_now": "Sincronizar ahora",
+        "period": "Período",
+        "period_all": "Todo el historial",
+        "period_7": "Últimos 7 días",
+        "period_30": "Últimos 30 días",
+        "period_90": "Últimos 90 días",
+        "hero_filter": "Héroes",
+        "all_heroes": "Todos",
+        "hours_played": "Horas jugadas",
+        "hours_note": "Horas estimadas de las partidas guardadas; no son el total de horas de Steam.",
+        "language": "Idioma",
+        "language_help": "Selecciona un idioma",
+        "loading_history": "Bajando partidas...",
+        "sync_success": "La API devolvió {total} partidas, {new} nuevas.",
+        "enter_player": "Ingresar un SteamID64 o account_id arriba y sincronizar.",
+        "invalid_player": "Jugador no reconocido. Usa account_id, SteamID64, [U:1:N] o una URL /profiles/ de Steam.",
+        "no_matches": "No hay partidas guardadas del jugador {account_id} en ese período. Usa «Sincronizar ahora».",
+        "matches": "Partidas",
+        "win_rate": "Win rate",
+        "kda": "KDA",
+        "average": "prom.",
+        "streak": "Racha actual",
+        "last_ten": "Últimas 10 partidas, de la más nueva a la más vieja.",
+        "duration_avg": "Duración prom.",
+        "trend_tab": "Evolución",
+        "activity_tab": "Actividad",
+        "heroes_tab": "Héroes",
+        "matches_tab": "Partidas",
+        "players_tab": "Jugadores",
+        "trend_not_enough": "Hacen falta al menos {minimum} partidas para ver tendencias.",
+        "trend_window": "Ventana móvil (partidas)",
+        "trend_wr": "Win rate móvil ({window} partidas)",
+        "trend_kda": "KDA móvil ({window} partidas)",
+        "trend_wr_chart": "Win rate (%)",
+        "trend_kda_chart": "KDA",
+        "trend_explainer": "Cada punto resume las últimas {window} partidas; la línea punteada marca el 50%. El KDA es (kills + assists) / deaths.",
+        "trend_reading": "En esta ventana: {rate}% de victorias y KDA {kda}.",
+        "no_results": "Ninguna partida tiene resultado (victoria/derrota) todavía.",
+        "daily_results": "Resultados por día",
+        "hourly_win_rate": "Win rate por hora del día",
+        "daily_games": "Partidas",
+        "result": "Resultado",
+        "wins": "Victorias",
+        "losses": "Derrotas",
+        "hour_local": "Hora del día (local)",
+        "hour": "Hora",
+        "hour_explainer": "Cada barra muestra tu porcentaje de victorias; el número encima es la cantidad de partidas. Solo se destacan patrones con al menos 5 partidas por hora.",
+        "active_day": "Día con más partidas: {date} ({games} partidas, {wins} victorias).",
+        "best_hour": "Mejor hora con muestra suficiente: {hour}:00 ({rate}% en {games} partidas).",
+        "no_reliable_hour": "Aún no hay 5 partidas en ninguna hora; evita sacar conclusiones por hora.",
+        "min_hero_games": "Mínimo de partidas por héroe",
+        "hero_min_not_met": "Ningún héroe llega a ese mínimo de partidas.",
+        "hero_assets_error": "No se pudieron cargar las imágenes oficiales de héroes ({error}).",
+        "choose_hero": "Elige un héroe para ver sus objetos más usados en las partidas recientes.",
+        "select_hero": "Seleccionar {hero}",
+        "selected_hero_aria": "{hero} seleccionado",
+        "hero_games": "Partidas del héroe",
+        "hero_wr": "Win rate del héroe",
+        "hero_kda": "KDA del héroe",
+        "hero_avg_kda": "K / D / A promedio",
+        "hero_wl": "Victorias / derrotas",
+        "top_hero": "Tu héroe principal",
+        "selected_hero": "Héroe seleccionado",
+        "hero_feature_stats": "{games} partidas · {rate}% de victorias",
+        "common_items": "Objetos más frecuentes (Top 8) · {hero}",
+        "items_loading": "Buscando los objetos más usados en las últimas 20 partidas de este héroe...",
+        "items_error": "No se pudieron cargar los datos de objetos ({error}).",
+        "no_item_data": "No hay datos de objetos para las últimas partidas guardadas de este héroe.",
+        "no_items": "No se registraron objetos comprados en las partidas analizadas.",
+        "wiki_error": "No se pudieron cargar los iconos actuales de Deadlock Wiki; se usan los de respaldo ({error}).",
+        "items_sample": "Compras registradas en {analyzed} de {sample} partidas recientes.",
+        "page_matches": "Página de partidas",
+        "page_range": "Partidas {start}–{end}",
+        "details_loading": "Cargando estadísticas de la página actual...",
+        "details_error": "No se pudieron cargar los datos detallados del API ({error}). Se muestran los datos guardados.",
+        "rank_explainer": "El API da puestos oficiales para el Top 3. Los demás son estimaciones, calculadas con daño, K+A, souls, last hits y curación; no son una clasificación oficial.",
+        "result_win": "Victoria",
+        "result_loss": "Derrota",
+        "result_unknown": "Sin resultado",
+        "queue_missing": "Modo no disponible",
+        "date_missing": "Fecha no disponible",
+        "duration_missing": "Duración no disponible",
+        "stat_kda": "K / D / A",
+        "stat_souls": "Souls",
+        "stat_last_hits": "Last hits",
+        "stat_damage": "Daño a héroes",
+        "stat_placement": "Puesto",
+        "placement_missing": "Sin dato",
+        "mvp": "MVP oficial: {hero}",
+        "svp": "SVP estimado: {heroes}",
+        "damage_lead": "Mayor daño del equipo",
+        "farm_above": "Last hits/min sobre la mediana del equipo",
+        "farm_below": "Last hits/min bajo la mediana del equipo",
+        "souls_above": "Souls sobre la mediana del equipo",
+        "souls_below": "Souls bajo la mediana del equipo",
+        "roster": "Desglose de jugadores",
+        "roster_missing": "El API no devolvió el desglose de jugadores para esta partida.",
+        "hidden_king": "Hidden King",
+        "archmother": "Archmother",
+        "team_won": "Ganó",
+        "roster_loading": "Cargando nombres, avatares y héroes de la partida...",
+        "coaching": "Coaching · qué revisar",
+        "coaching_caveat": "Son señales estadísticas, no una evaluación definitiva. Las medianas no ajustan por rol ni héroe.",
+        "coach_deaths": "Tuviste más muertes que la mediana del equipo. Revisa esas peleas: ¿entraste sin apoyo o sin una salida disponible?",
+        "coach_farm": "Tus last hits/min quedaron bajo la mediana del equipo. Revisa oleadas perdidas y prepara una ruta de farmeo antes de rotar.",
+        "coach_damage": "Tu daño a héroes quedó bajo la mediana del equipo. Busca ventanas seguras cuando el rival gaste habilidades importantes.",
+        "coach_no_signals": "No hay una señal clara para sugerir un cambio en este partido.",
+        "players_intro": "Haz clic en el nombre de un jugador para cargar su perfil completo y ver cómo juega.",
+        "players_loading": "Cargando los equipos de tus partidas...",
+        "players_profiles_loading": "Cargando nombres y avatares de Steam...",
+        "players_fetch_error": "No se pudieron cargar los equipos ({error}).",
+        "players_found": "Se encontraron plantillas en {covered} de {total} partidas.",
+        "players_limit": "Se usan las {count} partidas guardadas más recientes.",
+        "players_display_limit": "Se muestran hasta {count} jugadores más frecuentes por lado.",
+        "teammates": "Con tu equipo",
+        "opponents": "En contra",
+        "no_encounters": "No hay jugadores identificables en las plantillas disponibles.",
+        "rank_at_match": "Rango registrado al inicio de la partida",
+        "rank_unknown": "Rango no disponible",
+        "player_card": "Jugador {account_id}",
+        "encounter_games": "partidas",
+        "encounter_record": "Tu récord",
+        "lane_title": "Fase de líneas · primeros 10 min",
+        "lane_button": "Analizar fase de líneas",
+        "lane_loading": "Cargando datos de evolución de la partida...",
+        "lane_error": "No se pudieron cargar los datos de fase de líneas ({error}).",
+        "lane_no_data": "La API no tiene datos de evolución suficientes para comparar los primeros 10 minutos.",
+        "lane_explainer": "Compara la última muestra disponible hasta los 10:00 con la mediana de tu equipo. Es una referencia general, no está ajustada por rol o héroe; los creep kills son acumulados en cada muestra.",
+        "lane_snapshot": "Última muestra: {time}.",
+        "lane_assigned": "Línea asignada: {lane}",
+        "lane_median": "Mediana del equipo: {value}",
+        "lane_time": "Muestra a los {time}",
+        "lane_net_worth": "Net worth",
+        "lane_kda": "K + A",
+        "lane_deaths": "Muertes",
+        "lane_damage": "Daño a héroes",
+        "lane_creep_kills": "Creeps eliminados",
+        "lane_behind_economy": "Tu net worth estaba bajo la mediana del equipo. Revisa si las rotaciones o la presión rival retrasaron tu economía.",
+        "lane_deaths_above": "Tenías más muertes que la mediana del equipo. Revisa si peleaste sin apoyo o sin una salida.",
+        "lane_damage_below": "Tu daño a héroes estaba bajo la mediana del equipo. Busca intercambios seguros, considerando tu rol y héroe.",
+        "lane_farm_below": "Tus creep kills estaban bajo la mediana del equipo en esta muestra. Revisa oleadas perdidas y rutas de farmeo.",
+        "lane_no_signals": "No aparece una diferencia clara frente a la mediana del equipo en esta muestra.",
+        "profile_unavailable": "Perfil privado o no disponible",
+        "steam_profile": "Perfil de Steam",
+        "unknown": "Desconocido",
+        "api_error": "Error de la API",
+        "database_error": "No se pudo abrir {path}: {error}",
+    },
+    "en": {
+        "player_label": "SteamID64 or account ID",
+        "sync_now": "Sync now",
+        "period": "Period",
+        "period_all": "All time",
+        "period_7": "Last 7 days",
+        "period_30": "Last 30 days",
+        "period_90": "Last 90 days",
+        "hero_filter": "Heroes",
+        "all_heroes": "All",
+        "hours_played": "Hours played",
+        "hours_note": "Estimated from saved matches; this is not Steam's lifetime playtime.",
+        "language": "Language",
+        "language_help": "Choose a language",
+        "loading_history": "Loading matches...",
+        "sync_success": "The API returned {total} matches, {new} new.",
+        "enter_player": "Enter a SteamID64 or account ID above, then sync.",
+        "invalid_player": "Player not recognized. Use an account ID, SteamID64, [U:1:N], or a Steam /profiles/ URL.",
+        "no_matches": "No saved matches for player {account_id} in this period. Select “Sync now”.",
+        "matches": "Matches",
+        "win_rate": "Win rate",
+        "kda": "KDA",
+        "average": "avg.",
+        "streak": "Current streak",
+        "last_ten": "Last 10 matches, newest first.",
+        "duration_avg": "Avg. duration",
+        "trend_tab": "Trends",
+        "activity_tab": "Activity",
+        "heroes_tab": "Heroes",
+        "matches_tab": "Matches",
+        "players_tab": "Players",
+        "trend_not_enough": "At least {minimum} matches are needed to show trends.",
+        "trend_window": "Rolling window (matches)",
+        "trend_wr": "Rolling win rate ({window} matches)",
+        "trend_kda": "Rolling KDA ({window} matches)",
+        "trend_wr_chart": "Win rate (%)",
+        "trend_kda_chart": "KDA",
+        "trend_explainer": "Each point summarizes the last {window} matches; the dotted line marks 50%. KDA is (kills + assists) / deaths.",
+        "trend_reading": "In this window: {rate}% wins and {kda} KDA.",
+        "no_results": "No matches have a win/loss result yet.",
+        "daily_results": "Results by day",
+        "hourly_win_rate": "Win rate by hour",
+        "daily_games": "Matches",
+        "result": "Result",
+        "wins": "Wins",
+        "losses": "Losses",
+        "hour_local": "Local hour of day",
+        "hour": "Hour",
+        "hour_explainer": "Each bar shows your win rate; the number above it is the match count. Only hours with at least 5 matches are highlighted as meaningful.",
+        "active_day": "Most active day: {date} ({games} matches, {wins} wins).",
+        "best_hour": "Best-supported hour: {hour}:00 ({rate}% across {games} matches).",
+        "no_reliable_hour": "No hour has 5 matches yet; avoid drawing conclusions by hour.",
+        "min_hero_games": "Minimum matches per hero",
+        "hero_min_not_met": "No hero meets that match minimum.",
+        "hero_assets_error": "Could not load official hero art ({error}).",
+        "choose_hero": "Choose a hero to see the most-used items from recent matches.",
+        "select_hero": "Select {hero}",
+        "selected_hero_aria": "{hero} selected",
+        "hero_games": "Hero matches",
+        "hero_wr": "Hero win rate",
+        "hero_kda": "Hero KDA",
+        "hero_avg_kda": "Avg. K / D / A",
+        "hero_wl": "Wins / losses",
+        "top_hero": "Your main hero",
+        "selected_hero": "Selected hero",
+        "hero_feature_stats": "{games} matches · {rate}% win rate",
+        "common_items": "Most-used items (Top 8) · {hero}",
+        "items_loading": "Loading items from this hero’s last 20 matches...",
+        "items_error": "Could not load item data ({error}).",
+        "no_item_data": "No item data is available for this hero’s saved recent matches.",
+        "no_items": "No purchased items were recorded in the analyzed matches.",
+        "wiki_error": "Could not load current Deadlock Wiki icons; showing fallbacks ({error}).",
+        "items_sample": "Purchases recorded in {analyzed} of {sample} recent matches.",
+        "page_matches": "Match page",
+        "page_range": "Matches {start}–{end}",
+        "details_loading": "Loading stats for this page...",
+        "details_error": "Could not load detailed API data ({error}). Showing saved match data.",
+        "rank_explainer": "The API supplies official placements for the top three. The rest are estimates based on damage, K+A, souls, last hits, and healing—not official rankings.",
+        "result_win": "Win",
+        "result_loss": "Loss",
+        "result_unknown": "No result",
+        "queue_missing": "Mode unavailable",
+        "date_missing": "Date unavailable",
+        "duration_missing": "Duration unavailable",
+        "stat_kda": "K / D / A",
+        "stat_souls": "Souls",
+        "stat_last_hits": "Last hits",
+        "stat_damage": "Hero damage",
+        "stat_placement": "Placement",
+        "placement_missing": "No data",
+        "mvp": "Official MVP: {hero}",
+        "svp": "Estimated SVP: {heroes}",
+        "damage_lead": "Most hero damage on team",
+        "farm_above": "Last hits/min above team median",
+        "farm_below": "Last hits/min below team median",
+        "souls_above": "Souls above team median",
+        "souls_below": "Souls below team median",
+        "roster": "Player breakdown",
+        "roster_missing": "The API did not return player details for this match.",
+        "hidden_king": "The Hidden King",
+        "archmother": "The Archmother",
+        "team_won": "Won",
+        "roster_loading": "Loading match player names, avatars, and hero art...",
+        "coaching": "Coaching · what to review",
+        "coaching_caveat": "These are statistical signals, not definitive evaluations. Team medians are not adjusted for role or hero.",
+        "coach_deaths": "Your deaths were above the team median. Review those fights: did you engage without backup or an escape available?",
+        "coach_farm": "Your last hits/min were below the team median. Review missed waves and plan a farming route before rotating.",
+        "coach_damage": "Your hero damage was below the team median. Look for safe windows after opponents spend key abilities.",
+        "coach_no_signals": "There is no clear statistical signal for a change in this match.",
+        "players_intro": "Click a player's name to load their full profile and see how they play.",
+        "players_loading": "Loading your match rosters...",
+        "players_profiles_loading": "Loading Steam names and avatars...",
+        "players_fetch_error": "Could not load match rosters ({error}).",
+        "players_found": "Rosters were found in {covered} of {total} matches.",
+        "players_limit": "Using the {count} most recent saved matches.",
+        "players_display_limit": "Showing up to the {count} most frequently encountered players per side.",
+        "teammates": "On your team",
+        "opponents": "Opponents",
+        "no_encounters": "No identifiable players were found in the available rosters.",
+        "rank_at_match": "Rank recorded at match start",
+        "rank_unknown": "Rank unavailable",
+        "player_card": "Player {account_id}",
+        "encounter_games": "matches",
+        "encounter_record": "Your record",
+        "lane_title": "Laning phase · first 10 min",
+        "lane_button": "Analyze laning phase",
+        "lane_loading": "Loading match progression data...",
+        "lane_error": "Could not load laning-phase data ({error}).",
+        "lane_no_data": "The API has no progression data to compare the first 10 minutes.",
+        "lane_explainer": "Compares the latest available sample up to 10:00 with your team's median. This is a broad comparison, not adjusted for role or hero; creep kills are cumulative at each sample.",
+        "lane_snapshot": "Latest sample: {time}.",
+        "lane_assigned": "Assigned lane: {lane}",
+        "lane_median": "Team median: {value}",
+        "lane_time": "Snapshot at {time}",
+        "lane_net_worth": "Net worth",
+        "lane_kda": "K + A",
+        "lane_deaths": "Deaths",
+        "lane_damage": "Hero damage",
+        "lane_creep_kills": "Creep kills",
+        "lane_behind_economy": "Your net worth was below the team median. Review whether rotations or enemy pressure delayed your economy.",
+        "lane_deaths_above": "Your deaths were above the team median. Review whether you fought without backup or an escape.",
+        "lane_damage_below": "Your hero damage was below the team median. Look for safe trades, considering your role and hero.",
+        "lane_farm_below": "Your creep kills were below the team median at this sample. Review missed waves and farming routes.",
+        "lane_no_signals": "This sample shows no clear difference from the team median.",
+        "profile_unavailable": "Profile private or unavailable",
+        "steam_profile": "Steam profile",
+        "unknown": "Unknown",
+        "api_error": "API error",
+        "database_error": "Could not open {path}: {error}",
+    },
+}
+
+
+def tx(language: str, key: str, **values) -> str:
+    return TEXTS[language][key].format(**values)
 
 
 # ------------------------------------------------------------- datos (puros)
@@ -86,7 +394,7 @@ def hourly_winrate(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def hero_frame(rows: list, names: dict, min_games: int = 1) -> pd.DataFrame:
-    """Un renglón por héroe, del más jugado al menos jugado."""
+    """Un renglón por héroe, por partidas jugadas y luego win rate."""
     heroes = [h for h in dt.by_hero(rows, names) if h["matches"] >= min_games]
     cols = ["hero", "games", "wins", "losses", "wr", "kda", "k", "d", "a"]
     data = [
@@ -97,22 +405,117 @@ def hero_frame(rows: list, names: dict, min_games: int = 1) -> pd.DataFrame:
         }
         for h in heroes
     ]
-    return pd.DataFrame(data, columns=cols)
+    return (
+        pd.DataFrame(data, columns=cols)
+        .sort_values(["games", "wr"], ascending=[False, False], na_position="last")
+        .reset_index(drop=True)
+    )
 
 
-def matches_table(df: pd.DataFrame) -> pd.DataFrame:
-    """Tabla de partidas para mostrar, de la más nueva a la más vieja."""
-    kda = df[["kills", "deaths", "assists"]].astype(int).astype(str)
-    out = pd.DataFrame(
-        {
-            "Fecha": df["when"].dt.strftime("%Y-%m-%d %H:%M"),
-            "Héroe": df["hero"],
-            "Res": df["won"].map(lambda w: "?" if pd.isna(w) else ("W" if w else "L")),
-            "K/D/A": kda["kills"] + "/" + kda["deaths"] + "/" + kda["assists"],
-            "Duración": df["duration_s"].map(lambda s: "-" if pd.isna(s) else dt.fmt_dur(s)),
-            "Souls": df["net_worth"],
-            "Last hits": df["last_hits"],
-            "Denies": df["denies"],
+def recent_hero_match_samples(rows: list, limit: int = 20) -> dict[int, list[int]]:
+    """IDs de las partidas más recientes por héroe; `rows` ya está ordenado de nuevo a viejo."""
+    samples = {}
+    seen = set()
+    for row in rows:
+        hero_id, match_id = row.get("hero_id"), row.get("match_id")
+        if hero_id is None or match_id is None:
+            continue
+        try:
+            hero_id, match_id = int(hero_id), int(match_id)
+        except (TypeError, ValueError):
+            continue
+        hero_matches = samples.setdefault(hero_id, [])
+        if match_id in seen or len(hero_matches) >= limit:
+            continue
+        hero_matches.append(match_id)
+        seen.add(match_id)
+    return samples
+
+
+def common_items_by_hero(
+    rows: list,
+    metadata: list,
+    item_catalog: dict,
+    account_id: int,
+    limit: int = 20,
+) -> dict[int, dict]:
+    """Frecuencia por partida de los objetos del jugador en su muestra reciente por héroe."""
+    samples = recent_hero_match_samples(rows, limit)
+    match_heroes = {match_id: hero_id for hero_id, ids in samples.items() for match_id in ids}
+    analyzed = {hero_id: 0 for hero_id in samples}
+    counts = {hero_id: {} for hero_id in samples}
+
+    def as_int(value):
+        if isinstance(value, bool):
+            return None
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None
+
+    for match in metadata:
+        if not isinstance(match, dict):
+            continue
+        match_id = as_int(match.get("match_id"))
+        hero_id = match_heroes.get(match_id)
+        players = match.get("players")
+        if hero_id is None or not isinstance(players, list):
+            continue
+        player = next(
+            (
+                p for p in players
+                if isinstance(p, dict) and as_int(p.get("account_id")) == account_id
+            ),
+            None,
+        )
+        if player is None:
+            continue
+        items = player.get("items")
+        if isinstance(items, dict):
+            items = list(items.values())
+        if not isinstance(items, list):
+            continue
+        analyzed[hero_id] += 1
+        seen_items = {}
+        for item in items:
+            if isinstance(item, dict):
+                item_id = next(
+                    (
+                        item_id
+                        for item_id in (
+                            as_int(item.get("item_id")),
+                            as_int(item.get("upgrade_id")),
+                            as_int(item.get("id")),
+                        )
+                        if item_id is not None
+                    ),
+                    None,
+                )
+                item_name = item.get("name") or item.get("item_name")
+            elif isinstance(item, str):
+                item_id, item_name = None, item
+            else:
+                item_id, item_name = as_int(item), None
+            catalog_item = item_catalog.get(item_id, {}) if item_id is not None else {}
+            name = item_name if isinstance(item_name, str) and item_name else catalog_item.get("name")
+            if not isinstance(name, str) or not name:
+                continue
+            image_url = catalog_item.get("image_url")
+            seen_items.setdefault(name.casefold(), {"name": name, "image_url": image_url})
+        for key, item in seen_items.items():
+            entry = counts[hero_id].setdefault(
+                key, {"name": item["name"], "image_url": item["image_url"], "games": 0}
+            )
+            entry["games"] += 1
+
+    return {
+        hero_id: {
+            "sample_games": len(ids),
+            "analyzed_games": analyzed[hero_id],
+            "items": sorted(
+                counts[hero_id].values(),
+                key=lambda item: (-item["games"], item["name"].casefold()),
+            ),
         }
     )
     return out.iloc[::-1].reset_index(drop=True)
