@@ -517,6 +517,262 @@ def common_items_by_hero(
                 key=lambda item: (-item["games"], item["name"].casefold()),
             ),
         }
+        for hero_id, ids in samples.items()
+    }
+
+
+def hero_portrait(visuals: dict, win_rate) -> tuple[str | None, bool]:
+    """Choose the state portrait at the requested strict win-rate thresholds."""
+    try:
+        rate = float(win_rate)
+    except (TypeError, ValueError):
+        rate = None
+    if rate is not None and rate > 55:
+        image = visuals.get("gloat_portrait_url")
+        if image:
+            return image, True
+    elif rate is not None and rate < 35:
+        image = visuals.get("critical_portrait_url")
+        if image:
+            return image, True
+    image = visuals.get("portrait_url")
+    return image, bool(image)
+
+
+def match_queue_label(match: dict, language: str = "es") -> str:
+    """Turn API mode names into labels while keeping unknown modes readable."""
+    game_mode = str(match.get("game_mode") or "").strip()
+    match_mode = str(match.get("match_mode") or "").strip()
+    mode_key = game_mode.casefold().replace("_", "").replace(" ", "")
+    match_key = match_mode.casefold().replace("_", "").replace(" ", "")
+    if "streetbrawl" in mode_key:
+        return "Street Brawl" if language == "en" else "Pelea callejera"
+    if match_key == "ranked":
+        return "Ranked" if language == "en" else "Clasificatoria"
+    if mode_key in ("normal", "standard") and match_key in ("unranked", ""):
+        return "Standard" if language == "en" else "Estándar"
+    parts = [part for part in (match_mode, game_mode) if part]
+    fallback = "Mode unavailable" if language == "en" else "Modo no disponible"
+    return " · ".join(parts) if parts else fallback
+
+
+def _number(value):
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if pd.notna(number) else None
+
+
+def _team_number(value):
+    if isinstance(value, str):
+        text = value.strip().casefold()
+        if text in ("team0", "team 0"):
+            return 0
+        if text in ("team1", "team 1"):
+            return 1
+    number = _number(value)
+    return int(number) if number in (0, 1) else None
+
+
+def _player_account_id(player: dict) -> int | None:
+    value = player.get("account_id")
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int):
+        account_id = value
+    elif isinstance(value, float) and value.is_integer():
+        account_id = int(value)
+    else:
+        try:
+            account_id = int(str(value).strip())
+        except (TypeError, ValueError):
+            return None
+    return account_id if account_id >= 0 else None
+
+
+_RANK_TIERS = {
+    1: "Initiate",
+    2: "Seeker",
+    3: "Acolyte",
+    4: "Sentinel",
+    5: "Mystic",
+    6: "Ritualist",
+    7: "Emissary",
+    8: "Oracle",
+    9: "Phantom",
+    10: "Ascendant",
+    11: "Eternus",
+}
+_RANK_SUBRANKS = ("I", "II", "III", "IV", "V", "VI")
+
+
+def _rank_label(value) -> str | None:
+    if isinstance(value, str):
+        value = value.strip()
+        if not value:
+            return None
+        number = _number(value)
+        if number is None:
+            return value
+    else:
+        number = _number(value)
+    if number is None or not number.is_integer():
+        return None
+    display_rank = int(number)
+    if display_rank == 0:
+        return "Obscurus"
+    tier, subrank = divmod(display_rank, 10)
+    if tier in _RANK_TIERS and 1 <= subrank <= len(_RANK_SUBRANKS):
+        return f"{_RANK_TIERS[tier]} {_RANK_SUBRANKS[subrank - 1]}"
+    return None
+
+
+def _player_rank(player: dict) -> str | None:
+    for key in ("player_rank_initial_display_rank", "starting_rank", "rank"):
+        value = player.get(key)
+        if isinstance(value, dict):
+            value = next(
+                (
+                    value.get(name)
+                    for name in ("name", "rank_name", "display_name", "label", "tier", "rank")
+                    if value.get(name) is not None
+                ),
+                None,
+            )
+        rank = _rank_label(value)
+        if rank:
+            return rank
+    return None
+
+
+def aggregate_encounters(
+    rows: list,
+    matches: list,
+    account_id: int,
+) -> tuple[dict[str, list[dict]], int]:
+    """Aggregate saved match outcomes with each identifiable teammate and opponent."""
+    rows_by_id = {
+        int(row["match_id"]): row
+        for row in rows
+        if row.get("match_id") is not None
+    }
+    encounters = {}
+    covered = 0
+    for match in matches:
+        if not isinstance(match, dict):
+            continue
+        match_id = _number(match.get("match_id"))
+        row = rows_by_id.get(int(match_id)) if match_id is not None else None
+        players = match.get("players")
+        if row is None or not isinstance(players, list):
+            continue
+        subject = next(
+            (player for player in players
+             if isinstance(player, dict) and _player_account_id(player) == account_id),
+            None,
+        )
+        if subject is None:
+            continue
+        covered += 1
+        subject_team = _team_number(row.get("player_team"))
+        if subject_team is None:
+            subject_team = _team_number(subject.get("team"))
+        if subject_team is None:
+            continue
+
+        won = _number(row.get("won"))
+        winner = _team_number(match.get("winning_team"))
+        if won is None and winner is not None:
+            won = float(subject_team == winner)
+        started = _number(row.get("start_time")) or 0
+
+        for player in players:
+            if not isinstance(player, dict):
+                continue
+            other_id = _player_account_id(player)
+            other_team = _team_number(player.get("team"))
+            if other_id is None or other_id == account_id or other_team is None:
+                continue
+            kind = "teammates" if other_team == subject_team else "opponents"
+            encounter = encounters.setdefault(
+                (kind, other_id),
+                {
+                    "account_id": other_id,
+                    "name": next(
+                        (
+                            player.get(name)
+                            for name in ("personaname", "persona_name", "name")
+                            if isinstance(player.get(name), str) and player.get(name).strip()
+                        ),
+                        None,
+                    ),
+                    "rank": None,
+                    "games": 0,
+                    "wins": 0,
+                    "losses": 0,
+                    "last_seen": 0,
+                    "last_hero_id": None,
+                },
+            )
+            encounter["games"] += 1
+            if won == 1:
+                encounter["wins"] += 1
+            elif won == 0:
+                encounter["losses"] += 1
+            if started >= encounter["last_seen"]:
+                encounter["last_seen"] = started
+                encounter["rank"] = _player_rank(player) or encounter["rank"]
+                encounter["last_hero_id"] = player.get("hero_id")
+                encounter["name"] = encounter["name"] or next(
+                    (
+                        player.get(name)
+                        for name in ("personaname", "persona_name", "name")
+                        if isinstance(player.get(name), str) and player.get(name).strip()
+                    ),
+                    None,
+                )
+
+    grouped = {"teammates": [], "opponents": []}
+    for (kind, _), encounter in encounters.items():
+        grouped[kind].append(encounter)
+    for entries in grouped.values():
+        entries.sort(key=lambda item: (-item["games"], (item["name"] or "").casefold(), item["account_id"]))
+    return grouped, covered
+
+
+def _timeline_samples(player: dict, max_seconds: int) -> list[dict]:
+    samples = player.get("stats") or player.get("player_stats")
+    if isinstance(samples, dict):
+        samples = list(samples.values())
+    if not isinstance(samples, list):
+        return []
+    valid = []
+    for sample in samples:
+        if not isinstance(sample, dict):
+            continue
+        seconds = next(
+            (
+                _number(sample.get(key))
+                for key in ("time_stamp_s", "time", "time_s", "game_time_s")
+                if _number(sample.get(key)) is not None
+            ),
+            None,
+        )
+        if seconds is None or seconds < 0 or seconds > max_seconds:
+            continue
+        valid.append({**sample, "elapsed_s": seconds})
+    return sorted(valid, key=lambda sample: sample["elapsed_s"])
+
+
+def laning_analysis(players: list, account_id: int, max_seconds: int = 600) -> dict | None:
+    """Compare the subject's last shared early-game sample with available teammates."""
+    subject = next(
+        (player for player in players
+         if isinstance(player, dict) and _player_account_id(player) == account_id),
+        None,
     )
     return out.iloc[::-1].reset_index(drop=True)
 
