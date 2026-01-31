@@ -1240,28 +1240,425 @@ def show(chart) -> None:
 
 
 # ------------------------------------------------------------------------- UI
-def _encabezado(lugar, detalle: str, rows: list, names: dict) -> None:
-    """Título de la página (en `lugar`, un contenedor reservado arriba) y el héroe más jugado en grande."""
+@st.cache_data(ttl=3600, show_spinner=False)
+def _steam_profile(account_id: int) -> tuple[dict | None, bool]:
+    return _load_steam_profile(account_id)
+
+
+def _load_steam_profile(account_id: int) -> tuple[dict | None, bool]:
+    try:
+        return dt.fetch_steam_profile(account_id), False
+    except dt.SteamProfileError:
+        return None, True
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _cached_steam_profiles(account_ids: tuple[int, ...]) -> dict[int, tuple[dict | None, bool]]:
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        profiles = list(executor.map(_load_steam_profile, account_ids))
+    return dict(zip(account_ids, profiles))
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _cached_hero_visuals_with_states() -> tuple[dict, str | None]:
+    try:
+        return dt.fetch_hero_visuals(dt.default_fetch()), None
+    except dt.ApiError as err:
+        return {}, str(err)
+
+
+@st.cache_data(ttl=21600, show_spinner=False)
+def _cached_match_metadata(account_id: int, match_ids: tuple[int, ...]) -> list:
+    return dt.fetch_match_metadata(account_id, list(match_ids), dt.default_fetch())
+
+
+@st.cache_data(ttl=21600, show_spinner=False)
+def _cached_match_details(match_ids: tuple[int, ...]) -> list:
+    return dt.fetch_match_details(list(match_ids), dt.default_fetch())
+
+
+@st.cache_data(ttl=21600, show_spinner=False)
+def _cached_player_rosters(match_ids: tuple[int, ...]) -> list:
+    return dt.fetch_match_details(
+        list(match_ids),
+        dt.default_fetch(),
+        include_player_kda=False,
+        include_player_final_stats=False,
+    )
+
+
+@st.cache_data(ttl=21600, show_spinner=False)
+def _cached_match_progression(match_id: int) -> list:
+    return dt.fetch_match_details(
+        [match_id],
+        dt.default_fetch(),
+        include_player_stats=True,
+        include_player_final_stats=False,
+    )
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _cached_item_catalog() -> dict:
+    return dt.fetch_item_catalog(dt.default_fetch())
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _cached_wiki_item_icons(item_names: tuple[str, ...]) -> dict:
+    return dt.fetch_wiki_item_icons(list(item_names))
+
+
+def _common_items(rows: list, account_id: int, selected_hero_id: int) -> dict[int, dict]:
+    hero_rows = [
+        row for row in rows
+        if _number(row.get("hero_id")) == selected_hero_id
+    ]
+    samples = recent_hero_match_samples(hero_rows)
+    match_ids = list(dict.fromkeys(match_id for ids in samples.values() for match_id in ids))
+    if not match_ids:
+        return {}
+    metadata = []
+    for start in range(0, len(match_ids), 1000):
+        batch = tuple(match_ids[start : start + 1000])
+        metadata.extend(_cached_match_metadata(account_id, batch))
+    return common_items_by_hero(hero_rows, metadata, _cached_item_catalog(), account_id)
+
+
+def _encabezado(
+    title_slot,
+    featured_slot,
+    periodo: str,
+    account_id: int,
+    profile: dict | None,
+    profile_unavailable: bool,
+    rows: list,
+    names: dict,
+    language: str,
+    hours_played: float | None,
+) -> None:
+    """Fill the reserved title and featured-hero slots."""
     top = hero_frame(rows, names)
-    with lugar:
-        izquierda, derecha = st.columns([3, 2], vertical_alignment="bottom")
-        izquierda.markdown(diseno.titulo_html(detalle), unsafe_allow_html=True)
-        if not top.empty:
-            mas = top.iloc[0]
-            derecha.markdown(
-                diseno.destacado_html(mas["hero"], int(mas["games"]), mas["wr"]), unsafe_allow_html=True
+    title_slot.markdown(
+        diseno.titulo_html(
+            periodo,
+            account_id,
+            profile,
+            profile_unavailable,
+            language,
+            hours_played,
+        ),
+        unsafe_allow_html=True,
+    )
+    if not top.empty:
+        mas = top.iloc[0]
+        hero_visuals, _ = _cached_hero_visuals_with_states()
+        hero_id = next((hid for hid, name in names.items() if name == mas["hero"]), None)
+        featured_visuals = hero_visuals.get(hero_id, {})
+        featured_slot.markdown(
+            diseno.destacado_html(
+                mas["hero"],
+                int(mas["games"]),
+                mas["wr"],
+                featured_visuals.get("portrait_url"),
+                featured_visuals.get("name_image_url"),
+                language,
+            ),
+            unsafe_allow_html=True,
+        )
+
+
+def _render_hero_selector(
+    hf: pd.DataFrame,
+    visuals_by_name: dict,
+    names: dict,
+    language: str = "es",
+) -> str:
+    def select_hero(hero_id: int | None) -> None:
+        st.session_state["selected_hero_id"] = hero_id
+
+    hero_names = hf["hero"].tolist()
+    hero_ids = {name: hero_id for hero_id, name in names.items()}
+    selected_id = st.session_state.get("selected_hero_id")
+    if selected_id not in {hero_ids.get(name) for name in hero_names}:
+        selected_id = hero_ids.get(hero_names[0])
+
+    st.caption(tx(language, "choose_hero"))
+    for start in range(0, len(hero_names), 4):
+        batch = hero_names[start : start + 4]
+        columns = st.columns(4, gap="medium")
+        for column, hero_name in zip(columns, batch):
+            hero = hf.loc[hf["hero"] == hero_name].iloc[0]
+            hero_id = hero_ids.get(hero_name)
+            is_selected = hero_id == selected_id
+            visuals = visuals_by_name.get(hero_name, {})
+            portrait_url, prefer_remote = hero_portrait(visuals, hero["wr"])
+            rate = _number(hero["wr"])
+            art_state = None
+            if prefer_remote and rate is not None:
+                art_state = "killstreak" if rate > 55 else "low-health"
+            with column.container(key=f"hero-card-image-{hero_id}"):
+                st.markdown(
+                    diseno.selector_heroe_arte_html(
+                        hero_name,
+                        portrait_url,
+                        prefer_remote,
+                        art_state,
+                        selected=is_selected,
+                    ),
+                    unsafe_allow_html=True,
+                )
+                st.button(
+                    tx(language, "selected_hero_aria" if is_selected else "select_hero", hero=hero_name),
+                    key=f"hero-select-{hero_id}",
+                    use_container_width=True,
+                    on_click=select_hero,
+                    args=(hero_id,),
+                )
+            column.markdown(
+                diseno.selector_heroe_html(
+                    hero_name,
+                    hero["wr"],
+                    visuals.get("name_image_url"),
+                    language,
+                ),
+                unsafe_allow_html=True,
             )
+    return names.get(selected_id, hero_names[0])
+
+
+def _placement_label(player: dict | None, language: str = "es") -> str | None:
+    if player is None or player.get("placement") is None:
+        return None
+    placement = player["placement"]
+    if language == "en":
+        if 10 <= placement % 100 <= 20:
+            suffix = "th"
+        else:
+            suffix = {1: "st", 2: "nd", 3: "rd"}.get(placement % 10, "th")
+        rank = f"{placement}{suffix}"
+    else:
+        rank = f"{placement}.º"
+    return "MVP" if placement == 1 else rank
+
+
+def _render_match_card(
+    row: dict,
+    match: dict,
+    account_id: int,
+    names: dict,
+    language: str = "es",
+) -> None:
+    players = match.get("players") if isinstance(match.get("players"), list) else []
+    analysis = match_player_analysis(players, account_id)
+    subject = next((player for player in analysis if player.get("is_subject")), None)
+    fallback = {
+        "kills_value": _number(row.get("kills")),
+        "deaths_value": _number(row.get("deaths")),
+        "assists_value": _number(row.get("assists")),
+        "net_worth_value": _number(row.get("net_worth")),
+        "last_hits_value": _number(row.get("last_hits")),
+        "damage_value": None,
+        "team_number": _team_number(row.get("player_team")),
+    }
+    stats = subject or fallback
+    winner = _team_number(match.get("winning_team"))
+    won = row.get("won")
+    if won is None and subject is not None and winner is not None:
+        won = int(subject.get("team_number") == winner)
+    result = tx(
+        language,
+        "result_win" if won == 1 else "result_loss" if won == 0 else "result_unknown",
+    )
+    queue = match_queue_label(match, language)
+    started = _number(row.get("start_time"))
+    started_at = (
+        datetime.fromtimestamp(started).strftime("%Y-%m-%d %H:%M")
+        if started is not None
+        else tx(language, "date_missing")
+    )
+    duration = _number(match.get("duration_s")) or _number(row.get("duration_s"))
+    duration_label = dt.fmt_dur(duration) if duration is not None else tx(language, "duration_missing")
+    header_placement = _placement_label(subject, language)
+
+    with st.container(border=True):
+        st.markdown(
+            diseno.match_header_html(result, hero_label(row.get("hero_id"), names), queue, started_at, duration_label, header_placement),
+            unsafe_allow_html=True,
+        )
+        kda = "/".join(str(int(stats.get(key) or 0)) for key in ("kills_value", "deaths_value", "assists_value"))
+        net_worth = stats.get("net_worth_value")
+        last_hits = stats.get("last_hits_value")
+        damage = stats.get("damage_value")
+        st.markdown(
+            diseno.match_stats_html(
+                [
+                    (tx(language, "stat_kda"), kda),
+                    (tx(language, "stat_souls"), "-" if net_worth is None else f"{int(net_worth):,}"),
+                    (tx(language, "stat_last_hits"), "-" if last_hits is None else str(int(last_hits))),
+                    (tx(language, "stat_damage"), "-" if damage is None else f"{int(damage):,}"),
+                    (tx(language, "stat_placement"), header_placement or tx(language, "placement_missing")),
+                ]
+            ),
+            unsafe_allow_html=True,
+        )
+
+        insights = match_player_insights(analysis, subject, duration, language) if subject is not None else []
+        mvp = next(
+            (player for player in analysis if player.get("official_rank") == 1),
+            None,
+        )
+        if mvp is not None:
+            mvp_hero = hero_label(mvp.get("hero_id"), names)
+            insights.insert(0, tx(language, "mvp", hero=mvp_hero))
+        if winner is not None:
+            losing_team = [
+                player for player in analysis
+                if player.get("team_number") != winner and player.get("placement") is not None
+            ]
+            best_loser_rank = min((player["placement"] for player in losing_team), default=None)
+            svps = [
+                player for player in losing_team
+                if player["placement"] == best_loser_rank
+            ]
+            if svps:
+                svp_names = ", ".join(
+                    hero_label(player.get("hero_id"), names)
+                    for player in svps
+                )
+                insights.append(tx(language, "svp", heroes=svp_names))
+        st.markdown(diseno.match_insights_html(insights), unsafe_allow_html=True)
+
+        with st.expander(tx(language, "coaching"), expanded=False):
+            st.caption(tx(language, "coaching_caveat"))
+            for suggestion in coaching_signals(analysis, subject, duration, language):
+                st.markdown(f"- {suggestion}")
+
+        roster_expander = st.expander(
+            tx(language, "roster"),
+            expanded=False,
+            key=f"match-roster-{row.get('match_id')}",
+            on_change="rerun",
+        )
+        if roster_expander.open:
+            with roster_expander:
+                if not analysis:
+                    st.info(tx(language, "roster_missing"))
+                else:
+                    account_ids = {
+                        player_account_id
+                        for player in analysis
+                        if (player_account_id := _player_account_id(player)) is not None
+                        and player_account_id > 0
+                    }
+                    with st.spinner(tx(language, "roster_loading")):
+                        profiles = (
+                            _cached_steam_profiles(tuple(sorted(account_ids)))
+                            if account_ids
+                            else {}
+                        )
+                        hero_visuals, visuals_error = _cached_hero_visuals_with_states()
+                    if visuals_error:
+                        st.warning(tx(language, "hero_assets_error", error=visuals_error))
+
+                    sides = st.columns(2)
+                    for team_number, side in enumerate(sides):
+                        team_players = [
+                            player for player in analysis if player.get("team_number") == team_number
+                        ]
+                        team_players.sort(
+                            key=lambda player: (
+                                player.get("placement") is None,
+                                player.get("placement") or 99,
+                            )
+                        )
+                        title = tx(
+                            language,
+                            "hidden_king" if team_number == 0 else "archmother",
+                        )
+                        winner_label = (
+                            tx(language, "team_won") if winner == team_number else None
+                        )
+                        player_rows = []
+                        for player in team_players:
+                            player_account_id = _player_account_id(player)
+                            profile_result = (
+                                profiles.get(player_account_id)
+                                if player_account_id is not None and player_account_id > 0
+                                else None
+                            )
+                            hero_id = _number(player.get("hero_id"))
+                            hero_visual = (
+                                hero_visuals.get(int(hero_id), {})
+                                if hero_id is not None
+                                else {}
+                            )
+                            player_rows.append(
+                                diseno.match_player_row_html(
+                                    player,
+                                    hero_label(player.get("hero_id"), names),
+                                    language,
+                                    profile=profile_result[0] if profile_result else None,
+                                    hero_image_url=hero_visual.get("portrait_url"),
+                                )
+                            )
+                        side.markdown(
+                            diseno.match_team_html(title, player_rows, winner_label),
+                            unsafe_allow_html=True,
+                        )
+        _render_laning_section(row, match, account_id, language)
+
+
+def _localized_error(error: Exception, language: str) -> str:
+    message = str(error)
+    if language != "en":
+        return message
+    if isinstance(error, ValueError):
+        return tx(language, "invalid_player")
+    if message.startswith("403"):
+        return "403: Steam privacy settings may hide this player's match data."
+    if message.startswith("404"):
+        return "404: The API could not find this player or match."
+    if message.startswith("429"):
+        return "429: Too many requests. Wait a moment, then try again."
+    if message.startswith(("500", "502", "503", "504")):
+        return f"{message.split(':', 1)[0]}: The API is temporarily unavailable."
+    return f"{tx(language, 'api_error')}: {message}"
+
+
+def _select_player_profile(account_id: int, language: str) -> None:
+    st.session_state["player"] = str(account_id)
+    st.session_state["auto-sync-player"] = True
+    st.session_state["period-days"] = 0
+    st.session_state["hero-filter"] = []
+    st.session_state["match-page"] = 0
+    st.session_state["dashboard-tabs"] = tx(language, "trend_tab")
 
 
 def render(conn) -> None:
-    lugar_titulo = st.container()  # el título se completa al final, cuando ya se sabe la cuenta y el período
+    auto_sync_player = bool(st.session_state.pop("auto-sync-player", False))
+    lugar_titulo = st.container()
+    language = "en" if st.session_state.get("language-choice", "ES") == "EN" else "es"
+    with lugar_titulo:
+        izquierda, derecha = st.columns([3, 2], vertical_alignment="top")
+        title_column, language_column = izquierda.columns([2.4, 1], vertical_alignment="top")
+        title_slot = title_column.empty()
+        language_choice = language_column.selectbox(
+            tx(language, "language"),
+            ["ES", "EN"],
+            key="language-choice",
+            help=tx(language, "language_help"),
+            label_visibility="collapsed",
+        )
+        language = "en" if language_choice == "EN" else "es"
+        featured_slot = derecha.empty()
     default = dt.default_player(conn)
     with st.container(border=True):  # barra de controles, arriba de todo
         c_jugador, c_sincronizar, c_periodo, c_heroes = st.columns(
             [2.7, 1.25, 1.35, 2.3], vertical_alignment="bottom"
         )
         player = c_jugador.text_input(
-            "SteamID64 o account_id", value="" if default is None else str(default), key="player"
+            tx(language, "player_label"),
+            value="" if default is None else str(default),
+            key="player",
         )
         sincronizar = c_sincronizar.button("Sincronizar ahora", type="primary", disabled=not player.strip())
         period = c_periodo.selectbox("Período", list(PERIODS))
