@@ -774,7 +774,324 @@ def laning_analysis(players: list, account_id: int, max_seconds: int = 600) -> d
          if isinstance(player, dict) and _player_account_id(player) == account_id),
         None,
     )
-    return out.iloc[::-1].reset_index(drop=True)
+    if subject is None:
+        return None
+    subject_team = _team_number(subject.get("team"))
+    if subject_team is None:
+        return None
+    team = [
+        player for player in players
+        if isinstance(player, dict) and _team_number(player.get("team")) == subject_team
+    ]
+    samples_by_id = {
+        _player_account_id(player): _timeline_samples(player, max_seconds)
+        for player in team
+        if _player_account_id(player) is not None
+    }
+    subject_id = _player_account_id(subject)
+    subject_samples = samples_by_id.get(subject_id, [])
+    if not subject_samples:
+        return None
+    populated = [samples for samples in samples_by_id.values() if samples]
+    snapshot_time = min(samples[-1]["elapsed_s"] for samples in populated)
+    snapshots = {
+        player_id: next(
+            sample for sample in reversed(samples)
+            if sample["elapsed_s"] <= snapshot_time
+        )
+        for player_id, samples in samples_by_id.items()
+        if any(sample["elapsed_s"] <= snapshot_time for sample in samples)
+    }
+    subject_snapshot = snapshots.get(subject_id)
+    if subject_snapshot is None:
+        return None
+
+    def metric(sample: dict, keys: tuple[str, ...]) -> float | None:
+        return next(
+            (_number(sample.get(key)) for key in keys if _number(sample.get(key)) is not None),
+            None,
+        )
+
+    values = {
+        "net_worth": metric(subject_snapshot, ("net_worth",)),
+        "kills": metric(subject_snapshot, ("kills",)),
+        "assists": metric(subject_snapshot, ("assists",)),
+        "deaths": metric(subject_snapshot, ("deaths",)),
+        "damage": metric(subject_snapshot, ("player_damage", "hero_damage")),
+        "creep_kills": metric(subject_snapshot, ("creep_kills",)),
+    }
+    if values["kills"] is not None and values["assists"] is not None:
+        values["kills_assists"] = values["kills"] + values["assists"]
+    else:
+        values["kills_assists"] = None
+
+    teammates = [
+        sample for player_id, sample in snapshots.items()
+        if player_id != subject_id
+    ]
+    medians = {}
+    for key, fields in (
+        ("net_worth", ("net_worth",)),
+        ("deaths", ("deaths",)),
+        ("damage", ("player_damage", "hero_damage")),
+        ("creep_kills", ("creep_kills",)),
+    ):
+        team_values = [
+            value for sample in teammates
+            if (value := metric(sample, fields)) is not None
+        ]
+        medians[key] = median(team_values) if team_values else None
+    return {
+        "time": snapshot_time,
+        "lane": subject.get("assigned_lane"),
+        "values": values,
+        "medians": medians,
+        "teammate_samples": len(teammates),
+    }
+
+
+def _render_laning_section(row: dict, match: dict, account_id: int, language: str) -> None:
+    match_id = int(row["match_id"])
+    visible_key = f"lane-visible-{match_id}"
+    error_key = f"lane-error-{match_id}"
+    if st.button(tx(language, "lane_button"), key=f"lane-button-{match_id}"):
+        st.session_state[visible_key] = True
+        st.session_state.pop(error_key, None)
+    if not st.session_state.get(visible_key):
+        return
+    saved_error = st.session_state.get(error_key)
+    if saved_error:
+        st.warning(saved_error)
+        return
+    try:
+        with st.spinner(tx(language, "lane_loading")):
+            results = _cached_match_progression(match_id)
+    except (dt.ApiError, ValueError) as err:
+        message = tx(language, "lane_error", error=_localized_error(err, language))
+        st.session_state[error_key] = message
+        st.warning(message)
+        return
+    progression = next(
+        (
+            item for item in results
+            if isinstance(item, dict) and _number(item.get("match_id")) == match_id
+        ),
+        {},
+    )
+    players = progression.get("players")
+    if not isinstance(players, list):
+        players = match.get("players")
+    analysis = laning_analysis(players if isinstance(players, list) else [], account_id)
+    if analysis is None:
+        st.info(tx(language, "lane_no_data"))
+        return
+
+    st.caption(tx(
+        language,
+        "lane_time",
+        time=dt.fmt_dur(analysis["time"]),
+    ))
+    if analysis["lane"] is not None:
+        st.caption(tx(language, "lane_assigned", lane=analysis["lane"]))
+    st.caption(tx(language, "lane_explainer"))
+    values, medians = analysis["values"], analysis["medians"]
+
+    def show_value(value):
+        return "-" if value is None else f"{int(value):,}"
+
+    columns = st.columns(5)
+    for column, key, label_key in zip(
+        columns,
+        ("net_worth", "kills_assists", "deaths", "damage", "creep_kills"),
+        ("lane_net_worth", "lane_kda", "lane_deaths", "lane_damage", "lane_creep_kills"),
+    ):
+        median_value = medians.get(key)
+        delta = (
+            tx(language, "lane_median", value=show_value(median_value))
+            if median_value is not None
+            else None
+        )
+        column.metric(
+            tx(language, label_key),
+            show_value(values.get(key)),
+            delta,
+            delta_color="off",
+            delta_arrow="off",
+        )
+
+    signals = []
+    if medians["net_worth"] is not None and values["net_worth"] is not None:
+        if values["net_worth"] < medians["net_worth"]:
+            signals.append(tx(language, "lane_behind_economy"))
+    if medians["deaths"] is not None and values["deaths"] is not None:
+        if values["deaths"] > medians["deaths"]:
+            signals.append(tx(language, "lane_deaths_above"))
+    if medians["damage"] is not None and values["damage"] is not None:
+        if values["damage"] < medians["damage"]:
+            signals.append(tx(language, "lane_damage_below"))
+    if medians["creep_kills"] is not None and values["creep_kills"] is not None:
+        if values["creep_kills"] < medians["creep_kills"]:
+            signals.append(tx(language, "lane_farm_below"))
+    if signals:
+        for signal in signals:
+            st.markdown(f"- {signal}")
+    else:
+        st.info(tx(language, "lane_no_signals"))
+
+
+def match_player_analysis(players: list, player_account_id: int) -> list[dict]:
+    """Combine official top-three ranks with a transparent, stat-based estimate for others."""
+    prepared = []
+    for raw in players:
+        if not isinstance(raw, dict):
+            continue
+        final_stats = raw.get("final_stats")
+        final_stats = final_stats if isinstance(final_stats, dict) else {}
+        kills = _number(raw.get("kills"))
+        assists = _number(raw.get("assists"))
+        rank = _number(raw.get("mvp_rank"))
+        prepared.append(
+            {
+                **raw,
+                "team_number": _team_number(raw.get("team")),
+                "kills_value": kills,
+                "deaths_value": _number(raw.get("deaths")),
+                "assists_value": assists,
+                "net_worth_value": _number(raw.get("net_worth", final_stats.get("net_worth"))),
+                "last_hits_value": _number(raw.get("last_hits")),
+                "damage_value": _number(final_stats.get("player_damage", raw.get("player_damage"))),
+                "healing_value": _number(final_stats.get("player_healing", raw.get("player_healing"))),
+                "official_rank": int(rank) if rank is not None and rank in (1, 2, 3) else None,
+                "account_id_value": _player_account_id(raw),
+                "estimated_score": 0.0,
+                "score_weight": 0.0,
+            }
+        )
+
+    metrics = (
+        ("damage_value", 0.35),
+        ("kills_value", 0.15),
+        ("assists_value", 0.10),
+        ("net_worth_value", 0.20),
+        ("last_hits_value", 0.15),
+        ("healing_value", 0.05),
+    )
+    for key, weight in metrics:
+        available = [player[key] for player in prepared if player[key] is not None]
+        if not available:
+            continue
+        for player in prepared:
+            value = player[key]
+            if value is None:
+                continue
+            lower = sum(other < value for other in available)
+            ties = sum(other == value for other in available)
+            percentile = 0.5 if len(available) == 1 else (lower + (ties - 1) / 2) / (len(available) - 1)
+            player["estimated_score"] += weight * percentile
+            player["score_weight"] += weight
+
+    used_ranks = {player["official_rank"] for player in prepared if player["official_rank"] is not None}
+    remaining_ranks = [rank for rank in range(1, len(prepared) + 1) if rank not in used_ranks]
+    estimated = [
+        player for player in prepared
+        if player["official_rank"] is None and player["score_weight"] > 0
+    ]
+    def estimated_order(player):
+        slot = _number(player.get("player_slot"))
+        return -(player["estimated_score"] / player["score_weight"]), slot if slot is not None else 10**9
+
+    estimated.sort(key=estimated_order)
+    for player, rank in zip(estimated, remaining_ranks):
+        player["placement"] = rank
+        player["placement_source"] = "estimated"
+    for player in prepared:
+        if player["official_rank"] is not None:
+            player["placement"] = player["official_rank"]
+            player["placement_source"] = "official"
+        player["is_subject"] = (
+            player["account_id_value"] == int(player_account_id)
+        )
+    return prepared
+
+
+def match_player_insights(
+    players: list[dict],
+    subject: dict,
+    duration_s,
+    language: str = "es",
+) -> list[str]:
+    """Describe only measurable comparisons to the player's own team."""
+    team_number = subject.get("team_number")
+    if team_number is None:
+        return []
+    team = [p for p in players if p.get("team_number") == team_number]
+    insights = []
+    damage = subject.get("damage_value")
+    team_damage = [p["damage_value"] for p in team if p.get("damage_value") is not None]
+    if damage is not None and damage > 0 and team_damage and damage >= max(team_damage):
+        insights.append(tx(language, "damage_lead"))
+
+    duration = _number(duration_s)
+    if duration and duration > 0:
+        rates = [
+            p["last_hits_value"] / (duration / 60)
+            for p in team
+            if p.get("last_hits_value") is not None
+        ]
+        own_last_hits = subject.get("last_hits_value")
+        if rates and own_last_hits is not None:
+            own_rate = own_last_hits / (duration / 60)
+            team_median = median(rates)
+            if own_rate > team_median:
+                insights.append(tx(language, "farm_above"))
+            elif own_rate < team_median:
+                insights.append(tx(language, "farm_below"))
+
+    net_worth = subject.get("net_worth_value")
+    team_souls = [p["net_worth_value"] for p in team if p.get("net_worth_value") is not None]
+    if net_worth is not None and team_souls:
+        team_median = median(team_souls)
+        if net_worth > team_median:
+            insights.append(tx(language, "souls_above"))
+        elif net_worth < team_median:
+            insights.append(tx(language, "souls_below"))
+    return insights
+
+
+def coaching_signals(
+    players: list[dict],
+    subject: dict | None,
+    duration_s,
+    language: str = "es",
+) -> list[str]:
+    """Offer cautious suggestions only when three or more teammate observations exist."""
+    if subject is None or subject.get("team_number") is None:
+        return [tx(language, "coach_no_signals")]
+    team = [p for p in players if p.get("team_number") == subject["team_number"]]
+    suggestions = []
+
+    deaths = [p["deaths_value"] for p in team if p.get("deaths_value") is not None]
+    if len(deaths) >= 3 and subject.get("deaths_value") is not None:
+        if subject["deaths_value"] > median(deaths):
+            suggestions.append(tx(language, "coach_deaths"))
+
+    duration = _number(duration_s)
+    if duration is not None and duration > 0:
+        farm_rates = [
+            p["last_hits_value"] / (duration / 60)
+            for p in team
+            if p.get("last_hits_value") is not None
+        ]
+        own_last_hits = subject.get("last_hits_value")
+        if len(farm_rates) >= 3 and own_last_hits is not None:
+            if own_last_hits / (duration / 60) < median(farm_rates):
+                suggestions.append(tx(language, "coach_farm"))
+
+    damage = [p["damage_value"] for p in team if p.get("damage_value") is not None]
+    if len(damage) >= 3 and subject.get("damage_value") is not None:
+        if subject["damage_value"] < median(damage):
+            suggestions.append(tx(language, "coach_damage"))
+    return suggestions or [tx(language, "coach_no_signals")]
 
 
 # ------------------------------------------------------------------- gráficos
@@ -809,16 +1126,23 @@ def _rule(value, axis: str):
     )
 
 
-def line_chart(data: pd.DataFrame, y: str, title: str, fmt: str, rule=None):
+def line_chart(
+    data: pd.DataFrame,
+    y: str,
+    title: str,
+    fmt: str,
+    rule=None,
+    language: str = "es",
+):
     d = data.dropna(subset=[y])
     base = alt.Chart(d).encode(
-        x=alt.X("n:Q", title="Partida #", axis=alt.Axis(tickMinStep=1)),
+        x=alt.X("n:Q", title="Match #" if language == "en" else "Partida #", axis=alt.Axis(tickMinStep=1)),
         y=alt.Y(f"{y}:Q", title=title, scale=alt.Scale(zero=False)),
     )
     campos = [
-        alt.Tooltip("n:Q", title="Partida #"),
-        alt.Tooltip("when:T", title="Fecha", format="%Y-%m-%d %H:%M"),
-        alt.Tooltip("hero:N", title="Héroe"),
+        alt.Tooltip("n:Q", title="Match #" if language == "en" else "Partida #"),
+        alt.Tooltip("when:T", title="Date" if language == "en" else "Fecha", format="%Y-%m-%d %H:%M"),
+        alt.Tooltip("hero:N", title="Hero" if language == "en" else "Héroe"),
         alt.Tooltip(f"{y}:Q", title=title, format=fmt),
     ]
     # Al pasar el mouse: se marca la partida más cercana, con su guía y su detalle.
@@ -829,7 +1153,6 @@ def line_chart(data: pd.DataFrame, y: str, title: str, fmt: str, rule=None):
         alt.Chart(d)
         .mark_rule(color=diseno.CREMA_SUAVE, strokeWidth=1)
         .encode(x="n:Q", opacity=alt.condition(cerca, alt.value(0.6), alt.value(0)))
-        .transform_filter(cerca)
     )
     punto = base.mark_point(filled=True, color=diseno.DATO, size=70, stroke=diseno.FONDO, strokeWidth=2).encode(
         opacity=alt.condition(cerca, alt.value(1), alt.value(0))
@@ -840,23 +1163,33 @@ def line_chart(data: pd.DataFrame, y: str, title: str, fmt: str, rule=None):
     return _tema(alt.layer(*capas).properties(height=260))
 
 
-def daily_chart(daily: pd.DataFrame):
+def daily_chart(daily: pd.DataFrame, language: str = "es"):
     long = daily.melt("day", var_name="Resultado", value_name="Partidas")
+    labels = {
+        "Victorias": tx(language, "wins"),
+        "Derrotas": tx(language, "losses"),
+    }
+    long["Resultado"] = long["Resultado"].map(labels)
+    wins, losses = labels["Victorias"], labels["Derrotas"]
     grafico = (
         alt.Chart(long)
-        .mark_bar(stroke=diseno.FONDO, strokeWidth=1.5)  # separación fina entre victorias y derrotas
+        .mark_bar(stroke=diseno.FONDO, strokeWidth=0.5, size=6, opacity=1)
         .encode(
-            x=alt.X("day:T", timeUnit="yearmonthdate", title="Día"),
-            y=alt.Y("Partidas:Q", axis=alt.Axis(tickMinStep=1)),
+            x=alt.X("day:T", timeUnit="yearmonthdate", title="Day" if language == "en" else "Día"),
+            y=alt.Y("Partidas:Q", title=tx(language, "daily_games"), axis=alt.Axis(tickMinStep=1)),
             color=alt.Color(
                 "Resultado:N",
-                scale=alt.Scale(domain=["Victorias", "Derrotas"], range=[diseno.ESTADO_BUENO, diseno.ESTADO_MALO]),
-                legend=alt.Legend(orient="top", title=None),
+                title=tx(language, "result"),
+                scale=alt.Scale(
+                    domain=[wins, losses],
+                    range=[diseno.RESULTADO_VICTORIA, diseno.RESULTADO_DERROTA],
+                ),
+                legend=alt.Legend(orient="top", title=tx(language, "result")),
             ),
             tooltip=[
-                alt.Tooltip("day:T", title="Día", format="%Y-%m-%d"),
-                alt.Tooltip("Resultado:N"),
-                alt.Tooltip("Partidas:Q"),
+                alt.Tooltip("day:T", title="Day" if language == "en" else "Día", format="%Y-%m-%d"),
+                alt.Tooltip("Resultado:N", title=tx(language, "result")),
+                alt.Tooltip("Partidas:Q", title=tx(language, "daily_games")),
             ],
         )
         .properties(height=260)
@@ -864,25 +1197,35 @@ def daily_chart(daily: pd.DataFrame):
     return _tema(grafico)
 
 
-def hourly_chart(hourly: pd.DataFrame):
+def hourly_chart(hourly: pd.DataFrame, language: str = "es"):
+    chart_data = hourly.copy()
+    chart_data["bar_color"] = [
+        "neutral" if games < 5 or pd.isna(rate) else "win" if rate >= 50 else "loss"
+        for games, rate in zip(chart_data["games"], chart_data["wr"])
+    ]
     bars = (
-        alt.Chart(hourly)
+        alt.Chart(chart_data)
         .mark_bar(stroke=diseno.FONDO, strokeWidth=1)
         .encode(
-            x=alt.X("hour:O", title="Hora del día (local)", axis=alt.Axis(labelAngle=0)),
-            y=alt.Y("wr:Q", title="Win rate %", scale=alt.Scale(domain=[0, 100])),
-            color=alt.condition(
-                alt.datum.wr >= 50, alt.value(diseno.ESTADO_BUENO), alt.value(diseno.ESTADO_MALO)
+            x=alt.X("hour:O", title=tx(language, "hour_local"), axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("wr:Q", title=f"{tx(language, 'win_rate')} (%)", scale=alt.Scale(domain=[0, 100])),
+            color=alt.Color(
+                "bar_color:N",
+                scale=alt.Scale(
+                    domain=["win", "loss", "neutral"],
+                    range=[diseno.ESTADO_BUENO, diseno.ESTADO_MALO, diseno.LINEA],
+                ),
+                legend=None,
             ),
             tooltip=[
-                alt.Tooltip("hour:O", title="Hora"),
-                alt.Tooltip("games:Q", title="Partidas"),
-                alt.Tooltip("wr:Q", title="Win %", format=".1f"),
+                alt.Tooltip("hour:O", title=tx(language, "hour")),
+                alt.Tooltip("games:Q", title=tx(language, "matches")),
+                alt.Tooltip("wr:Q", title=f"{tx(language, 'win_rate')} (%)", format=".1f"),
             ],
         )
     )
     labels = (  # nº de partidas sobre cada barra (también marca las barras de 0%)
-        alt.Chart(hourly)
+        alt.Chart(chart_data)
         .mark_text(dy=-7, fontSize=11, color=diseno.CREMA_SUAVE)
         .encode(x="hour:O", y="wr:Q", text="games:Q")
     )
