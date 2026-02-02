@@ -20,8 +20,10 @@ import re
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlparse
 
 CARPETA_HEROES = Path(__file__).resolve().parent / "assets" / "heroes"
+CARPETA_FUENTES = Path(__file__).resolve().parent / "assets" / "fonts"
 ENCABEZADO = Path(__file__).resolve().parent / "assets" / "encabezado.webp"  # la portada de Deadlock, a todo el ancho
 
 # Tonos del juego (los cinco de la paleta de referencia).
@@ -46,9 +48,39 @@ DATO_3 = "#a07be8"       # ranura 3: violeta (Mirage)
 # Estados. Victoria, y win rate de 50 % o más, son buenos; derrota, y menos de 50 %, malos.
 ESTADO_BUENO = SALVIA
 ESTADO_MALO = "#ef6a5f"  # coral, tono rojo de los renders; 3.4:1 sobre superficie
+RESULTADO_VICTORIA = "#9ce3b0"
+RESULTADO_DERROTA = "#ff8f85"
 
-FUENTE_TITULO = '"Big Shoulders Display", "Source Sans 3", system-ui, sans-serif'
+FUENTE_TITULO = '"Valve Pulp", "Big Shoulders Display", "Source Sans 3", system-ui, sans-serif'
+FUENTE_HEROE = '"Valve Occult", "Source Sans 3", system-ui, sans-serif'
 FUENTE_TEXTO = '"Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif'
+
+
+@lru_cache(maxsize=None)
+def _encabezado_uri() -> str | None:
+    """Portada de Deadlock como data URI (WebP), o None si el archivo no está."""
+    if not ENCABEZADO.is_file():
+        return None
+    return "data:image/webp;base64," + base64.b64encode(ENCABEZADO.read_bytes()).decode("ascii")
+
+
+@lru_cache(maxsize=None)
+def _fuente_uri(nombre: str) -> str | None:
+    ruta = CARPETA_FUENTES / nombre
+    if not ruta.is_file():
+        return None
+    return base64.b64encode(ruta.read_bytes()).decode("ascii")
+
+
+def _font_face(family: str, filename: str, weight: int) -> str:
+    uri = _fuente_uri(filename)
+    if not uri:
+        return ""
+    return (
+        f"@font-face{{font-family:'{family}';src:url('data:font/woff2;base64,{uri}') "
+        f"format('woff2');font-style:normal;font-weight:{weight};font-display:swap;}}"
+    )
+
 
 # ------------------------------------------------------------------------- CSS
 # Una sola línea, sin saltos: st.markdown corta un bloque <style> en las líneas vacías.
@@ -56,19 +88,35 @@ _IMPORTACION = (
     "@import url('https://fonts.googleapis.com/css2?"
     "family=Big+Shoulders+Display:wght@600;700;800&"
     "family=Source+Sans+3:wght@400;600;700&display=swap');"
+    + _font_face("Valve Pulp", "ValvePulp-Bold.woff2", 700)
+    + _font_face("Valve Occult", "ValveOccult-SemiBold.woff2", 600)
 )
 _VARIABLES = (
     f":root{{--fondo:{FONDO};--superficie:{SUPERFICIE};--linea:{LINEA};--salvia:{SALVIA};"
     f"--crema:{CREMA};--crema-suave:{CREMA_SUAVE};--dato:{DATO};"
     f"--bueno:{ESTADO_BUENO};--malo:{ESTADO_MALO};}}"
 )
+_PORTADA = _encabezado_uri()
+_FONDO_PORTADA = (
+    f'[data-testid="stMain"]::before{{content:"";position:absolute;z-index:-1;top:0;left:0;width:100%;height:100vw;'
+    f'pointer-events:none;background-image:linear-gradient(180deg,rgba(34,32,33,.82) 0%,rgba(34,32,33,.9) 35%,rgba(34,32,33,.98) 80%,#222021 100%),url("{_PORTADA}");'
+    'background-size:100% 100%,100% auto;background-position:center top;background-repeat:no-repeat;'
+    'mask-image:linear-gradient(to bottom,#000 0%,#000 18%,rgba(0,0,0,.75) 33%,transparent 52%);'
+    '-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 18%,rgba(0,0,0,.75) 33%,transparent 52%);}'
+    if _PORTADA
+    else ""
+)
 _REGLAS = [
     # Página y tipografía base
     f".stApp{{background:{FONDO_PAGINA};color:var(--crema);font-family:{FUENTE_TEXTO};}}",
+    '[data-testid="stMain"]{position:relative;isolation:isolate;}',
+    '[data-testid="stMainBlockContainer"]{max-width:1440px;padding-top:2rem;padding-bottom:6rem;}',
     '[data-testid="stHeader"]{background:transparent;}',
     # Sin el ícono de enlace que Streamlit pone al lado de cada título
     '[data-testid="stHeaderActionElements"],h1 a[href^="#"],h2 a[href^="#"],h3 a[href^="#"],h4 a[href^="#"]{display:none!important;}',
     f"h1,h2,h3{{font-family:{FUENTE_TITULO};color:var(--crema);letter-spacing:.01em;}}",
+    'h2{margin-top:1.75rem;margin-bottom:.9rem;}',
+    '[data-testid="stTabs"]{margin-top:1.25rem;}',
     # Barra de controles: una franja sobre la superficie, con el borde del tema
     '[data-testid="stVerticalBlockBorderWrapper"]{background:var(--superficie);border-color:var(--linea)!important;border-radius:8px;}',
     # Indicadores: un divisor fino en vez de tarjetas
@@ -90,40 +138,135 @@ _REGLAS = [
     '[data-baseweb="tag"]{background-color:var(--linea)!important;}',
     ':focus-visible{outline:2px solid var(--crema);outline-offset:2px;}',
     # Encabezado de la página
-    # Portada de Deadlock a todo el ancho del encabezado y «Tracker de partidas»; si falta la imagen, el nombre escrito
+    # La portada va en el fondo global; «Tracker de partidas» queda en el encabezado
     '.solo-lector{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}',
-    '.marca-imagen{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover;object-position:50% 40%;border-radius:8px;}',
     f'.marca-tracker{{margin:1rem 0 0;font-family:{FUENTE_TITULO};font-size:2.1rem;font-weight:700;line-height:1;letter-spacing:.02em;color:var(--crema);}}',
-    f'.marca-texto{{margin:0;font-family:{FUENTE_TITULO};font-size:clamp(3.6rem,9vw,7.4rem);font-weight:800;line-height:.84;}}',
     '.encabezado-detalle{margin:1.3rem 0 0;padding-left:.9rem;border-left:3px solid var(--salvia);color:var(--crema-suave);font-size:1.05rem;font-variant-numeric:tabular-nums;max-width:40ch;}',
+    '.perfil-jugador{display:flex;align-items:center;gap:.85rem;width:fit-content;max-width:100%;padding:.7rem .9rem;background:rgba(34,32,33,.58);border:1px solid rgba(239,222,191,.2);border-radius:8px;backdrop-filter:blur(8px);}',
+    '.perfil-avatar,.perfil-avatar-placeholder{width:3.75rem;height:3.75rem;flex:0 0 3.75rem;border-radius:50%;border:2px solid var(--salvia);background:var(--superficie);box-shadow:0 0 .9rem rgba(114,148,127,.3);}',
+    '.perfil-avatar{object-fit:cover;}',
+    f'.perfil-avatar-placeholder{{display:grid;place-items:center;font-family:{FUENTE_TITULO};font-size:2rem;font-weight:700;color:var(--crema);}}',
+    '.perfil-datos{min-width:0;display:flex;flex-direction:column;gap:.16rem;}',
+    '.perfil-nombre-row{display:flex;align-items:center;gap:.9rem;}',
+    f'.perfil-nombre{{flex:1;font-family:{FUENTE_TITULO};font-size:1.5rem;font-weight:700;line-height:1;color:var(--crema);overflow-wrap:anywhere;}}',
+    '.perfil-horas{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;}',
+    f'.perfil-horas strong{{font-family:{FUENTE_TITULO};font-size:1.35rem;line-height:1;color:var(--crema);font-variant-numeric:tabular-nums;}}',
+    '.perfil-horas span{margin-top:.15rem;color:var(--crema-suave);font-size:.68rem;line-height:1.1;}',
+    '.perfil-meta,.perfil-estado{color:var(--crema-suave);font-size:.88rem;line-height:1.25;}',
+    '.perfil-estado{color:var(--crema);}',
     # Héroe más jugado, en grande
     '.destacado{margin:0;display:flex;flex-direction:column;align-items:flex-end;text-align:right;}',
-    '.destacado-arte{height:250px;width:100%;display:flex;align-items:flex-end;justify-content:flex-end;border-bottom:3px solid var(--acento);}',
-    '.destacado-arte img{height:100%;width:auto;max-width:100%;object-fit:contain;}',
+    '.destacado-arte{position:relative;height:250px;width:100%;display:flex;align-items:flex-end;justify-content:flex-end;border-bottom:3px solid var(--acento);}',
+    '.destacado-arte::before{content:"";position:absolute;right:9%;bottom:10%;width:58%;height:65%;border-radius:50%;background:var(--acento);filter:blur(34px);opacity:.28;pointer-events:none;}',
+    '.destacado-arte img{position:relative;z-index:1;height:100%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 .8rem 1rem rgba(0,0,0,.7)) drop-shadow(0 0 .7rem rgba(239,222,191,.18));transform-origin:bottom center;animation:hero-float 5s ease-in-out infinite;}',
+    '@keyframes hero-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}',
     f'.destacado-nombre{{display:block;margin-top:.6rem;font-family:{FUENTE_TITULO};font-size:1.9rem;font-weight:700;line-height:1;color:var(--crema);}}',
+    '.destacado-logotipo{max-width:100%;max-height:2.4rem;width:auto;object-fit:contain;object-position:right center;}',
     '.destacado-datos{display:block;color:var(--crema-suave);font-size:.95rem;font-variant-numeric:tabular-nums;}',
     f'.destacado-inicial{{font-family:{FUENTE_TITULO};font-size:6rem;font-weight:800;line-height:1;color:var(--crema-suave);}}',
-    # Tarjetas de héroes
-    '.tarjetas-heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:.9rem;margin:.5rem 0 1.25rem;}',
-    '.heroe{background:var(--superficie);border-radius:6px;overflow:hidden;box-shadow:inset 0 3px 0 var(--acento);}',
-    '.heroe-arte{aspect-ratio:4/5;background:var(--fondo);display:flex;align-items:flex-end;justify-content:center;}',
-    '.heroe-arte img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;}',
-    f'.heroe-inicial{{font-family:{FUENTE_TITULO};font-size:4.5rem;font-weight:800;line-height:1;color:var(--crema-suave);padding-bottom:1.25rem;}}',
-    # Sin render todavía: una franja corta con la inicial, para no dejar cuadros vacíos
-    '.heroe-arte.sin-render{aspect-ratio:auto;height:3.6rem;justify-content:flex-start;align-items:center;padding:0 .9rem;}',
-    '.heroe-arte.sin-render .heroe-inicial{font-size:2.4rem;padding:0;line-height:1;}',
-    '.heroe-cuerpo{padding:.8rem .9rem 1rem;}',
-    f'.heroe-nombre{{margin:0;font-family:{FUENTE_TITULO};font-size:1.5rem;font-weight:700;line-height:1.05;color:var(--crema);}}',
-    '.heroe-datos{margin:.2rem 0 .65rem;color:var(--crema-suave);font-size:.92rem;font-variant-numeric:tabular-nums;}',
-    '.pista{position:relative;height:7px;border-radius:4px;background:var(--linea);}',
-    '.pista>span{display:block;height:100%;border-radius:4px;background:var(--color);}',
-    '.pista::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--crema-suave);}',
-    '.pista-etiqueta{margin:.45rem 0 0;color:var(--crema);font-size:.9rem;font-variant-numeric:tabular-nums;}',
+    '.selector-heroe{min-height:3.1rem;margin-top:.7rem;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.3rem;text-align:center;}',
+    '.selector-heroe img{max-width:100%;max-height:1.8rem;width:auto;object-fit:contain;}',
+    '.selector-heroe-arte{position:relative;aspect-ratio:4/5;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(34,32,33,.45);border-radius:7px;}',
+    '.selector-heroe-arte img{position:relative;z-index:1;display:block;width:100%;height:100%;padding:0;object-fit:cover;object-position:center;transform:none;}',
+    '.selector-heroe-arte.seleccionado{outline:2px solid var(--salvia);outline-offset:2px;box-shadow:0 0 1rem rgba(114,148,127,.4);}',
+    '[class*="st-key-hero-card-image-"]{position:relative;}',
+    '[class*="st-key-hero-card-image-"] [class*="st-key-hero-select-"]{position:static;}',
+    '[class*="st-key-hero-card-image-"] [data-testid="stButton"]{position:absolute;inset:0;z-index:3;}',
+    '[class*="st-key-hero-card-image-"] [data-testid="stButton"]>div,[class*="st-key-hero-card-image-"] [data-testid="stButton"] [data-testid="stTooltipIcon"],[class*="st-key-hero-card-image-"] [data-testid="stButton"] [data-testid="stTooltipHoverTarget"]{display:block;width:100%;height:100%;}',
+    '[class*="st-key-hero-card-image-"] [data-testid="stButton"] button{width:100%;height:100%;padding:0;opacity:0;cursor:pointer;}',
+    '[class*="st-key-hero-card-image-"]:hover .selector-heroe-arte{filter:brightness(1.08);transform:translateY(-2px);}',
+    '[class*="st-key-hero-card-image-"]:focus-within .selector-heroe-arte{outline:2px solid var(--crema);outline-offset:3px;}',
+    '.selector-heroe-arte.killstreak{isolation:isolate;border:1px solid rgba(89,174,255,.55);box-shadow:0 0 1.2rem rgba(35,137,255,.35),inset 0 0 .8rem rgba(35,137,255,.18);}',
+    '.selector-heroe-arte.killstreak::before,.selector-heroe-arte.killstreak::after{content:"";position:absolute;z-index:0;left:8%;right:8%;bottom:-22%;height:72%;border-radius:50%;background:radial-gradient(ellipse at 30% 90%,rgba(50,145,255,.88),transparent 55%),radial-gradient(ellipse at 70% 85%,rgba(72,92,255,.72),transparent 58%),radial-gradient(ellipse at 50% 100%,rgba(27,113,255,.82),transparent 62%);filter:blur(11px);animation:blue-flame-pulse 2.8s ease-in-out infinite alternate;}',
+    '.selector-heroe-arte.killstreak::after{left:18%;right:18%;bottom:-12%;height:58%;opacity:.75;filter:blur(17px);animation-delay:-1.4s;}',
+    '@keyframes blue-flame-pulse{from{transform:translateY(4px) scaleX(.9);opacity:.65}to{transform:translateY(-7px) scaleX(1.08);opacity:1}}',
+    f'.selector-heroe-placeholder{{font-family:{FUENTE_TITULO};font-size:4rem;font-weight:800;line-height:1;color:var(--crema-suave);}}',
+    '[data-testid="stButton"] button{width:100%;}',
+    f'.selector-heroe-nombre{{color:var(--crema);font-family:{FUENTE_HEROE};font-size:1.08rem;font-weight:600;line-height:1.1;}}',
+    '.selector-heroe-wr{color:var(--crema-suave);font-size:.86rem;line-height:1.2;}',
+    '[class*="st-key-hero-build-panel-"] [data-testid="stMetricValue"]{font-size:1.7rem;white-space:normal;overflow:visible;text-overflow:clip;}',
+    '.hero-spotlight-visual{position:relative;isolation:isolate;min-height:20rem;height:100%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:.5rem;border-radius:8px;background:radial-gradient(ellipse at 55% 72%,color-mix(in srgb,var(--hero-accent) 45%,transparent),transparent 65%),linear-gradient(155deg,#1d3028,var(--superficie));animation:hero-art-in .65s cubic-bezier(.2,.8,.2,1) both;}',
+    '.hero-spotlight-visual img{position:relative;z-index:1;display:block;width:100%;height:100%;max-height:24rem;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 .8rem 1rem rgba(0,0,0,.65));}',
+    '.hero-spotlight-visual.killstreak::before{content:"";position:absolute;z-index:0;left:8%;right:8%;bottom:-12%;height:50%;border-radius:50%;background:radial-gradient(ellipse at 30% 90%,rgba(50,145,255,.82),transparent 55%),radial-gradient(ellipse at 70% 85%,rgba(72,92,255,.7),transparent 58%);filter:blur(16px);animation:blue-flame-pulse 2.8s ease-in-out infinite alternate;}',
+    '.hero-spotlight-placeholder{position:relative;z-index:1;align-self:center;font-size:6rem;color:var(--crema-suave);}',
+    '.hero-spotlight-heading{margin:.5rem 0 1rem;animation:hero-copy-in .5s ease-out .08s both;}',
+    '.hero-spotlight-heading span{color:var(--salvia);font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;}',
+    f'.hero-spotlight-heading h2{{margin:.2rem 0 .45rem;font-family:{FUENTE_TITULO};font-size:clamp(2.6rem,4vw,4.2rem);font-weight:800;line-height:.95;color:var(--crema);}}',
+    '.hero-spotlight-heading p{margin:0;color:var(--crema-suave);font-size:1rem;font-variant-numeric:tabular-nums;}',
+    '.hero-avg-kda{margin:.2rem 0 .75rem;color:var(--crema-suave);font-size:.9rem;font-variant-numeric:tabular-nums;}',
+    '@keyframes hero-art-in{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}',
+    '@keyframes hero-copy-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}',
+    '[class*="st-key-hero-build-panel-"] .objetos-comunes{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.6rem 0;}',
+    '[class*="st-key-hero-build-panel-"] .objeto-comun{display:grid;grid-template-columns:2.6rem minmax(0,1fr);grid-template-areas:"icon name" "icon frequency";align-items:center;justify-items:stretch;text-align:left;gap:.15rem .5rem;padding:.65rem;}',
+    '[class*="st-key-hero-build-panel-"] .objeto-comun img,[class*="st-key-hero-build-panel-"] .objeto-sin-imagen{grid-area:icon;width:2.5rem;height:2.5rem;}',
+    '[class*="st-key-hero-build-panel-"] .objeto-nombre{grid-area:name;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}',
+    '[class*="st-key-hero-build-panel-"] .objeto-frecuencia{grid-area:frequency;font-size:.76rem;}',
+    '.objetos-comunes{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:.75rem;margin:.8rem 0 1.25rem;}',
+    '.objeto-comun{min-width:0;padding:.8rem .55rem;background:var(--superficie);border:1px solid var(--linea);border-radius:7px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem;}',
+    '.objeto-comun img,.objeto-sin-imagen{width:2.8rem;height:2.8rem;object-fit:contain;border-radius:4px;background:var(--fondo);}',
+    f'.objeto-sin-imagen{{display:grid;place-items:center;font-family:{FUENTE_TITULO};font-size:1.8rem;color:var(--crema-suave);}}',
+    f'.objeto-nombre{{font-family:{FUENTE_HEROE};font-size:.95rem;font-weight:600;line-height:1.15;color:var(--crema);overflow-wrap:anywhere;}}',
+    '.objeto-frecuencia{font-size:.82rem;color:var(--crema-suave);font-variant-numeric:tabular-nums;}',
+    '.partida-cabecera{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem;}',
+    f'.partida-resultado{{min-width:5rem;padding:.45rem .65rem;border-radius:5px;text-align:center;font-family:{FUENTE_TITULO};font-weight:700;letter-spacing:.04em;}}',
+    '.partida-resultado.victoria{background:rgba(114,148,127,.22);color:#a7d1b3;}',
+    '.partida-resultado.derrota{background:rgba(239,106,95,.18);color:#ff9c91;}',
+    '.partida-resultado.desconocido{background:var(--linea);color:var(--crema-suave);}',
+    '.partida-detalle{min-width:0;flex:1;}',
+    f'.partida-detalle h3{{margin:0;color:var(--crema);font-family:{FUENTE_TITULO};font-size:1.4rem;line-height:1.1;}}',
+    '.partida-meta{margin:.25rem 0 0;color:var(--crema-suave);font-size:.9rem;}',
+    '.partida-puesto{padding:.35rem .65rem;border:1px solid var(--salvia);border-radius:999px;color:var(--crema);font-size:.82rem;white-space:nowrap;}',
+    '.partida-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:.75rem;margin:1rem 0;}',
+    '.partida-stat{min-width:0;padding:.45rem .6rem;background:rgba(34,32,33,.38);border-radius:4px;}',
+    '.partida-stat-label{display:block;color:var(--crema-suave);font-size:.76rem;line-height:1.2;}',
+    f'.partida-stat-value{{display:block;margin-top:.18rem;color:var(--crema);font-family:{FUENTE_TITULO};font-size:1.05rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}',
+    '.partida-insights{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0;}',
+    '.partida-insight{padding:.3rem .55rem;border-radius:999px;background:rgba(114,148,127,.17);color:var(--crema);font-size:.82rem;}',
+    '.partida-equipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.7rem;}',
+    '.partida-equipo{min-width:0;}',
+    f'.partida-equipo h4{{margin:.2rem 0 .45rem;color:var(--crema);font-family:{FUENTE_TITULO};}}',
+    '.partida-jugador{display:grid;grid-template-columns:2.7rem minmax(0,1.2fr) minmax(0,1fr) minmax(9rem,1.2fr);grid-template-areas:"rank identidad heroe metricas";gap:.5rem;align-items:center;padding:.55rem .5rem;border-bottom:1px solid rgba(239,222,191,.12);color:var(--crema-suave);font-size:.82rem;}',
+    '.partida-jugador.es-jugador{background:rgba(114,148,127,.15);border-radius:4px;color:var(--crema);}',
+    '.partida-jugador strong{color:var(--crema);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.partida-puesto-mini{grid-area:rank;font-variant-numeric:tabular-nums;color:var(--crema);white-space:nowrap;}',
+    '.partida-jugador-identidad,.partida-jugador-heroe{min-width:0;display:flex;align-items:center;gap:.45rem;}',
+    '.partida-jugador-identidad{grid-area:identidad;}',
+    '.partida-jugador-heroe{grid-area:heroe;}',
+    '.partida-avatar,.partida-heroe-icon{display:block;width:2.15rem;height:2.15rem;flex:0 0 2.15rem;object-fit:cover;border-radius:4px;background:var(--fondo);}',
+    '.partida-avatar{border-radius:50%;border:1px solid var(--linea);}',
+    '.partida-avatar-fallback,.partida-heroe-icon-fallback{display:grid;place-items:center;color:var(--crema);font-weight:700;}',
+    '.partida-heroe-icon{object-position:center 25%;}',
+    '.partida-jugador-metricas{grid-area:metricas;text-align:right;font-size:.78rem;line-height:1.2;overflow-wrap:anywhere;}',
+    '.partida-equipo-ganador{display:inline-block;margin-left:.5rem;padding:.17rem .45rem;border-radius:999px;background:rgba(114,148,127,.22);color:#a7d1b3;font-family:inherit;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;}',
+    '.jugadores-encontrados{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:1rem;}',
+    '.jugador-encontrado{min-width:0;display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;grid-template-areas:"avatar identidad rango" "avatar heroe heroe" "avatar partidas record";gap:.55rem .75rem;align-items:center;padding:1rem;background:var(--superficie);border:1px solid var(--linea);border-left:4px solid var(--salvia);border-radius:7px;}',
+    '.jugador-encontrado.rival{border-left-color:#ff8f85;background:linear-gradient(110deg,rgba(239,106,95,.1),var(--superficie) 36%);}',
+    '.jugador-encontrado-avatar{grid-area:avatar;width:3rem;height:3rem;border-radius:50%;object-fit:cover;border:1px solid var(--linea);background:var(--fondo);}',
+    '.jugador-encontrado-avatar-fallback{display:grid;place-items:center;color:var(--crema);font-weight:700;font-size:1.2rem;}',
+    '.jugador-encontrado-identidad{grid-area:identidad;min-width:0;display:flex;flex-direction:column;}',
+    f'.jugador-encontrado-identidad strong{{font-family:{FUENTE_TITULO};font-size:1.05rem;color:var(--crema);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}',
+    '.jugador-encontrado-identidad strong{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(114,148,127,.55);text-underline-offset:.18rem;}',
+    '[class*="st-key-player-card-"]{position:relative;}',
+    '[class*="st-key-player-card-"] [class*="st-key-player-switch-"]{position:static;}',
+    '[class*="st-key-player-card-"] [data-testid="stButton"]{position:absolute;top:1.2rem;left:4.9rem;width:min(16rem,calc(100% - 10rem));z-index:3;}',
+    '[class*="st-key-player-card-"] [data-testid="stButton"]>div,[class*="st-key-player-card-"] [data-testid="stButton"] [data-testid="stTooltipIcon"],[class*="st-key-player-card-"] [data-testid="stButton"] [data-testid="stTooltipHoverTarget"]{display:block;width:100%;height:100%;}',
+    '[class*="st-key-player-card-"] [data-testid="stButton"] button{width:100%;height:1.5rem;min-height:1.5rem;padding:0;opacity:0;cursor:pointer;}',
+    '[class*="st-key-player-card-"]:focus-within .jugador-encontrado-identidad strong{color:var(--salvia);text-decoration-color:var(--salvia);}',
+    '.jugador-encontrado-identidad span,.jugador-encontrado-rango span,.jugador-encontrado-metrica span,.jugador-encontrado-heroe span{color:var(--crema-suave);font-size:.76rem;}',
+    '.jugador-encontrado-rango{grid-area:rango;text-align:right;}',
+    '.jugador-encontrado-rango strong,.jugador-encontrado-metrica strong{display:block;color:var(--crema);font-variant-numeric:tabular-nums;}',
+    '.jugador-encontrado-heroe{grid-area:heroe;min-width:0;display:flex;align-items:center;gap:.4rem;}',
+    '.jugador-encontrado-heroe img{width:1.8rem;height:1.8rem;object-fit:cover;object-position:center 25%;border-radius:3px;background:var(--fondo);}',
+    '.jugador-encontrado-heroe strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--crema);font-size:.84rem;}',
+    '.jugador-encontrado-metrica{min-width:0;}',
+    '.jugador-encontrado-partidas{grid-area:partidas;}',
+    '.jugador-encontrado-record{grid-area:record;text-align:right;}',
+    '@media (max-width:760px){.hero-spotlight-visual{min-height:16rem;}.partida-cabecera{align-items:flex-start;flex-wrap:wrap;}.partida-equipos{grid-template-columns:1fr;}.partida-jugador{grid-template-columns:2.5rem minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rank identidad heroe" "rank metricas metricas";gap:.35rem;font-size:.76rem;}.partida-avatar,.partida-heroe-icon{width:1.9rem;height:1.9rem;flex-basis:1.9rem;}.partida-jugador-metricas{text-align:left;}}',
     # Pantallas angostas
-    '@media (max-width:760px){.destacado{align-items:flex-start;text-align:left;}.destacado-arte{height:190px;justify-content:flex-start;}.tarjetas-heroes{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;}}',
+    '@media (max-width:760px){.destacado{align-items:flex-start;text-align:left;}.destacado-arte{height:190px;justify-content:flex-start;}.destacado-logotipo{object-position:left center;}}',
     '@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}',
 ]
-CSS = _IMPORTACION + _VARIABLES + "".join(_REGLAS)
+CSS = _IMPORTACION + _VARIABLES + "".join(_REGLAS) + _FONDO_PORTADA
 
 
 # ---------------------------------------------------------------- héroes (datos)
@@ -172,66 +315,421 @@ def _e(texto) -> str:
     return html.escape(str(texto), quote=True)
 
 
-def _arte(nombre: str, clase: str, alternativo: str) -> str:
+def _partidas_texto(partidas, language: str = "es") -> str:
+    singular = _num(partidas) == 1
+    unidad = ("match" if language == "en" else "partida") if singular else (
+        "matches" if language == "en" else "partidas"
+    )
+    return f"{_e(partidas)} {unidad}"
+
+
+def _url_asset_segura(url) -> bool:
+    if not isinstance(url, str):
+        return False
+    parsed = urlparse(url)
+    hostname = (parsed.hostname or "").lower()
+    return parsed.scheme == "https" and (
+        hostname == "deadlock-api.com"
+        or hostname.endswith(".deadlock-api.com")
+        or hostname == "cdn.deadlock.wiki"
+    )
+
+
+def _url_avatar_steam_segura(url) -> bool:
+    if not isinstance(url, str):
+        return False
+    parsed = urlparse(url)
+    hostname = (parsed.hostname or "").lower()
+    return parsed.scheme == "https" and any(
+        hostname == domain or hostname.endswith("." + domain)
+        for domain in ("steamstatic.com", "steamcommunity.com", "akamaihd.net")
+    )
+
+
+def _arte(
+    nombre: str,
+    clase: str,
+    alternativo: str,
+    fallback_url: str | None = None,
+    prefer_remote: bool = False,
+    allow_local: bool = True,
+) -> str:
     """Render del héroe, o su inicial sobre fondo liso si todavía no hay render."""
-    uri = retrato(nombre)
+    if prefer_remote and _url_asset_segura(fallback_url):
+        return (
+            f'<img src="{_e(fallback_url)}" alt="{_e(alternativo)}" '
+            'loading="lazy" decoding="async">'
+        )
+    uri = retrato(nombre) if allow_local else None
     if uri:
-        return f'<img src="{uri}" alt="{_e(alternativo)}">'
+        return f'<img src="{uri}" alt="{_e(alternativo)}" loading="lazy" decoding="async">'
+    if _url_asset_segura(fallback_url):
+        return (
+            f'<img src="{_e(fallback_url)}" alt="{_e(alternativo)}" '
+            'loading="lazy" decoding="async">'
+        )
     return f'<span class="{clase}" aria-hidden="true">{_e(str(nombre)[:1].upper())}</span>'
 
 
-@lru_cache(maxsize=None)
-def _encabezado_uri() -> str | None:
-    """Portada de Deadlock como data URI (WebP), o None si el archivo no está."""
-    if not ENCABEZADO.is_file():
-        return None
-    return "data:image/webp;base64," + base64.b64encode(ENCABEZADO.read_bytes()).decode("ascii")
-
-
-def titulo_html(detalle: str | None = None) -> str:
-    """Portada de Deadlock, «Tracker de partidas» debajo y, si hay, el detalle (cuenta y período)."""
-    uri = _encabezado_uri()
-    if uri:
-        marca = f'<h1 class="solo-lector">Deadlock tracker</h1><img class="marca-imagen" src="{uri}" alt="Deadlock">'
+def perfil_jugador_html(
+    account_id: int,
+    periodo: str,
+    profile: dict | None,
+    unavailable: bool,
+    language: str = "es",
+    hours_played: float | None = None,
+) -> str:
+    """Tarjeta compacta de perfil, con inicial y aviso si el perfil público no carga."""
+    nombre = str(profile.get("name") or "") if profile else ""
+    nombre = nombre or ("Steam profile" if language == "en" else "Perfil de Steam")
+    avatar_url = profile.get("avatar_url") if profile else None
+    if avatar_url:
+        avatar = f'<img class="perfil-avatar" src="{_e(avatar_url)}" alt="">'
     else:
-        marca = '<h1 class="marca-texto">Deadlock tracker</h1>'
-    parrafo = f'<p class="encabezado-detalle">{_e(detalle)}</p>' if detalle else ""
-    return f'<div class="encabezado-titulo">{marca}<p class="marca-tracker">Tracker de partidas</p>{parrafo}</div>'
+        inicial = next((char for char in nombre if char.isalnum()), "S").upper()
+        avatar = f'<span class="perfil-avatar-placeholder" aria-hidden="true">{_e(inicial)}</span>'
+    unavailable_text = "Profile private or unavailable" if language == "en" else "Perfil privado o no disponible"
+    estado = f'<span class="perfil-estado">{unavailable_text}</span>' if unavailable else ""
+    hours_label = "Hours played" if language == "en" else "Horas jugadas"
+    hours_note = (
+        "Estimated from saved matches; this is not Steam's lifetime playtime."
+        if language == "en"
+        else "Estimadas de las partidas guardadas; no son las horas totales de Steam."
+    )
+    hours = (
+        f'<span class="perfil-horas" title="{_e(hours_note)}">'
+        f'<strong>{hours_played:.1f} h</strong><span>{_e(hours_label)}</span></span>'
+        if hours_played is not None
+        else ""
+    )
+    return (
+        f'<section class="perfil-jugador">{avatar}<div class="perfil-datos">'
+        f'<div class="perfil-nombre-row"><strong class="perfil-nombre">{_e(nombre)}</strong>{hours}</div>'
+        f'<span class="perfil-meta">Steam ID {account_id} &middot; {_e(periodo)}</span>{estado}'
+        f'</div></section>'
+    )
 
 
-def destacado_html(nombre: str, partidas, win_rate) -> str:
+def titulo_html(
+    detalle: str | None = None,
+    account_id: int | None = None,
+    profile: dict | None = None,
+    unavailable: bool = False,
+    language: str = "es",
+    hours_played: float | None = None,
+) -> str:
+    """Título del dashboard y, para un jugador válido, su tarjeta de perfil."""
+    marca = '<h1 class="solo-lector">Deadlock tracker</h1>'
+    if account_id is None:
+        title = "Match tracker" if language == "en" else "Tracker de partidas"
+        marca += f'<p class="marca-tracker">{title}</p>'
+        parrafo = f'<p class="encabezado-detalle">{_e(detalle)}</p>' if detalle else ""
+    else:
+        marca += perfil_jugador_html(
+            account_id,
+            detalle or "",
+            profile,
+            unavailable,
+            language,
+            hours_played,
+        )
+        parrafo = ""
+    return f'<div class="encabezado-titulo">{marca}{parrafo}</div>'
+
+
+def destacado_html(
+    nombre: str,
+    partidas,
+    win_rate,
+    portrait_url: str | None = None,
+    name_image_url: str | None = None,
+    language: str = "es",
+) -> str:
     """Héroe más jugado, en grande, con su render y su color de acento."""
     wr = _num(win_rate)
-    datos = f"{_e(partidas)} partidas" + ("" if wr is None else f", {wr:.1f}% de victorias")
+    wins = "wins" if language == "en" else "de victorias"
+    datos = _partidas_texto(partidas, language) + ("" if wr is None else f", {wr:.1f}% {wins}")
+    logo = (
+        f'<img class="destacado-logotipo" src="{_e(name_image_url)}" alt="{_e(nombre)}" loading="lazy">'
+        if _url_asset_segura(name_image_url)
+        else f'<span class="destacado-nombre">{_e(nombre)}</span>'
+    )
     return (
         f'<figure class="destacado" style="--acento:{acento(nombre)}">'
-        f'<div class="destacado-arte">{_arte(nombre, "destacado-inicial", nombre)}</div>'
-        f'<figcaption><span class="destacado-nombre">{_e(nombre)}</span>'
+        f'<div class="destacado-arte">{_arte(nombre, "destacado-inicial", nombre, portrait_url)}</div>'
+        f'<figcaption>{logo}'
         f'<span class="destacado-datos">{datos}</span></figcaption></figure>'
     )
 
 
-def tarjeta_heroe_html(nombre: str, partidas, win_rate, kda) -> str:
-    """Tarjeta de un héroe: render, partidas, KDA y una pista de win rate con marca al 50 %."""
-    wr, k = _num(win_rate), _num(kda)
-    if wr is None:
-        pista = '<div class="pista"></div>'
-        etiqueta = "Sin partidas con resultado"
+def selector_heroe_html(
+    nombre: str,
+    win_rate,
+    name_image_url: str | None = None,
+    language: str = "es",
+) -> str:
+    if _url_asset_segura(name_image_url):
+        logo = f'<img src="{_e(name_image_url)}" alt="{_e(nombre)}">'
     else:
-        color = ESTADO_BUENO if wr >= 50 else ESTADO_MALO
-        ancho = min(max(wr, 0.0), 100.0)
-        pista = f'<div class="pista" style="--color:{color}"><span style="width:{ancho:.1f}%"></span></div>'
-        etiqueta = f"{wr:.1f}% de victorias"
-    datos = f"{_e(partidas)} partidas" + ("" if k is None else f", KDA {k:.2f}")
-    arte_clase = "heroe-arte" if retrato(nombre) else "heroe-arte sin-render"
+        logo = f'<strong class="selector-heroe-nombre">{_e(nombre)}</strong>'
+    rate = _num(win_rate)
+    win_rate_label = "-" if rate is None else f"{rate:.1f}%"
+    win_rate_text = "win rate" if language == "en" else "de victorias"
     return (
-        f'<article class="heroe" style="--acento:{acento(nombre)}">'
-        f'<div class="{arte_clase}">{_arte(nombre, "heroe-inicial", "")}</div>'
-        f'<div class="heroe-cuerpo"><h3 class="heroe-nombre">{_e(nombre)}</h3>'
-        f'<p class="heroe-datos">{datos}</p>{pista}'
-        f'<p class="pista-etiqueta">{etiqueta}</p></div></article>'
+        f'<div class="selector-heroe">{logo}'
+        f'<span class="selector-heroe-wr">{win_rate_label} {win_rate_text}</span></div>'
     )
 
 
-def tarjetas_heroes_html(tarjetas: list[str]) -> str:
-    return '<section class="tarjetas-heroes">' + "".join(tarjetas) + "</section>"
+def selector_heroe_arte_html(
+    nombre: str,
+    portrait_url: str | None = None,
+    prefer_remote_portrait: bool = False,
+    art_state: str | None = None,
+    selected: bool = False,
+) -> str:
+    """Render a hero portrait card with optional selected-state styling."""
+    art = _arte(
+        nombre,
+        "selector-heroe-placeholder",
+        nombre,
+        portrait_url,
+        prefer_remote_portrait,
+        allow_local=False,
+    )
+    variant = " killstreak" if art_state == "killstreak" else ""
+    selected_class = " seleccionado" if selected else ""
+    return f'<div class="selector-heroe-arte{variant}{selected_class} hero-{slug(nombre)}">{art}</div>'
+
+
+def hero_spotlight_art_html(
+    nombre: str,
+    portrait_url: str | None,
+    art_state: str | None = None,
+) -> str:
+    art = _arte(nombre, "hero-spotlight-placeholder", nombre, portrait_url)
+    variant = " killstreak" if art_state == "killstreak" else ""
+    return (
+        f'<div class="hero-spotlight-visual{variant}" '
+        f'style="--hero-accent:{_e(acento(nombre))}" aria-hidden="true">{art}</div>'
+    )
+
+
+def hero_spotlight_heading_html(nombre: str, eyebrow: str, summary: str) -> str:
+    return (
+        '<header class="hero-spotlight-heading">'
+        f'<span>{_e(eyebrow)}</span><h2>{_e(nombre)}</h2><p>{_e(summary)}</p></header>'
+    )
+
+
+def objetos_comunes_html(items: list[dict], language: str = "es") -> str:
+    """Cuadrícula accesible de los objetos más frecuentes, con su icono si está disponible."""
+    cards = []
+    for item in items:
+        nombre = item.get("name", "Item" if language == "en" else "Objeto")
+        image_url = item.get("image_url")
+        if _url_asset_segura(image_url):
+            icon = f'<img src="{_e(image_url)}" alt="" loading="lazy">'
+        else:
+            inicial = next((char for char in str(nombre) if char.isalnum()), "?").upper()
+            icon = f'<span class="objeto-sin-imagen" aria-hidden="true">{_e(inicial)}</span>'
+        partidas = item.get("games", 0)
+        singular = _num(partidas) == 1
+        unidad = ("match" if language == "en" else "partida") if singular else (
+            "matches" if language == "en" else "partidas"
+        )
+        cards.append(
+            f'<article class="objeto-comun">{icon}<strong class="objeto-nombre">{_e(nombre)}</strong>'
+            f'<span class="objeto-frecuencia">{_e(partidas)} {unidad}</span></article>'
+        )
+    return '<section class="objetos-comunes">' + "".join(cards) + "</section>"
+
+
+def match_header_html(
+    result: str,
+    hero_name: str,
+    queue: str,
+    started_at: str,
+    duration: str,
+    placement: str | None,
+) -> str:
+    """Escaped heading for an individual match card."""
+    result_class = "victoria" if result in ("Victoria", "Win") else (
+        "derrota" if result in ("Derrota", "Loss") else "desconocido"
+    )
+    rank = f'<span class="partida-puesto">{_e(placement)}</span>' if placement else ""
+    return (
+        f'<header class="partida-cabecera"><span class="partida-resultado {result_class}">{_e(result)}</span>'
+        f'<div class="partida-detalle"><h3>{_e(hero_name)}</h3>'
+        f'<p class="partida-meta">{_e(queue)} &middot; {_e(started_at)} &middot; {_e(duration)}</p></div>'
+        f'{rank}</header>'
+    )
+
+
+def match_insights_html(insights: list[str]) -> str:
+    badges = "".join(
+        f'<span class="partida-insight">{_e(insight)}</span>'
+        for insight in insights
+    )
+    return f'<div class="partida-insights">{badges}</div>' if badges else ""
+
+
+def match_stats_html(stats: list[tuple[str, str]]) -> str:
+    cards = "".join(
+        f'<div class="partida-stat"><span class="partida-stat-label">{_e(label)}</span>'
+        f'<strong class="partida-stat-value">{_e(value)}</strong></div>'
+        for label, value in stats
+    )
+    return f'<div class="partida-stats">{cards}</div>'
+
+
+def _placement_text(placement: int, language: str) -> str:
+    if language != "en":
+        return f"{placement}.º"
+    if 10 <= placement % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(placement % 10, "th")
+    return f"{placement}{suffix}"
+
+
+def _compact_match_stat(value) -> str:
+    number = int(value)
+    if abs(number) < 1_000:
+        return f"{number:,}"
+    compact = f"{number / 1_000:.1f}".rstrip("0").rstrip(".")
+    return f"{compact}k"
+
+
+def match_player_row_html(
+    player: dict,
+    hero_name: str,
+    language: str = "es",
+    profile: dict | None = None,
+    hero_image_url: str | None = None,
+) -> str:
+    placement = player.get("placement")
+    if placement is None:
+        rank_text = "—"
+    else:
+        rank_text = "MVP" if placement == 1 else _placement_text(placement, language)
+    kda = "/".join(
+        str(int(player[key] or 0))
+        for key in ("kills_value", "deaths_value", "assists_value")
+    )
+    stats = []
+    if player.get("net_worth_value") is not None:
+        stats.append(f"{_compact_match_stat(player['net_worth_value'])} souls")
+    if player.get("damage_value") is not None:
+        stats.append(f"{_compact_match_stat(player['damage_value'])} DMG")
+    metrics = f"K/D/A {kda}" + (f" · {' · '.join(stats)}" if stats else "")
+    own = " es-jugador" if player.get("is_subject") else ""
+    account_id = _num(player.get("account_id_value"))
+    profile_name = str((profile or {}).get("name") or "").strip()
+    if not profile_name:
+        profile_name = (
+            f"Player {int(account_id)}" if language == "en" else f"Jugador {int(account_id)}"
+        ) if account_id is not None and account_id > 0 else (
+            "Player" if language == "en" else "Jugador"
+        )
+    avatar_url = (profile or {}).get("avatar_url")
+    if _url_avatar_steam_segura(avatar_url):
+        avatar = (
+            f'<img class="partida-avatar" src="{_e(avatar_url)}" '
+            f'alt="{_e(profile_name)}" loading="lazy" decoding="async">'
+        )
+    else:
+        initial = next((char for char in profile_name if char.isalnum()), "?").upper()
+        avatar = (
+            f'<span class="partida-avatar partida-avatar-fallback" '
+            f'aria-label="{_e(profile_name)}">{_e(initial)}</span>'
+        )
+    if _url_asset_segura(hero_image_url):
+        hero_art = (
+            f'<img class="partida-heroe-icon" src="{_e(hero_image_url)}" '
+            f'alt="{_e(hero_name)}" loading="lazy" decoding="async">'
+        )
+    else:
+        initial = next((char for char in str(hero_name) if char.isalnum()), "?").upper()
+        hero_art = f'<span class="partida-heroe-icon partida-heroe-icon-fallback" aria-hidden="true">{_e(initial)}</span>'
+    return (
+        f'<div class="partida-jugador{own}"><span class="partida-puesto-mini">{_e(rank_text)}</span>'
+        f'<div class="partida-jugador-identidad">{avatar}<strong>{_e(profile_name)}</strong></div>'
+        f'<div class="partida-jugador-heroe">{hero_art}<strong>{_e(hero_name)}</strong></div>'
+        f'<span class="partida-jugador-metricas">{_e(metrics)}</span></div>'
+    )
+
+
+def match_team_html(
+    title: str,
+    player_rows: list[str],
+    winner_label: str | None = None,
+) -> str:
+    rows = "".join(player_rows)
+    winner = (
+        f'<span class="partida-equipo-ganador">{_e(winner_label)}</span>'
+        if winner_label
+        else ""
+    )
+    return f'<section class="partida-equipo"><h4>{_e(title)}{winner}</h4>{rows}</section>'
+
+
+def player_encounter_html(player: dict, language: str = "es") -> str:
+    """Escaped summary card for an encountered player."""
+    account_id = player["account_id"]
+    name = player.get("name") or (
+        f"Player {account_id}" if language == "en" else f"Jugador {account_id}"
+    )
+    rank = player.get("rank") or ("Unavailable" if language == "en" else "No disponible")
+    games = int(player.get("games", 0))
+    wins, losses = int(player.get("wins", 0)), int(player.get("losses", 0))
+    decided = wins + losses
+    win_rate = f"{wins / decided * 100:.1f}%" if decided else "—"
+    games_label = "matches" if language == "en" else "partidas"
+    rank_label = "Latest recorded rank" if language == "en" else "Último rango registrado"
+    record_label = "W–L · win rate" if language == "en" else "V–D · % de victorias"
+    account_label = "Steam account" if language == "en" else "Cuenta de Steam"
+    hero_label = "Last hero" if language == "en" else "Último héroe"
+    game_relation = (
+        ("Matches against" if language == "en" else "Partidas en contra")
+        if player.get("side") == "opponents"
+        else ("Matches together" if language == "en" else "Partidas en equipo")
+    )
+    hero_name = player.get("last_hero") or ("Unavailable" if language == "en" else "No disponible")
+    avatar_url = player.get("avatar_url")
+    if _url_avatar_steam_segura(avatar_url):
+        avatar = (
+            f'<img class="jugador-encontrado-avatar" src="{_e(avatar_url)}" '
+            f'alt="{_e(name)}" loading="lazy" decoding="async">'
+        )
+    else:
+        initial = next((char for char in str(name) if char.isalnum()), "?").upper()
+        avatar = (
+            f'<span class="jugador-encontrado-avatar jugador-encontrado-avatar-fallback" '
+            f'aria-label="{_e(name)}">{_e(initial)}</span>'
+        )
+    hero_url = player.get("last_hero_image_url")
+    hero_art = (
+        f'<img src="{_e(hero_url)}" alt="" loading="lazy" decoding="async">'
+        if _url_asset_segura(hero_url)
+        else ""
+    )
+    side = " rival" if player.get("side") == "opponents" else ""
+    return (
+        f'<article class="jugador-encontrado{side}">{avatar}'
+        f'<div class="jugador-encontrado-identidad"><strong>{_e(name)}</strong>'
+        f'<span>{_e(account_label)} {account_id}</span></div>'
+        f'<div class="jugador-encontrado-rango"><span>{_e(rank_label)}</span>'
+        f'<strong>{_e(rank)}</strong></div>'
+        f'<div class="jugador-encontrado-heroe">{hero_art}<span>{_e(hero_label)}</span>'
+        f'<strong>{_e(hero_name)}</strong></div>'
+        f'<div class="jugador-encontrado-metrica jugador-encontrado-partidas"><strong>{games} {_e(games_label)}</strong>'
+        f'<span>{_e(game_relation)}</span></div>'
+        f'<div class="jugador-encontrado-metrica jugador-encontrado-record"><strong>{wins}–{losses} · {win_rate}</strong>'
+        f'<span>{_e(record_label)}</span></div></article>'
+    )
+
+
+def player_encounters_html(players: list[dict], language: str = "es") -> str:
+    cards = "".join(player_encounter_html(player, language) for player in players)
+    return f'<section class="jugadores-encontrados">{cards}</section>'

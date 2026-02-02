@@ -30,6 +30,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime
 
 API_BASE = "https://api.deadlock-api.com"
@@ -58,6 +59,10 @@ def to_account_id(value) -> int:
 # ------------------------------------------------------------------------ API
 class ApiError(Exception):
     """Fallo al hablar con la API (red, HTTP o formato inesperado)."""
+
+
+class SteamProfileError(Exception):
+    """Fallo al obtener o interpretar el perfil público de Steam."""
 
 
 _HTTP_HINTS = {
@@ -108,6 +113,42 @@ def default_fetch():
     return functools.partial(http_get_json, api_key=os.environ.get("DEADLOCK_API_KEY"))
 
 
+def fetch_steam_profile(account_id: int, timeout=3) -> dict:
+    """Obtiene el nombre y el avatar del perfil público de Steam, si está disponible."""
+    steam_id64 = account_id + STEAM64_OFFSET
+    url = f"https://steamcommunity.com/profiles/{steam_id64}/?xml=1"
+    req = urllib.request.Request(
+        url,
+        headers={"Accept": "application/xml", "User-Agent": "deadlock-tracker/0.1"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = resp.read(1_000_001)
+    except (urllib.error.URLError, TimeoutError) as err:
+        raise SteamProfileError("Steam profile could not be reached") from err
+    if len(payload) > 1_000_000:
+        raise SteamProfileError("Steam profile response was unexpectedly large")
+    try:
+        root = ET.fromstring(payload)
+    except ET.ParseError as err:
+        raise SteamProfileError("Steam returned an invalid profile response") from err
+
+    name = (root.findtext("steamID") or "").strip()
+    avatar_url = (root.findtext("avatarFull") or root.findtext("avatarMedium") or "").strip()
+    if not name:
+        raise SteamProfileError("Steam profile is private or unavailable")
+    if avatar_url:
+        parsed = urllib.parse.urlparse(avatar_url)
+        hostname = (parsed.hostname or "").lower()
+        trusted_host = any(
+            hostname == domain or hostname.endswith("." + domain)
+            for domain in ("steamstatic.com", "steamcommunity.com", "akamaihd.net")
+        )
+        if parsed.scheme != "https" or not trusted_host:
+            raise SteamProfileError("Steam returned an untrusted avatar URL")
+    return {"name": name, "avatar_url": avatar_url or None}
+
+
 def fetch_match_history(account_id: int, fetch) -> list:
     data = fetch(f"/v1/players/{account_id}/match-history")
     if not isinstance(data, list):
@@ -115,11 +156,201 @@ def fetch_match_history(account_id: int, fetch) -> list:
     return data
 
 
-def fetch_heroes(fetch) -> dict:
+def _trusted_asset_url(value) -> str | None:
+    if not isinstance(value, str):
+        return None
+    parsed = urllib.parse.urlparse(value)
+    hostname = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or not (
+        hostname == "deadlock-api.com" or hostname.endswith(".deadlock-api.com")
+    ):
+        return None
+    return value
+
+
+def _trusted_wiki_image_url(value) -> str | None:
+    if not isinstance(value, str):
+        return None
+    parsed = urllib.parse.urlparse(value)
+    if parsed.scheme != "https" or parsed.hostname != "cdn.deadlock.wiki":
+        return None
+    return value
+
+
+def fetch_hero_catalog(fetch) -> tuple[dict, dict]:
     data = fetch("/v1/assets/heroes", {"only_active": "false"})
     if not isinstance(data, list):
         raise ApiError("formato inesperado en assets/heroes")
-    return {h["id"]: h["name"] for h in data if isinstance(h, dict) and "id" in h and "name" in h}
+    names, visuals = {}, {}
+    for hero in data:
+        if not isinstance(hero, dict) or "id" not in hero or not isinstance(hero.get("name"), str):
+            continue
+        try:
+            hero_id = int(hero["id"])
+        except (TypeError, ValueError):
+            continue
+        names[hero_id] = hero["name"]
+        images = hero.get("images") if isinstance(hero.get("images"), dict) else {}
+        visuals[hero_id] = {
+            "portrait_url": _trusted_asset_url(images.get("icon_hero_card_webp")),
+            "critical_portrait_url": _trusted_asset_url(images.get("hero_card_critical_webp")),
+            "gloat_portrait_url": _trusted_asset_url(images.get("hero_card_gloat_webp")),
+            "name_image_url": _trusted_asset_url(images.get("name_image")),
+        }
+    return names, visuals
+
+
+def fetch_heroes(fetch) -> dict:
+    return fetch_hero_catalog(fetch)[0]
+
+
+def fetch_hero_visuals(fetch) -> dict:
+    return fetch_hero_catalog(fetch)[1]
+
+
+def fetch_match_metadata(account_id: int, match_ids: list, fetch) -> list:
+    if not match_ids or len(match_ids) > 1000:
+        raise ValueError("match_ids debe contener entre 1 y 1000 partidas")
+    normalized = []
+    for match_id in match_ids:
+        if isinstance(match_id, bool):
+            raise ValueError("match_ids debe contener solo enteros no negativos")
+        try:
+            match_id = int(match_id)
+        except (TypeError, ValueError) as err:
+            raise ValueError("match_ids debe contener solo enteros no negativos") from err
+        if match_id < 0:
+            raise ValueError("match_ids debe contener solo enteros no negativos")
+        normalized.append(match_id)
+    data = fetch(
+        "/v1/matches/metadata",
+        {
+            "match_ids": ",".join(str(match_id) for match_id in normalized),
+            "account_ids": str(int(account_id)),
+            "only_filtered_players": "true",
+            "include_player_items": "true",
+            "limit": str(len(normalized)),
+        },
+    )
+    if not isinstance(data, list):
+        raise ApiError("formato inesperado en matches/metadata")
+    return data
+
+
+def fetch_match_details(
+    match_ids: list,
+    fetch,
+    *,
+    include_player_stats: bool = False,
+    include_player_kda: bool = True,
+    include_player_final_stats: bool = True,
+) -> list:
+    """Fetch detailed match data, optionally including the full player-stat timeline."""
+    if not match_ids or len(match_ids) > 1000:
+        raise ValueError("match_ids debe contener entre 1 y 1000 partidas")
+    normalized = []
+    for match_id in match_ids:
+        if isinstance(match_id, bool):
+            raise ValueError("match_ids debe contener solo enteros no negativos")
+        try:
+            match_id = int(match_id)
+        except (TypeError, ValueError) as err:
+            raise ValueError("match_ids debe contener solo enteros no negativos") from err
+        if match_id < 0:
+            raise ValueError("match_ids debe contener solo enteros no negativos")
+        normalized.append(match_id)
+    data = fetch(
+        "/v1/matches/metadata",
+        {
+            "match_ids": ",".join(str(match_id) for match_id in normalized),
+            "include_info": "true",
+            "include_player_info": "true",
+            "include_player_kda": str(include_player_kda).lower(),
+            "include_player_stats": str(include_player_stats).lower(),
+            "include_player_final_stats": str(include_player_final_stats).lower(),
+            "extra_player_columns": "mvp_rank",
+            "limit": str(len(normalized)),
+        },
+    )
+    if not isinstance(data, list):
+        raise ApiError("formato inesperado en matches/metadata")
+    return data
+
+
+def fetch_item_catalog(fetch) -> dict:
+    data = fetch("/v1/assets/items", {"language": "english"})
+    if not isinstance(data, list):
+        raise ApiError("formato inesperado en assets/items")
+    catalog = {}
+    for item in data:
+        if not isinstance(item, dict) or item.get("type") != "upgrade" or "id" not in item:
+            continue
+        try:
+            item_id = int(item["id"])
+        except (TypeError, ValueError):
+            continue
+        name = item.get("name")
+        if not isinstance(name, str) or not name:
+            continue
+        catalog[item_id] = {
+            "name": name,
+            "image_url": _trusted_asset_url(item.get("image_webp") or item.get("image")),
+        }
+    return catalog
+
+
+def fetch_wiki_item_icons(item_names: list[str]) -> dict[str, str]:
+    """Resolve current Deadlock Wiki thumbnails by item name, in MediaWiki-sized batches."""
+    names = list(dict.fromkeys(
+        name.strip()
+        for name in item_names
+        if isinstance(name, str)
+        and name.strip()
+        and "|" not in name
+        and not any(ord(char) < 32 for char in name)
+    ))
+    icons = {}
+    for start in range(0, len(names), 50):
+        batch = names[start : start + 50]
+        titles = "|".join(f"File:{name}.png" for name in batch)
+        params = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "titles": titles,
+                "prop": "imageinfo",
+                "iiprop": "url",
+                "iiurlwidth": "128",
+                "format": "json",
+            }
+        )
+        request = urllib.request.Request(
+            f"https://deadlock.wiki/api.php?{params}",
+            headers={"Accept": "application/json", "User-Agent": "deadlock-tracker/0.1"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                payload = json.load(response)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
+            raise ApiError(f"no se pudieron cargar los iconos de Deadlock Wiki: {err}") from err
+        if not isinstance(payload, dict) or not isinstance(payload.get("query"), dict):
+            raise ApiError("formato inesperado en Deadlock Wiki")
+        pages = payload["query"].get("pages", {})
+        if not isinstance(pages, dict):
+            raise ApiError("formato inesperado en Deadlock Wiki")
+        requested = {f"file:{name}.png".casefold(): name for name in batch}
+        for page in pages.values():
+            if not isinstance(page, dict):
+                continue
+            title = " ".join(str(page.get("title", "")).replace("_", " ").split())
+            item_name = requested.get(title.casefold())
+            imageinfo = page.get("imageinfo")
+            if item_name is None or not isinstance(imageinfo, list) or not imageinfo:
+                continue
+            info = imageinfo[0] if isinstance(imageinfo[0], dict) else {}
+            image_url = _trusted_wiki_image_url(info.get("thumburl") or info.get("url"))
+            if image_url:
+                icons[item_name] = image_url
+    return icons
 
 
 def parse_entry(account_id: int, e: dict) -> dict:
@@ -252,7 +483,8 @@ def sync_player(conn, player, fetch):
     ]
     new_ids = save_matches(conn, rows)
     try:
-        save_heroes(conn, fetch_heroes(fetch))
+        names, _ = fetch_hero_catalog(fetch)
+        save_heroes(conn, names)
     except ApiError as err:
         print(f"Aviso: no se pudieron actualizar los nombres de héroes ({err})", file=sys.stderr)
     set_default_player(conn, account_id)

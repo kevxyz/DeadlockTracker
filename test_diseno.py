@@ -66,6 +66,9 @@ def test_css_es_una_sola_linea():
 def test_css_declara_las_variables_del_tema():
     for variable in ("--fondo", "--superficie", "--crema", "--salvia", "--bueno", "--malo", "--dato"):
         assert f"{variable}:" in ds.CSS
+    assert "Valve Pulp" in ds.CSS and "Valve Occult" in ds.CSS
+    assert "data:font/woff2;base64," in ds.CSS
+    assert "cdn.deadlock.wiki" not in ds.CSS
 
 
 def test_slug_del_nombre_de_archivo():
@@ -88,35 +91,262 @@ def test_renders_preparados_son_webp_y_acentos_validos():
         assert HEX.fullmatch(info["acento"]), clave
 
 
-def test_tarjeta_con_resultados_muestra_pista_y_estado():
-    buena = ds.tarjeta_heroe_html("Haze", 4, 75.0, 2.5)
-    assert "4 partidas, KDA 2.50" in buena and "75.0% de victorias" in buena
-    assert f"--color:{ds.ESTADO_BUENO}" in buena
-    mala = ds.tarjeta_heroe_html("Haze", 2, 25.0, 1.0)
-    assert f"--color:{ds.ESTADO_MALO}" in mala
+def test_selector_heroe_usa_wordmark_y_escapa_nombre():
+    html_ = ds.selector_heroe_html(
+        "<Haze>",
+        58,
+        "https://assets-bucket.deadlock-api.com/icons/hero_names/haze.svg",
+    )
+    assert 'alt="&lt;Haze&gt;"' in html_ and "58.0% de victorias" in html_
+    assert "<Haze>" not in html_
 
 
-def test_tarjeta_sin_resultados():
-    sin = ds.tarjeta_heroe_html("Haze", 1, None, None)
-    assert "Sin partidas con resultado" in sin and "--color" not in sin
+def test_selector_heroe_retratos_muestran_estado_sin_etiqueta():
+    url = "https://assets-bucket.deadlock-api.com/images/haze_gloat.webp"
+    art = ds.selector_heroe_arte_html("Haze", url, True, "killstreak")
+    assert 'class="selector-heroe-arte killstreak hero-haze"' in art
+    assert f'src="{url}"' in art and "Killstreak art" not in art
+    selected_art = ds.selector_heroe_arte_html(
+        "Haze",
+        url,
+        True,
+        "killstreak",
+        selected=True,
+    )
+    assert 'class="selector-heroe-arte killstreak seleccionado hero-haze"' in selected_art
+    missing_art = ds.selector_heroe_arte_html("Haze", None, False)
+    assert 'class="selector-heroe-placeholder"' in missing_art
+    assert "data:image" not in missing_art
+    assert ".selector-heroe-arte{position:relative;aspect-ratio:4/5;width:100%" in ds.CSS
+    assert "object-fit:cover;object-position:center;transform:none" in ds.CSS
+    assert ".selector-heroe-arte.seleccionado{outline:2px solid var(--salvia)" in ds.CSS
+    assert '[class*="st-key-hero-build-panel-"]{position:sticky' not in ds.CSS
+    assert '[class*="st-key-hero-card-image-"] [class*="st-key-hero-select-"]{position:static;}' in ds.CSS
+    assert '[class*="st-key-hero-card-image-"] [data-testid="stButton"]{position:absolute;inset:0' in ds.CSS
+    assert '[data-testid="stButton"] [data-testid="stTooltipHoverTarget"]{display:block;width:100%;height:100%;}' in ds.CSS
+    assert '[class*="st-key-hero-card-image-"] [data-testid="stButton"] button{width:100%;height:100%;padding:0;opacity:0' in ds.CSS
+    assert '[class*="st-key-hero-build-panel-"] .objetos-comunes{grid-template-columns:repeat(2' in ds.CSS
+    assert '[data-testid="stButton"] button{width:100%;}' in ds.CSS
+    assert ".selector-heroe-arte.killstreak::before" in ds.CSS and "blue-flame-pulse" in ds.CSS
+
+
+def test_hero_spotlight_uses_safe_art_and_escaped_copy():
+    url = "https://assets-bucket.deadlock-api.com/images/test.webp"
+    art = ds.hero_spotlight_art_html("TestHero", url, "killstreak")
+    heading = ds.hero_spotlight_heading_html("<Haze>", "Top hero", "100 matches")
+    assert f'src="{url}"' in art and "hero-spotlight-visual killstreak" in art
+    assert "hero-art-in" in ds.CSS and "hero-copy-in" in ds.CSS
+    assert "&lt;Haze&gt;" in heading and "<Haze>" not in heading
+
+
+def test_fondo_de_portada_queda_atenuado_y_se_funde_al_fondo():
+    assert "rgba(34,32,33,.82) 0%" in ds.CSS
+    assert "rgba(34,32,33,.98) 80%" in ds.CSS
+    assert "#222021 100%" in ds.CSS
+
+
+def test_selector_heroe_y_objetos_admiten_ingles():
+    selector = ds.selector_heroe_html("Haze", 58, language="en")
+    items = ds.objetos_comunes_html([{"name": "Sprint Boots", "games": 1}], language="en")
+    assert "58.0% win rate" in selector
+    assert "1 match" in items and "1 partida" not in items
+
+
+def test_objetos_comunes_html_escapes_text_and_uses_item_icons():
+    html_ = ds.objetos_comunes_html([
+        {
+            "name": "<Sprint Boots>",
+            "games": 4,
+            "image_url": "https://assets-bucket.deadlock-api.com/items/boots.webp",
+        }
+    ])
+    assert "&lt;Sprint Boots&gt;" in html_ and "<Sprint Boots>" not in html_
+    assert 'src="https://assets-bucket.deadlock-api.com/items/boots.webp"' in html_
+
+
+def test_objetos_comunes_accept_updated_wiki_thumbnails_only_from_trusted_host():
+    icon = "https://cdn.deadlock.wiki/thumb/a/active_reload.png/128px-active_reload.png"
+    html_ = ds.objetos_comunes_html([{"name": "Active Reload", "games": 2, "image_url": icon}])
+    assert f'src="{icon}"' in html_
+    untrusted = ds.objetos_comunes_html([
+        {"name": "Active Reload", "games": 2, "image_url": "https://cdn.deadlock.wiki.attacker.test/icon.png"}
+    ])
+    assert "attacker.test" not in untrusted and "objeto-sin-imagen" in untrusted
+
+
+def test_match_cards_escape_labels_and_use_rank_and_compact_stats():
+    header = ds.match_header_html(
+        "Victoria",
+        "<Haze>",
+        "Ranked",
+        "2026-01-01 20:00",
+        "30:00",
+        "MVP · API",
+    )
+    player = ds.match_player_row_html(
+        {
+            "placement": 4,
+            "placement_source": "estimated",
+            "kills_value": 5,
+            "deaths_value": 2,
+            "assists_value": 8,
+            "net_worth_value": 25_000,
+            "damage_value": 12_000,
+            "is_subject": True,
+        },
+        "<Hero>",
+    )
+    assert "&lt;Haze&gt;" in header and "<Haze>" not in header
+    assert "4.º" in player and "est." not in player and "es-jugador" in player
+    assert "25k souls" in player and "12k DMG" in player
+    assert "&lt;Hero&gt;" in player and "<Hero>" not in player
+
+
+def test_english_match_cards_use_english_results_and_ordinal_placement():
+    header = ds.match_header_html("Win", "Haze", "Ranked", "2026-01-01", "30:00", "4th · estimated")
+    player = ds.match_player_row_html(
+        {"placement": 4, "placement_source": "estimated", "kills_value": 1, "deaths_value": 2,
+         "assists_value": 3},
+        "Haze",
+        language="en",
+    )
+    assert "partida-resultado victoria" in header and ">Win</span>" in header
+    assert "4th" in player and "est." not in player
+
+
+def test_match_player_rows_show_escaped_steam_and_hero_identity():
+    player = ds.match_player_row_html(
+        {
+            "account_id_value": 123,
+            "placement": 1,
+            "placement_source": "official",
+            "kills_value": 5,
+            "deaths_value": 2,
+            "assists_value": 8,
+            "net_worth_value": 40_200,
+            "damage_value": 54_000,
+        },
+        "<Haze>",
+        profile={
+            "name": "<Steam Player>",
+            "avatar_url": "https://steamstatic.com/avatar.png",
+        },
+        hero_image_url="https://assets-bucket.deadlock-api.com/images/haze.webp",
+    )
+    assert "&lt;Steam Player&gt;" in player and "<Steam Player>" not in player
+    assert "&lt;Haze&gt;" in player and "<Haze>" not in player
+    assert 'src="https://steamstatic.com/avatar.png"' in player
+    assert 'src="https://assets-bucket.deadlock-api.com/images/haze.webp"' in player
+    assert "partida-jugador-identidad" in player and "partida-jugador-heroe" in player
+    assert "MVP" in player and "API" not in player
+    assert "40.2k souls" in player and "54k DMG" in player
+
+    unsafe = ds.match_player_row_html(
+        {"account_id_value": 123, "kills_value": 0, "deaths_value": 0, "assists_value": 0},
+        "Haze",
+        profile={"name": "Player", "avatar_url": "https://attacker.test/avatar.png"},
+        hero_image_url="https://attacker.test/hero.png",
+    )
+    assert "attacker.test" not in unsafe
+    assert "partida-avatar-fallback" in unsafe and "partida-heroe-icon-fallback" in unsafe
+
+
+def test_match_team_html_marks_the_winning_faction():
+    team = ds.match_team_html("The Hidden King", [], "Won")
+    assert "<h4>The Hidden King<span class=\"partida-equipo-ganador\">Won</span></h4>" in team
+
+
+def test_match_stats_html_escapes_values():
+    stats = ds.match_stats_html([("Souls", "<500>")])
+    assert "class=\"partida-stats\"" in stats
+    assert "&lt;500&gt;" in stats and "<500>" not in stats
 
 
 def test_nombres_se_escapan():
-    assert "<img src=x" not in ds.tarjeta_heroe_html("<img src=x onerror=1>", 1, 50, 1)
     assert "<img src=x" not in ds.titulo_html("<img src=x>")
 
 
 def test_destacado_lleva_acento_y_datos():
     html_ = ds.destacado_html("Haze", 12, 58.333)
     assert "--acento:" in html_ and "12 partidas, 58.3% de victorias" in html_
+    assert ".destacado-arte::before{" in ds.CSS and "animation:hero-float" in ds.CSS
 
 
-def test_titulo_lleva_portada_tracker_y_detalle_opcional():
+def test_una_partida_usa_el_singular_y_puede_usar_retrato_remoto():
+    url = "https://assets-bucket.deadlock-api.com/images/nadie.webp"
+    logo = "https://assets-bucket.deadlock-api.com/icons/nadie.svg"
+    destacado = ds.destacado_html("Nadie", 1, None, url, logo)
+    objetos = ds.objetos_comunes_html([{"name": "Sprint Boots", "games": 1}])
+    assert "1 partida" in destacado and "1 partidas" not in destacado
+    assert f'src="{url}"' in destacado
+    assert f'src="{logo}"' in destacado and 'alt="Nadie"' in destacado
+    assert "1 partida" in objetos and "1 partidas" not in objetos
+
+
+def test_tarjeta_perfil_escapa_nombre_y_muestra_avatar():
+    perfil = ds.perfil_jugador_html(
+        22202,
+        "todo el historial",
+        {"name": "<Test Player>", "avatar_url": "https://avatars.steamstatic.com/test.jpg"},
+        False,
+    )
+    assert "<img class=\"perfil-avatar\"" in perfil and "Steam ID 22202" in perfil
+    assert "&lt;Test Player&gt;" in perfil and "<Test Player>" not in perfil
+
+
+def test_tarjeta_perfil_muestra_fallback_si_steam_no_responde():
+    perfil = ds.perfil_jugador_html(22202, "últimos 7 días", None, True)
+    assert "perfil-avatar-placeholder" in perfil and "Perfil privado o no disponible" in perfil
+    assert "Steam ID 22202" in perfil
+
+
+def test_tarjeta_perfil_muestra_horas_de_partidas_guardadas_con_aviso():
+    perfil = ds.perfil_jugador_html(
+        22202,
+        "todo el historial",
+        None,
+        False,
+        hours_played=12.5,
+    )
+    assert "12.5 h" in perfil and "Horas jugadas" in perfil
+    assert "no son las horas totales de Steam" in perfil
+
+
+def test_player_encounter_cards_escape_names_and_show_record():
+    cards = ds.player_encounters_html(
+        [{
+            "account_id": 123,
+            "name": "<Player>",
+            "avatar_url": "https://avatars.steamstatic.com/player.jpg",
+            "rank": "Gold",
+            "games": 4,
+            "wins": 3,
+            "losses": 1,
+            "last_hero": "Haze",
+            "last_hero_image_url": "https://assets-bucket.deadlock-api.com/images/haze.webp",
+            "side": "opponents",
+        }]
+    )
+    assert "&lt;Player&gt;" in cards and "<Player>" not in cards
+    assert "Gold" in cards and "3–1 · 75.0%" in cards and "4 partidas" in cards
+    assert "jugador-encontrado rival" in cards and "Último héroe" in cards and "Haze" in cards
+    assert "avatars.steamstatic.com/player.jpg" in cards and "images/haze.webp" in cards
+    unsafe = ds.player_encounter_html({
+        "account_id": 124,
+        "avatar_url": "https://attacker.example/avatar.png",
+        "games": 0,
+    })
+    assert "attacker.example" not in unsafe and "jugador-encontrado-avatar-fallback" in unsafe
+
+
+def test_titulo_lleva_tracker_y_detalle_opcional():
     titulo = ds.titulo_html("Jugador 1, todo el historial")
     assert "Tracker de partidas" in titulo and "Jugador 1, todo el historial" in titulo
     assert "encabezado-detalle" not in ds.titulo_html()
     assert ds.ENCABEZADO.is_file() and ds.ENCABEZADO.read_bytes()[8:12] == b"WEBP"
-    assert 'class="marca-imagen"' in titulo
+    assert '<h1 class="solo-lector">Deadlock tracker</h1>' in titulo
+    assert "<img" not in titulo
+    assert '[data-testid="stMain"]::before{' in ds.CSS and "mask-image:linear-gradient" in ds.CSS
 
 
 def test_fondo_con_degrade_y_texto_legible():
