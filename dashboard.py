@@ -1660,112 +1660,329 @@ def render(conn) -> None:
             value="" if default is None else str(default),
             key="player",
         )
-        sincronizar = c_sincronizar.button("Sincronizar ahora", type="primary", disabled=not player.strip())
-        period = c_periodo.selectbox("Período", list(PERIODS))
+        sincronizar = c_sincronizar.button(
+            tx(language, "sync_now"),
+            type="primary",
+            disabled=not player.strip(),
+        )
+        period_days = c_periodo.selectbox(
+            tx(language, "period"),
+            [0, 7, 30, 90],
+            format_func=lambda days: tx(
+                language,
+                {0: "period_all", 7: "period_7", 30: "period_30", 90: "period_90"}[days],
+            ),
+            key="period-days",
+        )
+        period_key = {0: "period_all", 7: "period_7", 30: "period_30", 90: "period_90"}[period_days]
+        period_label = tx(language, period_key)
     avisos = st.container()  # resultado de la sincronización, justo debajo de la barra
-    if sincronizar:
+    if sincronizar or auto_sync_player:
         try:
-            with st.spinner("Bajando partidas..."):
+            with st.spinner(tx(language, "loading_history")):
                 _, n_api, new_ids = dt.sync_player(conn, player, dt.default_fetch())
-            avisos.success(f"La API devolvió {n_api} partidas, {len(new_ids)} nuevas.")
+            avisos.success(tx(language, "sync_success", total=n_api, new=len(new_ids)))
         except (dt.ApiError, ValueError) as err:
-            avisos.error(str(err))
+            avisos.error(_localized_error(err, language))
 
     if not player.strip():
-        with lugar_titulo:
-            st.markdown(diseno.titulo_html(), unsafe_allow_html=True)
-        st.info("Ingresar un SteamID64 o account_id arriba y sincronizar.")
+        title_slot.markdown(diseno.titulo_html(language=language), unsafe_allow_html=True)
+        st.info(tx(language, "enter_player"))
         return
     try:
         account_id = dt.to_account_id(player)
-    except ValueError as err:
-        with lugar_titulo:
-            st.markdown(diseno.titulo_html(), unsafe_allow_html=True)
-        st.error(str(err))
+    except ValueError:
+        title_slot.markdown(diseno.titulo_html(language=language), unsafe_allow_html=True)
+        st.error(tx(language, "invalid_player"))
         return
 
-    detalle = f"Jugador {account_id}, {period.lower()}"
+    profile, profile_unavailable = _steam_profile(account_id)
     names = dt.hero_names(conn)
-    rows = dt.load_matches(conn, account_id, PERIODS[period])
+    all_rows = dt.load_matches(conn, account_id)
+    tracked_duration = sum(_number(row.get("duration_s")) or 0 for row in all_rows)
+    hours_played = tracked_duration / 3600 if tracked_duration else None
+    rows = all_rows if period_days == 0 else dt.load_matches(conn, account_id, period_days)
     if not rows:
-        with lugar_titulo:
-            st.markdown(diseno.titulo_html(detalle), unsafe_allow_html=True)
-        st.info(f"No hay partidas guardadas del jugador {account_id} en ese período. Usar «Sincronizar ahora».")
+        title_slot.markdown(
+            diseno.titulo_html(
+                period_label,
+                account_id,
+                profile,
+                profile_unavailable,
+                language,
+                hours_played,
+            ),
+            unsafe_allow_html=True,
+        )
+        st.info(tx(language, "no_matches", account_id=account_id))
         return
     chosen = c_heroes.multiselect(
-        "Héroes", sorted({hero_label(r["hero_id"], names) for r in rows}), placeholder="Todos"
+        tx(language, "hero_filter"),
+        sorted({hero_label(r["hero_id"], names) for r in rows}),
+        placeholder=tx(language, "all_heroes"),
+        key="hero-filter",
     )
     if chosen:
         rows = [r for r in rows if hero_label(r["hero_id"], names) in chosen]
     df = to_frame(rows, names)
-    _encabezado(lugar_titulo, detalle, rows, names)
+    _encabezado(
+        title_slot,
+        featured_slot,
+        period_label,
+        account_id,
+        profile,
+        profile_unavailable,
+        rows,
+        names,
+        language,
+        hours_played,
+    )
 
     s = dt.summarize(rows)
     kind, n = s["streak"]
     c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Partidas", s["matches"])
-    c2.metric("Win rate", dt.fmt_pct(s["win_rate"]), f"{s['wins']}W-{s['losses']}L", delta_color="off", delta_arrow="off")
+    c1.metric(tx(language, "matches"), s["matches"])
+    c2.metric(
+        tx(language, "win_rate"),
+        dt.fmt_pct(s["win_rate"]),
+        f"{s['wins']}W-{s['losses']}L",
+        delta_color="off",
+        delta_arrow="off",
+    )
     c3.metric(
-        "KDA", dt.fmt(s["kda"], ".2f"),
-        f"{dt.fmt(s['avg_kills'], '.1f')}/{dt.fmt(s['avg_deaths'], '.1f')}/{dt.fmt(s['avg_assists'], '.1f')} prom.",
-        delta_color="off", delta_arrow="off",
+        tx(language, "kda"),
+        dt.fmt(s["kda"], ".2f"),
+        f"{dt.fmt(s['avg_kills'], '.1f')}/{dt.fmt(s['avg_deaths'], '.1f')}/{dt.fmt(s['avg_assists'], '.1f')} {tx(language, 'average')}",
+        delta_color="off",
+        delta_arrow="off",
     )
     c4.metric(
-        "Racha actual", f"{n}{kind}" if kind else "-",
+        tx(language, "streak"),
+        f"{n}{kind}" if kind else "-",
         " ".join(s["form"]) or None,
-        delta_color="off", delta_arrow="off",
-        help="Últimas 10 partidas, de la más nueva a la más vieja.",
+        delta_color="off",
+        delta_arrow="off",
+        help=tx(language, "last_ten"),
     )
-    c5.metric("Duración prom.", dt.fmt_dur(s["avg_duration_s"]))
+    c5.metric(tx(language, "duration_avg"), dt.fmt_dur(s["avg_duration_s"]))
 
-    tab_trend, tab_activity, tab_heroes, tab_matches = st.tabs(["Evolución", "Actividad", "Héroes", "Partidas"])
+    tab_names = [
+        tx(language, "trend_tab"),
+        tx(language, "activity_tab"),
+        tx(language, "heroes_tab"),
+        tx(language, "matches_tab"),
+        tx(language, "players_tab"),
+    ]
+    tab_trend, tab_activity, tab_heroes, tab_matches, tab_players = st.tabs(
+        tab_names,
+        key="dashboard-tabs",
+        on_change="rerun",
+    )
 
-    with tab_trend:
-        if len(df) < MIN_TREND:
-            st.info(f"Hacen falta al menos {MIN_TREND} partidas para ver tendencias.")
-        else:
-            window = st.slider("Ventana móvil (partidas)", 5, 50, 20)
-            tr = trend(df, window)
-            st.subheader(f"Win rate móvil ({window} partidas)")
-            if tr["wr"].notna().any():
-                show(line_chart(tr, "wr", "Win rate %", ".1f", rule=50))
-                st.caption("Línea punteada = 50%.")
+    if tab_trend.open:
+        with tab_trend:
+            if len(df) < MIN_TREND:
+                st.info(tx(language, "trend_not_enough", minimum=MIN_TREND))
             else:
-                st.info("Ninguna partida tiene resultado (victoria/derrota) todavía.")
-            st.subheader(f"KDA móvil ({window} partidas)")
-            show(line_chart(tr, "kda", "KDA", ".2f"))
+                window = st.slider(
+                    tx(language, "trend_window"),
+                    5,
+                    50,
+                    20,
+                    key="trend-window",
+                )
+                tr = trend(df, window)
+                st.caption(tx(language, "trend_explainer", window=window))
+                st.subheader(tx(language, "trend_wr", window=window))
+                valid_wr = tr.dropna(subset=["wr"])
+                if not valid_wr.empty:
+                    show(line_chart(
+                        tr,
+                        "wr",
+                        tx(language, "trend_wr_chart"),
+                        ".1f",
+                        rule=50,
+                        language=language,
+                    ))
+                    latest = valid_wr.iloc[-1]
+                    st.info(tx(
+                        language,
+                        "trend_reading",
+                        rate=f"{latest['wr']:.1f}",
+                        kda="-" if pd.isna(latest["kda"]) else f"{latest['kda']:.2f}",
+                    ))
+                else:
+                    st.info(tx(language, "no_results"))
+                st.subheader(tx(language, "trend_kda", window=window))
+                show(line_chart(
+                    tr,
+                    "kda",
+                    tx(language, "trend_kda_chart"),
+                    ".2f",
+                    language=language,
+                ))
 
-    with tab_activity:
-        daily = daily_results(df)
-        if daily.empty:
-            st.info("Ninguna partida tiene resultado (victoria/derrota) todavía.")
-        else:
-            st.subheader("Resultados por día")
-            show(daily_chart(daily))
-            st.subheader("Win rate por hora del día")
-            show(hourly_chart(hourly_winrate(df)))
-            st.caption("El número sobre cada barra es la cantidad de partidas de esa hora: con pocas, el porcentaje es poco confiable.")
+    if tab_activity.open:
+        with tab_activity:
+            daily = daily_results(df)
+            if daily.empty:
+                st.info(tx(language, "no_results"))
+            else:
+                st.subheader(tx(language, "daily_results"))
+                show(daily_chart(daily, language))
+                most_active = daily.assign(games=daily["Victorias"] + daily["Derrotas"]).sort_values(
+                    ["games", "day"],
+                    ascending=[False, False],
+                ).iloc[0]
+                st.info(tx(
+                    language,
+                    "active_day",
+                    date=most_active["day"].strftime("%Y-%m-%d"),
+                    games=int(most_active["games"]),
+                    wins=int(most_active["Victorias"]),
+                ))
+                st.subheader(tx(language, "hourly_win_rate"))
+                hourly = hourly_winrate(df)
+                show(hourly_chart(hourly, language))
+                st.caption(tx(language, "hour_explainer"))
+                reliable_hours = hourly[hourly["games"] >= 5]
+                if reliable_hours.empty:
+                    st.caption(tx(language, "no_reliable_hour"))
+                else:
+                    best_hour = reliable_hours.sort_values(
+                        ["wr", "games"],
+                        ascending=[False, False],
+                    ).iloc[0]
+                    st.caption(tx(
+                        language,
+                        "best_hour",
+                        hour=int(best_hour["hour"]),
+                        rate=f"{best_hour['wr']:.1f}",
+                        games=int(best_hour["games"]),
+                    ))
 
-    with tab_heroes:
-        min_games = st.slider("Mínimo de partidas por héroe", 1, 20, 1)
-        hf = hero_frame(rows, names, min_games)
-        if hf.empty:
-            st.info("Ningún héroe llega a ese mínimo de partidas.")
-        else:
-            tarjetas = [diseno.tarjeta_heroe_html(h.hero, h.games, h.wr, h.kda) for h in hf.itertuples()]
-            st.markdown(diseno.tarjetas_heroes_html(tarjetas), unsafe_allow_html=True)
-            st.dataframe(
-                hf.rename(columns={"hero": "Héroe", "games": "Partidas", "wins": "W", "losses": "L",
-                                   "wr": "Win %", "kda": "KDA", "k": "K", "d": "D", "a": "A"}),
-                hide_index=True,
-                column_config={
-                    "Win %": st.column_config.ProgressColumn("Win %", min_value=0, max_value=100, format="%.1f"),
-                    "KDA": st.column_config.NumberColumn("KDA", format="%.2f"),
-                    "K": st.column_config.NumberColumn("K", format="%.1f"),
-                    "D": st.column_config.NumberColumn("D", format="%.1f"),
-                    "A": st.column_config.NumberColumn("A", format="%.1f"),
-                },
+    if tab_heroes.open:
+        with tab_heroes:
+            min_games = st.slider(
+                tx(language, "min_hero_games"),
+                1,
+                20,
+                1,
+                key="min-hero-games",
             )
+            hf = hero_frame(rows, names, min_games)
+            if hf.empty:
+                st.info(tx(language, "hero_min_not_met"))
+            else:
+                hero_visuals, asset_error = _cached_hero_visuals_with_states()
+                if asset_error:
+                    st.warning(tx(language, "hero_assets_error", error=_localized_error(dt.ApiError(asset_error), language)))
+                visuals_by_name = {
+                    names.get(hero_id): visuals
+                    for hero_id, visuals in hero_visuals.items()
+                    if names.get(hero_id)
+                }
+                selected_id = st.session_state.get("selected_hero_id")
+                selected_hero = next(
+                    (
+                        name
+                        for name in hf["hero"]
+                        if names.get(selected_id) == name
+                    ),
+                    hf.iloc[0]["hero"],
+                )
+                selected = hf.loc[hf["hero"] == selected_hero].iloc[0]
+                hero_id = next((hid for hid, name in names.items() if name == selected_hero), None)
+                selected_visuals = visuals_by_name.get(selected_hero, {})
+                portrait_url, prefer_remote = hero_portrait(selected_visuals, selected["wr"])
+                rate = _number(selected["wr"])
+                art_state = "killstreak" if prefer_remote and rate is not None and rate > 55 else None
+                top_hero = selected_hero == hf.iloc[0]["hero"]
+                feature_stats = tx(
+                    language,
+                    "hero_feature_stats",
+                    games=int(selected["games"]),
+                    rate="-" if rate is None else f"{rate:.1f}",
+                )
+                with st.container(border=True, key=f"hero-build-panel-{hero_id}"):
+                    art_column, details_column = st.columns([.78, 1.22], gap="medium")
+                    with art_column:
+                        st.markdown(
+                            diseno.hero_spotlight_art_html(
+                                selected_hero,
+                                portrait_url,
+                                art_state,
+                            ),
+                            unsafe_allow_html=True,
+                        )
+                    with details_column:
+                        st.markdown(
+                            diseno.hero_spotlight_heading_html(
+                                selected_hero,
+                                tx(language, "top_hero" if top_hero else "selected_hero"),
+                                feature_stats,
+                            ),
+                            unsafe_allow_html=True,
+                        )
+                        summary_cols = st.columns(2)
+                        summary_cols[0].metric(tx(language, "hero_games"), int(selected["games"]))
+                        summary_cols[1].metric(
+                            tx(language, "hero_wr"),
+                            "-" if pd.isna(selected["wr"]) else f'{selected["wr"]:.1f}%',
+                        )
+                        summary_cols[0].metric(
+                            tx(language, "hero_kda"),
+                            "-" if pd.isna(selected["kda"]) else f'{selected["kda"]:.2f}',
+                        )
+                        summary_cols[1].metric(
+                            tx(language, "hero_wl"),
+                            f'{int(selected["wins"])} / {int(selected["losses"])}',
+                        )
+                        average_kda = " / ".join(
+                            "-" if pd.isna(selected[key]) else f'{selected[key]:.1f}'
+                            for key in ("k", "d", "a")
+                        )
+                        st.markdown(
+                            f"**{tx(language, 'hero_avg_kda')}:** {average_kda}"
+                        )
+                        st.subheader(tx(language, "common_items", hero=selected_hero))
+                        try:
+                            with st.spinner(tx(language, "items_loading")):
+                                builds = _common_items(rows, account_id, hero_id)
+                        except (dt.ApiError, ValueError) as err:
+                            st.warning(tx(language, "items_error", error=_localized_error(err, language)))
+                            builds = {}
+                        build = builds.get(hero_id)
+                        if build is None or build["analyzed_games"] == 0:
+                            st.info(tx(language, "no_item_data"))
+                        elif not build["items"]:
+                            st.info(tx(language, "no_items"))
+                        else:
+                            visible_items = build["items"][:8]
+                            try:
+                                wiki_icons = _cached_wiki_item_icons(
+                                    tuple(item["name"] for item in visible_items)
+                                )
+                            except dt.ApiError as err:
+                                st.warning(tx(language, "wiki_error", error=_localized_error(err, language)))
+                                wiki_icons = {}
+                            for item in visible_items:
+                                if item["name"] in wiki_icons:
+                                    item["image_url"] = wiki_icons[item["name"]]
+                            st.caption(tx(
+                                language,
+                                "items_sample",
+                                analyzed=build["analyzed_games"],
+                                sample=build["sample_games"],
+                            ))
+                            st.markdown(
+                                diseno.objetos_comunes_html(
+                                    visible_items,
+                                    language,
+                                ),
+                                unsafe_allow_html=True,
+                            )
+                _render_hero_selector(hf, visuals_by_name, names, language)
 
     with tab_matches:
         st.dataframe(matches_table(df), hide_index=True)
