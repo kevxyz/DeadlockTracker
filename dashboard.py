@@ -1984,8 +1984,142 @@ def render(conn) -> None:
                             )
                 _render_hero_selector(hf, visuals_by_name, names, language)
 
-    with tab_matches:
-        st.dataframe(matches_table(df), hide_index=True)
+    if tab_matches.open:
+        with tab_matches:
+            page_size = 10
+            page_count = ceil(len(rows) / page_size)
+            page = 0
+            if page_count > 1:
+                page = st.selectbox(
+                    tx(language, "page_matches"),
+                    range(page_count),
+                    format_func=lambda value: tx(
+                        language,
+                        "page_range",
+                        start=value * page_size + 1,
+                        end=min((value + 1) * page_size, len(rows)),
+                    ),
+                    key="match-page",
+                )
+            start = page * page_size
+            page_rows = rows[start : start + page_size]
+            match_ids = tuple(
+                int(row["match_id"])
+                for row in page_rows
+                if row.get("match_id") is not None
+            )
+            try:
+                with st.spinner(tx(language, "details_loading")):
+                    metadata = _cached_match_details(match_ids) if match_ids else []
+            except (dt.ApiError, ValueError) as err:
+                st.warning(tx(language, "details_error", error=_localized_error(err, language)))
+                metadata = []
+            metadata_by_id = {
+                int(match["match_id"]): match
+                for match in metadata
+                if isinstance(match, dict) and match.get("match_id") is not None
+            }
+            st.caption(tx(language, "rank_explainer"))
+            for row in page_rows:
+                match_id = int(row["match_id"])
+                _render_match_card(
+                    row,
+                    metadata_by_id.get(match_id, {}),
+                    account_id,
+                    names,
+                    language,
+                )
+
+    if tab_players.open:
+        with tab_players:
+            st.caption(tx(language, "players_intro"))
+            roster_rows = rows[:100]
+            roster_ids = tuple(
+                int(row["match_id"])
+                for row in roster_rows
+                if row.get("match_id") is not None
+            )
+            if len(rows) > len(roster_rows):
+                st.caption(tx(language, "players_limit", count=len(roster_rows)))
+            try:
+                with st.spinner(tx(language, "players_loading")):
+                    rosters = _cached_player_rosters(roster_ids) if roster_ids else []
+            except (dt.ApiError, ValueError) as err:
+                st.warning(tx(
+                    language,
+                    "players_fetch_error",
+                    error=_localized_error(err, language),
+                ))
+                rosters = []
+            encounters, covered = aggregate_encounters(roster_rows, rosters, account_id)
+            st.caption(tx(
+                language,
+                "players_found",
+                covered=covered,
+                total=len(roster_rows),
+            ))
+            display_limit = 12
+            st.caption(tx(language, "players_display_limit", count=display_limit))
+            visible_by_side = {
+                key: encounters[key][:display_limit]
+                for key in ("teammates", "opponents")
+            }
+            profile_ids = tuple(sorted({
+                player["account_id"]
+                for players in visible_by_side.values()
+                for player in players
+            }))
+            with st.spinner(tx(language, "players_profiles_loading")):
+                profiles = _cached_steam_profiles(profile_ids)
+            hero_visuals, hero_error = _cached_hero_visuals_with_states()
+            if hero_error:
+                st.warning(tx(
+                    language,
+                    "hero_assets_error",
+                    error=_localized_error(dt.ApiError(hero_error), language),
+                ))
+            columns = st.columns(2)
+            for column, key in zip(columns, ("teammates", "opponents")):
+                column.subheader(tx(language, key))
+                players = []
+                for player in visible_by_side[key]:
+                    profile, _unavailable = profiles.get(player["account_id"], (None, True))
+                    hero_id = player.get("last_hero_id")
+                    visuals = hero_visuals.get(hero_id, {})
+                    players.append({
+                        **player,
+                        "name": (profile or {}).get("name") or player.get("name"),
+                        "avatar_url": (profile or {}).get("avatar_url"),
+                        "side": key,
+                        "last_hero": (
+                            hero_label(hero_id, names)
+                            if hero_id is not None
+                            else tx(language, "unknown")
+                        ),
+                        "last_hero_image_url": visuals.get("portrait_url"),
+                    })
+                if players:
+                    for player in players[:display_limit]:
+                        account_id = int(player["account_id"])
+                        with column.container(
+                            key=f"player-card-{key}-{account_id}"
+                        ):
+                            st.markdown(
+                                diseno.player_encounter_html(player, language),
+                                unsafe_allow_html=True,
+                            )
+                            player_name = player.get("name") or (
+                                f"Player {account_id}" if language == "en"
+                                else f"Jugador {account_id}"
+                            )
+                            st.button(
+                                player_name,
+                                key=f"player-switch-{key}-{account_id}",
+                                on_click=_select_player_profile,
+                                args=(account_id, language),
+                            )
+                else:
+                    column.info(tx(language, "no_encounters"))
 
 
 def main() -> None:
@@ -1995,7 +2129,8 @@ def main() -> None:
     try:
         conn = dt.connect(db_path)
     except sqlite3.Error as err:
-        st.error(f"No se pudo abrir {db_path}: {err}")
+        language = "en" if st.session_state.get("language-choice") == "EN" else "es"
+        st.error(tx(language, "database_error", path=db_path, error=err))
         st.stop()
     try:
         render(conn)
