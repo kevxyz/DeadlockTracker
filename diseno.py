@@ -481,5 +481,255 @@ def selector_heroe_html(
     )
 
 
-def tarjetas_heroes_html(tarjetas: list[str]) -> str:
-    return '<section class="tarjetas-heroes">' + "".join(tarjetas) + "</section>"
+def selector_heroe_arte_html(
+    nombre: str,
+    portrait_url: str | None = None,
+    prefer_remote_portrait: bool = False,
+    art_state: str | None = None,
+    selected: bool = False,
+) -> str:
+    """Render a hero portrait card with optional selected-state styling."""
+    art = _arte(
+        nombre,
+        "selector-heroe-placeholder",
+        nombre,
+        portrait_url,
+        prefer_remote_portrait,
+        allow_local=False,
+    )
+    variant = " killstreak" if art_state == "killstreak" else ""
+    selected_class = " seleccionado" if selected else ""
+    return f'<div class="selector-heroe-arte{variant}{selected_class} hero-{slug(nombre)}">{art}</div>'
+
+
+def hero_spotlight_art_html(
+    nombre: str,
+    portrait_url: str | None,
+    art_state: str | None = None,
+) -> str:
+    art = _arte(nombre, "hero-spotlight-placeholder", nombre, portrait_url)
+    variant = " killstreak" if art_state == "killstreak" else ""
+    return (
+        f'<div class="hero-spotlight-visual{variant}" '
+        f'style="--hero-accent:{_e(acento(nombre))}" aria-hidden="true">{art}</div>'
+    )
+
+
+def hero_spotlight_heading_html(nombre: str, eyebrow: str, summary: str) -> str:
+    return (
+        '<header class="hero-spotlight-heading">'
+        f'<span>{_e(eyebrow)}</span><h2>{_e(nombre)}</h2><p>{_e(summary)}</p></header>'
+    )
+
+
+def objetos_comunes_html(items: list[dict], language: str = "es") -> str:
+    """Cuadrícula accesible de los objetos más frecuentes, con su icono si está disponible."""
+    cards = []
+    for item in items:
+        nombre = item.get("name", "Item" if language == "en" else "Objeto")
+        image_url = item.get("image_url")
+        if _url_asset_segura(image_url):
+            icon = f'<img src="{_e(image_url)}" alt="" loading="lazy">'
+        else:
+            inicial = next((char for char in str(nombre) if char.isalnum()), "?").upper()
+            icon = f'<span class="objeto-sin-imagen" aria-hidden="true">{_e(inicial)}</span>'
+        partidas = item.get("games", 0)
+        singular = _num(partidas) == 1
+        unidad = ("match" if language == "en" else "partida") if singular else (
+            "matches" if language == "en" else "partidas"
+        )
+        cards.append(
+            f'<article class="objeto-comun">{icon}<strong class="objeto-nombre">{_e(nombre)}</strong>'
+            f'<span class="objeto-frecuencia">{_e(partidas)} {unidad}</span></article>'
+        )
+    return '<section class="objetos-comunes">' + "".join(cards) + "</section>"
+
+
+def match_header_html(
+    result: str,
+    hero_name: str,
+    queue: str,
+    started_at: str,
+    duration: str,
+    placement: str | None,
+) -> str:
+    """Escaped heading for an individual match card."""
+    result_class = "victoria" if result in ("Victoria", "Win") else (
+        "derrota" if result in ("Derrota", "Loss") else "desconocido"
+    )
+    rank = f'<span class="partida-puesto">{_e(placement)}</span>' if placement else ""
+    return (
+        f'<header class="partida-cabecera"><span class="partida-resultado {result_class}">{_e(result)}</span>'
+        f'<div class="partida-detalle"><h3>{_e(hero_name)}</h3>'
+        f'<p class="partida-meta">{_e(queue)} &middot; {_e(started_at)} &middot; {_e(duration)}</p></div>'
+        f'{rank}</header>'
+    )
+
+
+def match_insights_html(insights: list[str]) -> str:
+    badges = "".join(
+        f'<span class="partida-insight">{_e(insight)}</span>'
+        for insight in insights
+    )
+    return f'<div class="partida-insights">{badges}</div>' if badges else ""
+
+
+def match_stats_html(stats: list[tuple[str, str]]) -> str:
+    cards = "".join(
+        f'<div class="partida-stat"><span class="partida-stat-label">{_e(label)}</span>'
+        f'<strong class="partida-stat-value">{_e(value)}</strong></div>'
+        for label, value in stats
+    )
+    return f'<div class="partida-stats">{cards}</div>'
+
+
+def _placement_text(placement: int, language: str) -> str:
+    if language != "en":
+        return f"{placement}.º"
+    if 10 <= placement % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(placement % 10, "th")
+    return f"{placement}{suffix}"
+
+
+def _compact_match_stat(value) -> str:
+    number = int(value)
+    if abs(number) < 1_000:
+        return f"{number:,}"
+    compact = f"{number / 1_000:.1f}".rstrip("0").rstrip(".")
+    return f"{compact}k"
+
+
+def match_player_row_html(
+    player: dict,
+    hero_name: str,
+    language: str = "es",
+    profile: dict | None = None,
+    hero_image_url: str | None = None,
+) -> str:
+    placement = player.get("placement")
+    if placement is None:
+        rank_text = "—"
+    else:
+        rank_text = "MVP" if placement == 1 else _placement_text(placement, language)
+    kda = "/".join(
+        str(int(player[key] or 0))
+        for key in ("kills_value", "deaths_value", "assists_value")
+    )
+    stats = []
+    if player.get("net_worth_value") is not None:
+        stats.append(f"{_compact_match_stat(player['net_worth_value'])} souls")
+    if player.get("damage_value") is not None:
+        stats.append(f"{_compact_match_stat(player['damage_value'])} DMG")
+    metrics = f"K/D/A {kda}" + (f" · {' · '.join(stats)}" if stats else "")
+    own = " es-jugador" if player.get("is_subject") else ""
+    account_id = _num(player.get("account_id_value"))
+    profile_name = str((profile or {}).get("name") or "").strip()
+    if not profile_name:
+        profile_name = (
+            f"Player {int(account_id)}" if language == "en" else f"Jugador {int(account_id)}"
+        ) if account_id is not None and account_id > 0 else (
+            "Player" if language == "en" else "Jugador"
+        )
+    avatar_url = (profile or {}).get("avatar_url")
+    if _url_avatar_steam_segura(avatar_url):
+        avatar = (
+            f'<img class="partida-avatar" src="{_e(avatar_url)}" '
+            f'alt="{_e(profile_name)}" loading="lazy" decoding="async">'
+        )
+    else:
+        initial = next((char for char in profile_name if char.isalnum()), "?").upper()
+        avatar = (
+            f'<span class="partida-avatar partida-avatar-fallback" '
+            f'aria-label="{_e(profile_name)}">{_e(initial)}</span>'
+        )
+    if _url_asset_segura(hero_image_url):
+        hero_art = (
+            f'<img class="partida-heroe-icon" src="{_e(hero_image_url)}" '
+            f'alt="{_e(hero_name)}" loading="lazy" decoding="async">'
+        )
+    else:
+        initial = next((char for char in str(hero_name) if char.isalnum()), "?").upper()
+        hero_art = f'<span class="partida-heroe-icon partida-heroe-icon-fallback" aria-hidden="true">{_e(initial)}</span>'
+    return (
+        f'<div class="partida-jugador{own}"><span class="partida-puesto-mini">{_e(rank_text)}</span>'
+        f'<div class="partida-jugador-identidad">{avatar}<strong>{_e(profile_name)}</strong></div>'
+        f'<div class="partida-jugador-heroe">{hero_art}<strong>{_e(hero_name)}</strong></div>'
+        f'<span class="partida-jugador-metricas">{_e(metrics)}</span></div>'
+    )
+
+
+def match_team_html(
+    title: str,
+    player_rows: list[str],
+    winner_label: str | None = None,
+) -> str:
+    rows = "".join(player_rows)
+    winner = (
+        f'<span class="partida-equipo-ganador">{_e(winner_label)}</span>'
+        if winner_label
+        else ""
+    )
+    return f'<section class="partida-equipo"><h4>{_e(title)}{winner}</h4>{rows}</section>'
+
+
+def player_encounter_html(player: dict, language: str = "es") -> str:
+    """Escaped summary card for an encountered player."""
+    account_id = player["account_id"]
+    name = player.get("name") or (
+        f"Player {account_id}" if language == "en" else f"Jugador {account_id}"
+    )
+    rank = player.get("rank") or ("Unavailable" if language == "en" else "No disponible")
+    games = int(player.get("games", 0))
+    wins, losses = int(player.get("wins", 0)), int(player.get("losses", 0))
+    decided = wins + losses
+    win_rate = f"{wins / decided * 100:.1f}%" if decided else "—"
+    games_label = "matches" if language == "en" else "partidas"
+    rank_label = "Latest recorded rank" if language == "en" else "Último rango registrado"
+    record_label = "W–L · win rate" if language == "en" else "V–D · % de victorias"
+    account_label = "Steam account" if language == "en" else "Cuenta de Steam"
+    hero_label = "Last hero" if language == "en" else "Último héroe"
+    game_relation = (
+        ("Matches against" if language == "en" else "Partidas en contra")
+        if player.get("side") == "opponents"
+        else ("Matches together" if language == "en" else "Partidas en equipo")
+    )
+    hero_name = player.get("last_hero") or ("Unavailable" if language == "en" else "No disponible")
+    avatar_url = player.get("avatar_url")
+    if _url_avatar_steam_segura(avatar_url):
+        avatar = (
+            f'<img class="jugador-encontrado-avatar" src="{_e(avatar_url)}" '
+            f'alt="{_e(name)}" loading="lazy" decoding="async">'
+        )
+    else:
+        initial = next((char for char in str(name) if char.isalnum()), "?").upper()
+        avatar = (
+            f'<span class="jugador-encontrado-avatar jugador-encontrado-avatar-fallback" '
+            f'aria-label="{_e(name)}">{_e(initial)}</span>'
+        )
+    hero_url = player.get("last_hero_image_url")
+    hero_art = (
+        f'<img src="{_e(hero_url)}" alt="" loading="lazy" decoding="async">'
+        if _url_asset_segura(hero_url)
+        else ""
+    )
+    side = " rival" if player.get("side") == "opponents" else ""
+    return (
+        f'<article class="jugador-encontrado{side}">{avatar}'
+        f'<div class="jugador-encontrado-identidad"><strong>{_e(name)}</strong>'
+        f'<span>{_e(account_label)} {account_id}</span></div>'
+        f'<div class="jugador-encontrado-rango"><span>{_e(rank_label)}</span>'
+        f'<strong>{_e(rank)}</strong></div>'
+        f'<div class="jugador-encontrado-heroe">{hero_art}<span>{_e(hero_label)}</span>'
+        f'<strong>{_e(hero_name)}</strong></div>'
+        f'<div class="jugador-encontrado-metrica jugador-encontrado-partidas"><strong>{games} {_e(games_label)}</strong>'
+        f'<span>{_e(game_relation)}</span></div>'
+        f'<div class="jugador-encontrado-metrica jugador-encontrado-record"><strong>{wins}–{losses} · {win_rate}</strong>'
+        f'<span>{_e(record_label)}</span></div></article>'
+    )
+
+
+def player_encounters_html(players: list[dict], language: str = "es") -> str:
+    cards = "".join(player_encounter_html(player, language) for player in players)
+    return f'<section class="jugadores-encontrados">{cards}</section>'
