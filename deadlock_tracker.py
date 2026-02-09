@@ -1,27 +1,21 @@
 #!/usr/bin/env python3
 """Deadlock match tracker.
 
-Baja el historial de un jugador desde la API comunitaria (api.deadlock-api.com),
-lo acumula en SQLite y muestra estadísticas. Solo librería estándar.
+Baja el historial de un jugador de la API comunitaria y lo guarda en SQLite.
 
-    python deadlock_tracker.py sync <account_id | SteamID64 | [U:1:N] | Steam profile URL>
+    python deadlock_tracker.py sync <account_id | SteamID64 | [U:1:N] | URL de Steam>
     python deadlock_tracker.py stats  [--days 30]
     python deadlock_tracker.py heroes [--days 30] [--min-games 3]
     python deadlock_tracker.py recent [-n 15]
     python deadlock_tracker.py watch  [--interval 600]
 
-Dashboard web (gráficos): streamlit run dashboard.py
+Dashboard web: streamlit run dashboard.py
 
-Variables opcionales: DEADLOCK_API_KEY (más límite en la API), STEAM_API_KEY (perfiles
-de Steam por lotes) y DEADLOCK_DB (ruta del .db). En Streamlit Cloud, configura
-STEAM_API_KEY en Secrets; no la guardes en el repositorio.
-Para Steam OpenID persistente, configura STEAM_LOGIN_SECRET (32 caracteres aleatorios
-como mínimo) en variables de entorno o Streamlit Secrets; opcionalmente define
-STEAM_OPENID_RETURN_URL si la URL pública no se detecta bien. No guardes el secreto en
-el repositorio.
+Variables: DEADLOCK_API_KEY, STEAM_API_KEY y DEADLOCK_DB. No guardes claves en el repo.
+Para Steam OpenID pon STEAM_LOGIN_SECRET en variables de entorno o Secrets de Streamlit.
 
-La API es comunitaria (no afiliada a Valve) y puede tener las partidas con demora
-o incompletas; por eso cada sync las acumula en la base local.
+La API es comunitaria (no afiliada a Valve) y puede tardar o traer datos incompletos;
+por eso cada sync se acumula en la base local.
 """
 from __future__ import annotations
 
@@ -39,7 +33,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
-# endpoint comunitario de Deadlock (no afiliado a Valve)
+# endpoint de la API de Deadlock (no es de Valve)
 API_BASE = "https://api.deadlock-api.com"
 STEAM64_OFFSET = 76561197960265728  # SteamID64 = account_id + offset
 ITEM_IMAGE_SOURCE_VERSION = 2
@@ -104,7 +98,7 @@ def _steam_vanity_name(value) -> str | None:
 
 
 def resolve_steam_vanity_id(value, timeout: int = 5) -> int:
-    """Resolve a Steam community /id/<vanity> URL to the Deadlock account ID."""
+    """Pasa una URL /id/<vanity> de Steam al account ID de Deadlock."""
     vanity_name = _steam_vanity_name(value)
     if vanity_name is None:
         raise ValueError("Expected a Steam community /id/<vanity> profile URL")
@@ -134,7 +128,7 @@ def resolve_steam_vanity_id(value, timeout: int = 5) -> int:
 
 
 def resolve_player_account_id(value) -> int:
-    """Parse a Steam/account ID or resolve a Steam vanity name or profile URL."""
+    """Lee un ID de cuenta/Steam o resuelve un nombre vanity o URL de perfil."""
     try:
         return to_account_id(value)
     except ValueError:
@@ -144,7 +138,7 @@ def resolve_player_account_id(value) -> int:
 
 
 def steam_openid_login_url(return_to: str, realm: str) -> str:
-    """Build the Steam OpenID 2.0 sign-in URL for the supplied callback."""
+    """Arma la URL de login de Steam OpenID 2.0 para el callback dado."""
     params = {
         "openid.ns": STEAM_OPENID_NAMESPACE,
         "openid.mode": "checkid_setup",
@@ -161,7 +155,7 @@ def verify_steam_openid_response(
     expected_return_to: str,
     timeout: int = 8,
 ) -> int:
-    """Verify a Steam OpenID callback with Steam before returning its account ID."""
+    """Verifica el callback de Steam OpenID con Steam antes de devolver el account ID."""
     if (
         not isinstance(params, dict)
         or params.get("openid.mode") != "id_res"
