@@ -177,6 +177,62 @@ def _trusted_wiki_image_url(value) -> str | None:
     return value
 
 
+def _fetch_wiki_query(params: dict, resource: str) -> dict:
+    request = urllib.request.Request(
+        f"https://deadlock.wiki/api.php?{urllib.parse.urlencode(params)}",
+        headers={"Accept": "application/json", "User-Agent": "deadlock-tracker/0.1"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            payload = json.load(response)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
+        raise ApiError(f"no se pudieron cargar {resource}: {err}") from err
+    if not isinstance(payload, dict) or not isinstance(payload.get("query"), dict):
+        raise ApiError(f"formato inesperado en Deadlock Wiki ({resource})")
+    return payload["query"]
+
+
+def fetch_wiki_hero_images(hero_names: list[str]) -> dict[str, str]:
+    """Resolve Deadlock Wiki page thumbnails for heroes without API artwork."""
+    names = list(dict.fromkeys(
+        name.strip()
+        for name in hero_names
+        if isinstance(name, str)
+        and name.strip()
+        and "|" not in name
+        and not any(ord(char) < 32 for char in name)
+    ))
+    images = {}
+    for start in range(0, len(names), 50):
+        batch = names[start : start + 50]
+        query = _fetch_wiki_query(
+            {
+                "action": "query",
+                "titles": "|".join(batch),
+                "prop": "pageimages",
+                "pithumbsize": "640",
+                "format": "json",
+            },
+            "el arte de héroes de Deadlock Wiki",
+        )
+        pages = query.get("pages", {})
+        if not isinstance(pages, dict):
+            raise ApiError("formato inesperado en Deadlock Wiki (pageimages)")
+        requested = {name.casefold(): name for name in batch}
+        for page in pages.values():
+            if not isinstance(page, dict):
+                continue
+            title = " ".join(str(page.get("title", "")).replace("_", " ").split())
+            hero_name = requested.get(title.casefold())
+            thumbnail = page.get("thumbnail")
+            image_url = _trusted_wiki_image_url(
+                thumbnail.get("source") if isinstance(thumbnail, dict) else None
+            )
+            if hero_name and image_url:
+                images[hero_name] = image_url
+    return images
+
+
 def fetch_hero_catalog(fetch) -> tuple[dict, dict]:
     data = fetch("/v1/assets/heroes", {"only_active": "false"})
     if not isinstance(data, list):
@@ -313,28 +369,16 @@ def fetch_wiki_item_icons(item_names: list[str]) -> dict[str, str]:
     for start in range(0, len(names), 50):
         batch = names[start : start + 50]
         titles = "|".join(f"File:{name}.png" for name in batch)
-        params = urllib.parse.urlencode(
-            {
-                "action": "query",
-                "titles": titles,
-                "prop": "imageinfo",
-                "iiprop": "url",
-                "iiurlwidth": "128",
-                "format": "json",
-            }
-        )
-        request = urllib.request.Request(
-            f"https://deadlock.wiki/api.php?{params}",
-            headers={"Accept": "application/json", "User-Agent": "deadlock-tracker/0.1"},
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=10) as response:
-                payload = json.load(response)
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
-            raise ApiError(f"no se pudieron cargar los iconos de Deadlock Wiki: {err}") from err
-        if not isinstance(payload, dict) or not isinstance(payload.get("query"), dict):
-            raise ApiError("formato inesperado en Deadlock Wiki")
-        pages = payload["query"].get("pages", {})
+        params = {
+            "action": "query",
+            "titles": titles,
+            "prop": "imageinfo",
+            "iiprop": "url",
+            "iiurlwidth": "128",
+            "format": "json",
+        }
+        query = _fetch_wiki_query(params, "los iconos de Deadlock Wiki")
+        pages = query.get("pages", {})
         if not isinstance(pages, dict):
             raise ApiError("formato inesperado en Deadlock Wiki")
         requested = {f"file:{name}.png".casefold(): name for name in batch}
