@@ -567,8 +567,268 @@ def test_app_hero_selector_changes_the_selected_hero(db_path):
     open_tab(at, 2)
     at.tabs[2].button[1].click().run()
     assert not at.exception
-    tarjetas = [m.value for m in at.tabs[2].get("markdown") if "tarjetas-heroes" in m.value]
-    assert len(tarjetas) == 1 and "Haze" in tarjetas[0] and "de victorias" in tarjetas[0]
+    assert any(metric.label == "Partidas del héroe" and metric.value == "1" for metric in at.tabs[2].metric)
+    assert any(metric.label == "Victorias / derrotas" and metric.value == "0 / 1" for metric in at.tabs[2].metric)
+    assert any("Héroe seleccionado" in markdown.value for markdown in at.tabs[2].markdown)
+    assert any("seleccionado hero-abrams" in markdown.value for markdown in at.tabs[2].markdown)
+
+
+def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
+    history = [dict(record, match_id=900_000 + int(record["match_id"])) for record in HISTORY]
+    seed(db_path, history)
+    players = [
+        {
+            "account_id": ACC,
+            "team": "Team0",
+            "hero_id": 1,
+            "player_slot": 1,
+            "mvp_rank": 1,
+            "kills": 6,
+            "deaths": 4,
+            "assists": 12,
+            "net_worth": 30_000,
+            "last_hits": 200,
+            "final_stats": {"player_damage": 20_000, "player_healing": 0},
+        },
+        {
+            "account_id": ACC + 1,
+            "team": "Team0",
+            "hero_id": 2,
+            "player_slot": 2,
+            "kills": 4,
+            "deaths": 3,
+            "assists": 8,
+            "net_worth": 28_000,
+            "last_hits": 150,
+            "final_stats": {"player_damage": 15_000, "player_healing": 0},
+        },
+        {
+            "account_id": ACC + 2,
+            "team": "Team1",
+            "hero_id": 2,
+            "player_slot": 3,
+            "kills": 2,
+            "deaths": 6,
+            "assists": 5,
+            "net_worth": 20_000,
+            "last_hits": 100,
+            "final_stats": {"player_damage": 10_000, "player_healing": 0},
+        },
+    ]
+    monkeypatch.setattr(
+        dt,
+        "fetch_match_details",
+        lambda match_ids, _fetch: [
+            {
+                "match_id": 900_103,
+                "game_mode": "Normal",
+                "match_mode": "Ranked",
+                "duration_s": 1800,
+                "winning_team": "Team0",
+                "players": players,
+            }
+            for match_id in match_ids
+            if match_id == 900_103
+        ],
+    )
+    monkeypatch.setattr(
+        dt,
+        "fetch_steam_profile",
+        lambda account_id: {
+            "name": f"Steam Player {account_id}",
+            "avatar_url": f"https://steamstatic.com/avatar-{account_id}.jpg",
+        },
+    )
+    monkeypatch.setattr(
+        dt,
+        "fetch_hero_visuals",
+        lambda _fetch: {
+            1: {"portrait_url": "https://assets-bucket.deadlock-api.com/images/haze.webp"},
+            2: {"portrait_url": "https://assets-bucket.deadlock-api.com/images/abrams.webp"},
+        },
+    )
+    dbd.st.cache_data.clear()
+    at = run_app()
+    open_tab(at, 3)
+    assert not at.exception
+    match_content = "\n".join(
+        markdown.value for markdown in at.tabs[3].markdown
+    )
+    assert "Clasificatoria" in match_content and "MVP" in match_content
+    assert "MVP oficial: Haze" in match_content and "SVP estimado: Abrams" in match_content
+    assert "Daño a héroes" in match_content and "20,000" in match_content
+    assert any(expander.label == "Coaching · qué revisar" for expander in at.tabs[3].get("expander"))
+    assert any(expander.label == "Desglose de jugadores" for expander in at.tabs[3].get("expander"))
+    at.session_state["match-roster-900103"] = True
+    at.run()
+    assert not at.exception
+    roster_content = "\n".join(markdown.value for markdown in at.tabs[3].markdown)
+    assert "Hidden King" in roster_content and "Archmother" in roster_content
+    assert "Ganó" in roster_content and "Equipo ganador" not in roster_content
+    assert f"Steam Player {ACC}" in roster_content
+    assert f"https://steamstatic.com/avatar-{ACC}.jpg" in roster_content
+    assert "images/haze.webp" in roster_content and "images/abrams.webp" in roster_content
+    language_box = next(widget for widget in at.selectbox if widget.key == "language-choice")
+    at = language_box.select("EN").run()
+    at = open_tab(at, 3)
+    at.session_state["match-roster-900103"] = True
+    at.run()
+    english_roster_content = "\n".join(markdown.value for markdown in at.tabs[3].markdown)
+    assert "The Hidden King" in english_roster_content
+    assert "The Archmother" in english_roster_content
+    assert '<span class="partida-equipo-ganador">Won</span>' in english_roster_content
+
+
+def test_match_details_are_fetched_only_when_matches_tab_opens(db_path, monkeypatch):
+    seed(db_path, HISTORY)
+    calls = []
+
+    def fetch_details(match_ids, _fetch):
+        calls.append(tuple(match_ids))
+        return []
+
+    monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
+    at = run_app()
+    assert not at.exception and calls == []
+    open_tab(at, 3)
+    conn = dt.connect(db_path)
+    match_ids = tuple(row["match_id"] for row in dt.load_matches(conn, ACC))
+    conn.close()
+    assert not at.exception and calls == [match_ids]
+
+
+def test_players_tab_lazily_fetches_rosters_and_shows_encounter_records(db_path, monkeypatch):
+    seed(db_path, HISTORY)
+    calls = []
+
+    def fetch_details(match_ids, _fetch, **options):
+        if options.get("include_player_kda") is not False:
+            return []
+        calls.append(tuple(match_ids))
+        conn = dt.connect(db_path)
+        history_by_id = {row["match_id"]: row for row in dt.load_matches(conn, ACC)}
+        conn.close()
+        return [
+            {
+                "match_id": match_id,
+                "winning_team": f"Team{history_by_id[match_id]['match_result']}",
+                "players": [
+                    {"account_id": ACC, "team": f"Team{history_by_id[match_id]['player_team']}"},
+                    {"account_id": 333, "team": f"Team{history_by_id[match_id]['player_team']}", "hero_id": 1, "starting_rank": "Gold"},
+                    {"account_id": 444, "team": f"Team{1 - history_by_id[match_id]['player_team']}", "hero_id": 2, "starting_rank": "Silver"},
+                ],
+            }
+            for match_id in match_ids
+        ]
+
+    monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
+    at = run_app()
+    assert not at.exception and calls == []
+    open_tab(at, 4)
+    assert not at.exception and len(calls) == 1
+    content = "\n".join(markdown.value for markdown in at.tabs[4].markdown)
+    assert "Test Player" in content and "Cuenta de Steam 333" in content
+    assert "Haze" in content and "Gold" in content
+    assert "2–1 · 66.7%" in content
+    assert "Cuenta de Steam 444" in content and "Silver" in content
+
+
+def test_clicking_encountered_player_loads_their_dashboard(db_path, monkeypatch):
+    seed(db_path, HISTORY)
+    target_id = 333
+    roster = [
+        {"account_id": ACC, "team": "Team0"},
+        {"account_id": target_id, "team": "Team0", "hero_id": 1, "starting_rank": "Gold"},
+        {"account_id": 444, "team": "Team1", "hero_id": 2, "starting_rank": "Silver"},
+    ]
+
+    def fetch_details(match_ids, _fetch, **options):
+        if options.get("include_player_kda") is not False:
+            return []
+        return [
+            {"match_id": match_id, "winning_team": "Team0", "players": roster}
+            for match_id in match_ids
+        ]
+
+    def api(path, params=None, **_kwargs):
+        if path.endswith("/match-history"):
+            return HISTORY
+        if path == "/v1/assets/heroes":
+            return HEROES
+        raise dt.ApiError(f"Unexpected API path: {path}")
+
+    monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
+    monkeypatch.setattr(dt, "http_get_json", api)
+    monkeypatch.setattr(
+        dt,
+        "fetch_steam_profile",
+        lambda account_id: {
+            "name": "Target Player" if account_id == target_id else f"Player {account_id}",
+            "avatar_url": None,
+        },
+    )
+    at = run_app()
+    open_tab(at, 4)
+    switch_button = next(
+        button
+        for button in at.tabs[4].button
+        if button.key == f"player-switch-teammates-{target_id}"
+    )
+    at = switch_button.click().run()
+
+    assert not at.exception
+    assert player_box(at).value == str(target_id)
+    assert metrics(at)["Partidas"] == "3"
+    assert any("Target Player" in markdown.value for markdown in at.markdown)
+    assert "Evolución" == at.session_state["dashboard-tabs"]
+    conn = dt.connect(db_path)
+    assert dt.default_player(conn) == target_id
+    conn.close()
+
+
+def test_laning_data_is_fetched_only_after_request(db_path, monkeypatch):
+    seed(db_path, HISTORY)
+    calls = []
+
+    def fetch_details(match_ids, _fetch, **options):
+        if not options.get("include_player_stats"):
+            return []
+        calls.extend(match_ids)
+        return [
+            {
+                "match_id": match_id,
+                "players": [
+                    {
+                        "account_id": ACC,
+                        "team": "Team0",
+                        "assigned_lane": "Mid",
+                        "stats": [
+                            {"time_stamp_s": 180, "net_worth": 1_000, "kills": 1, "assists": 2, "deaths": 3, "player_damage": 100, "creep_kills": 10}
+                        ],
+                    },
+                    {
+                        "account_id": ACC + 1,
+                        "team": "Team0",
+                        "stats": [
+                            {"time_stamp_s": 180, "net_worth": 2_000, "kills": 2, "assists": 1, "deaths": 1, "player_damage": 200, "creep_kills": 20}
+                        ],
+                    },
+                ],
+            }
+            for match_id in match_ids
+        ]
+
+    monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
+    at = run_app()
+    open_tab(at, 3)
+    assert not at.exception and calls == []
+    lane_button = next(
+        button for button in at.tabs[3].button if button.label == "Analizar fase de líneas"
+    )
+    lane_button.click().run()
+    assert not at.exception and len(calls) == 1
+    assert any(metric.label == "Net worth" and metric.value == "1,000" for metric in at.tabs[3].metric)
+    assert any("Muestra a los 3:00" in caption.value for caption in at.tabs[3].caption)
 
 
 def test_app_without_player_asks_for_one(db_path):
@@ -589,7 +849,8 @@ def test_app_filters_by_hero_and_period(db_path):
     at.multiselect[0].select("Haze").run()
     assert metrics(at)["Partidas"] == "2"
     at.multiselect[0].unselect("Haze").run()
-    at.selectbox[0].select("Últimos 7 días").run()  # los datos de prueba son viejos
+    period_box = next(widget for widget in at.selectbox if widget.key == "period-days")
+    period_box.select(7).run()  # los datos de prueba son viejos
     assert not at.exception and "No hay partidas" in at.info[0].value
 
 
