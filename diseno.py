@@ -209,7 +209,10 @@ _REGLAS = [
     f'.objeto-sin-imagen{{display:grid;place-items:center;font-family:{FUENTE_TITULO};font-size:1.8rem;color:var(--crema-suave);}}',
     f'.objeto-nombre{{font-family:{FUENTE_HEROE};font-size:.95rem;font-weight:600;line-height:1.15;color:var(--crema);overflow-wrap:anywhere;}}',
     '.objeto-frecuencia{font-size:.82rem;color:var(--crema-suave);font-variant-numeric:tabular-nums;}',
-    '.partida-cabecera{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem;}',
+    '.partida-cabecera{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem;padding:.7rem .8rem;background:linear-gradient(105deg,rgba(114,148,127,.14),rgba(34,32,33,.08) 58%,transparent);border-bottom:1px solid rgba(239,222,191,.12);}',
+    '.partida-cabecera-heroe{display:block;width:3.75rem;height:3.75rem;flex:0 0 3.75rem;object-fit:cover;object-position:center 25%;border:1px solid rgba(239,222,191,.18);border-radius:7px;background:radial-gradient(ellipse at 50% 35%,rgba(114,148,127,.34),var(--fondo));box-shadow:0 .35rem .8rem rgba(0,0,0,.24);transition:transform .24s ease,box-shadow .24s ease;}',
+    '.partida-cabecera-heroe:hover{transform:translateY(-2px) scale(1.035);box-shadow:0 .6rem 1rem rgba(0,0,0,.36);}',
+    f'.partida-cabecera-heroe-fallback{{display:grid;place-items:center;color:var(--crema);font-family:{FUENTE_TITULO};font-size:1.75rem;font-weight:700;}}',
     f'.partida-resultado{{min-width:5rem;padding:.45rem .65rem;border-radius:5px;text-align:center;font-family:{FUENTE_TITULO};font-weight:700;letter-spacing:.04em;}}',
     '.partida-resultado.victoria{background:rgba(114,148,127,.22);color:#a7d1b3;}',
     '.partida-resultado.derrota{background:rgba(239,106,95,.18);color:#ff9c91;}',
@@ -265,7 +268,7 @@ _REGLAS = [
     '.jugador-encontrado-metrica{min-width:0;}',
     '.jugador-encontrado-partidas{grid-area:partidas;}',
     '.jugador-encontrado-record{grid-area:record;text-align:right;}',
-    '@media (max-width:760px){.hero-spotlight-visual{min-height:16rem;}.hero-spotlight-visual:hover img{transform:none;}.partida-cabecera{align-items:flex-start;flex-wrap:wrap;}.partida-equipos{grid-template-columns:1fr;}.partida-jugador{grid-template-columns:2.5rem minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rank identidad heroe" "rank metricas metricas";gap:.35rem;font-size:.76rem;}.partida-avatar,.partida-heroe-icon{width:1.9rem;height:1.9rem;flex-basis:1.9rem;}.partida-jugador-metricas{text-align:left;}}',
+    '@media (max-width:760px){.hero-spotlight-visual{min-height:16rem;}.hero-spotlight-visual:hover img{transform:none;}.partida-cabecera{align-items:center;gap:.65rem;padding:.55rem;}.partida-cabecera-heroe{width:3rem;height:3rem;flex-basis:3rem;}.partida-cabecera .partida-resultado{min-width:4.2rem;padding:.38rem .45rem;}.partida-cabecera .partida-puesto{font-size:.76rem;}.partida-equipos{grid-template-columns:1fr;}.partida-jugador{grid-template-columns:2.5rem minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rank identidad heroe" "rank metricas metricas";gap:.35rem;font-size:.76rem;}.partida-avatar,.partida-heroe-icon{width:1.9rem;height:1.9rem;flex-basis:1.9rem;}.partida-jugador-metricas{text-align:left;}}',
     # Pantallas angostas
     '@media (max-width:760px){.destacado{align-items:flex-start;text-align:left;}.destacado-arte{height:190px;justify-content:flex-start;}.destacado-logotipo{object-position:left center;}}',
     '@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}',
@@ -563,14 +566,27 @@ def match_header_html(
     started_at: str,
     duration: str,
     placement: str | None,
+    hero_image_url: str | None = None,
 ) -> str:
     """Escaped heading for an individual match card."""
     result_class = "victoria" if result in ("Victoria", "Win") else (
         "derrota" if result in ("Derrota", "Loss") else "desconocido"
     )
+    if _url_asset_segura(hero_image_url):
+        hero_art = (
+            f'<img class="partida-cabecera-heroe" src="{_e(hero_image_url)}" '
+            f'alt="{_e(hero_name)}" loading="lazy" decoding="async">'
+        )
+    else:
+        initial = next((char for char in str(hero_name) if char.isalnum()), "?").upper()
+        hero_art = (
+            f'<span class="partida-cabecera-heroe partida-cabecera-heroe-fallback" '
+            f'aria-hidden="true">{_e(initial)}</span>'
+        )
     rank = f'<span class="partida-puesto">{_e(placement)}</span>' if placement else ""
     return (
         f'<header class="partida-cabecera"><span class="partida-resultado {result_class}">{_e(result)}</span>'
+        f'{hero_art}'
         f'<div class="partida-detalle"><h3>{_e(hero_name)}</h3>'
         f'<p class="partida-meta">{_e(queue)} &middot; {_e(started_at)} &middot; {_e(duration)}</p></div>'
         f'{rank}</header>'
