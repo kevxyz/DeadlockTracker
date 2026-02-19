@@ -166,7 +166,7 @@ _REGLAS = [
     f'.destacado-inicial{{font-family:{FUENTE_TITULO};font-size:6rem;font-weight:800;line-height:1;color:var(--crema-suave);}}',
     '.selector-heroe{min-height:3.1rem;margin-top:.7rem;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.3rem;text-align:center;}',
     '.selector-heroe img{max-width:100%;max-height:1.8rem;width:auto;object-fit:contain;}',
-    '.selector-heroe-arte{position:relative;aspect-ratio:4/5;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(34,32,33,.45);border-radius:7px;}',
+    '.selector-heroe-arte{position:relative;aspect-ratio:4/5;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(34,32,33,.45);border-radius:7px;transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s ease,box-shadow .28s ease;}',
     '.selector-heroe-arte img{position:relative;z-index:1;display:block;width:100%;height:100%;padding:0;object-fit:cover;object-position:center;transform:none;}',
     '.selector-heroe-arte.seleccionado{outline:2px solid var(--salvia);outline-offset:2px;box-shadow:0 0 1rem rgba(114,148,127,.4);}',
     '[class*="st-key-hero-card-image-"]{position:relative;}',
@@ -186,7 +186,8 @@ _REGLAS = [
     '.selector-heroe-wr{color:var(--crema-suave);font-size:.86rem;line-height:1.2;}',
     '[class*="st-key-hero-build-panel-"] [data-testid="stMetricValue"]{font-size:1.7rem;white-space:normal;overflow:visible;text-overflow:clip;}',
     '.hero-spotlight-visual{position:relative;isolation:isolate;min-height:20rem;height:100%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:.5rem;border-radius:8px;background:radial-gradient(ellipse at 55% 72%,color-mix(in srgb,var(--hero-accent) 45%,transparent),transparent 65%),linear-gradient(155deg,#1d3028,var(--superficie));animation:hero-art-in .65s cubic-bezier(.2,.8,.2,1) both;}',
-    '.hero-spotlight-visual img{position:relative;z-index:1;display:block;width:100%;height:100%;max-height:24rem;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 .8rem 1rem rgba(0,0,0,.65));}',
+    '.hero-spotlight-visual img{position:relative;z-index:1;display:block;width:100%;height:100%;max-height:24rem;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 .8rem 1rem rgba(0,0,0,.65));transition:transform .4s cubic-bezier(.2,.8,.2,1),filter .4s ease;}',
+    '.hero-spotlight-visual:hover img{transform:scale(1.035);filter:drop-shadow(0 1rem 1.2rem rgba(0,0,0,.72));}',
     '.hero-spotlight-visual.killstreak::before{content:"";position:absolute;z-index:0;left:8%;right:8%;bottom:-12%;height:50%;border-radius:50%;background:radial-gradient(ellipse at 30% 90%,rgba(50,145,255,.82),transparent 55%),radial-gradient(ellipse at 70% 85%,rgba(72,92,255,.7),transparent 58%);filter:blur(16px);animation:blue-flame-pulse 2.8s ease-in-out infinite alternate;}',
     '.hero-spotlight-placeholder{position:relative;z-index:1;align-self:center;font-size:6rem;color:var(--crema-suave);}',
     '.hero-spotlight-heading{margin:.5rem 0 1rem;animation:hero-copy-in .5s ease-out .08s both;}',
@@ -202,7 +203,8 @@ _REGLAS = [
     '[class*="st-key-hero-build-panel-"] .objeto-nombre{grid-area:name;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}',
     '[class*="st-key-hero-build-panel-"] .objeto-frecuencia{grid-area:frequency;font-size:.76rem;}',
     '.objetos-comunes{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:.75rem;margin:.8rem 0 1.25rem;}',
-    '.objeto-comun{min-width:0;padding:.8rem .55rem;background:var(--superficie);border:1px solid var(--linea);border-radius:7px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem;}',
+    '.objeto-comun{min-width:0;padding:.8rem .55rem;background:var(--superficie);border:1px solid var(--linea);border-radius:7px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;}',
+    '.objeto-comun:hover{transform:translateY(-3px);border-color:var(--salvia);box-shadow:0 .6rem 1.2rem rgba(0,0,0,.2);}',
     '.objeto-comun img,.objeto-sin-imagen{width:2.8rem;height:2.8rem;object-fit:contain;border-radius:4px;background:var(--fondo);}',
     f'.objeto-sin-imagen{{display:grid;place-items:center;font-family:{FUENTE_TITULO};font-size:1.8rem;color:var(--crema-suave);}}',
     f'.objeto-nombre{{font-family:{FUENTE_HEROE};font-size:.95rem;font-weight:600;line-height:1.15;color:var(--crema);overflow-wrap:anywhere;}}',
@@ -225,7 +227,8 @@ _REGLAS = [
     '.partida-equipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.7rem;}',
     '.partida-equipo{min-width:0;}',
     f'.partida-equipo h4{{margin:.2rem 0 .45rem;color:var(--crema);font-family:{FUENTE_TITULO};}}',
-    '.partida-jugador{display:grid;grid-template-columns:2.7rem minmax(0,1.2fr) minmax(0,1fr) minmax(9rem,1.2fr);grid-template-areas:"rank identidad heroe metricas";gap:.5rem;align-items:center;padding:.55rem .5rem;border-bottom:1px solid rgba(239,222,191,.12);color:var(--crema-suave);font-size:.82rem;}',
+    '.partida-jugador{display:grid;grid-template-columns:2.7rem minmax(0,1.2fr) minmax(0,1fr) minmax(9rem,1.2fr);grid-template-areas:"rank identidad heroe metricas";gap:.5rem;align-items:center;padding:.55rem .5rem;border-bottom:1px solid rgba(239,222,191,.12);color:var(--crema-suave);font-size:.82rem;transition:background-color .18s ease,color .18s ease;}',
+    '.partida-jugador:not(.es-jugador):hover{background:rgba(239,222,191,.06);color:var(--crema);}',
     '.partida-jugador.es-jugador{background:rgba(114,148,127,.15);border-radius:4px;color:var(--crema);}',
     '.partida-jugador strong{color:var(--crema);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '.partida-puesto-mini{grid-area:rank;font-variant-numeric:tabular-nums;color:var(--crema);white-space:nowrap;}',
@@ -239,7 +242,8 @@ _REGLAS = [
     '.partida-jugador-metricas{grid-area:metricas;text-align:right;font-size:.78rem;line-height:1.2;overflow-wrap:anywhere;}',
     '.partida-equipo-ganador{display:inline-block;margin-left:.5rem;padding:.17rem .45rem;border-radius:999px;background:rgba(114,148,127,.22);color:#a7d1b3;font-family:inherit;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;}',
     '.jugadores-encontrados{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:1rem;}',
-    '.jugador-encontrado{min-width:0;display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;grid-template-areas:"avatar identidad rango" "avatar heroe heroe" "avatar partidas record";gap:.55rem .75rem;align-items:center;padding:1rem;background:var(--superficie);border:1px solid var(--linea);border-left:4px solid var(--salvia);border-radius:7px;}',
+    '.jugador-encontrado{min-width:0;display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;grid-template-areas:"avatar identidad rango" "avatar heroe heroe" "avatar partidas record";gap:.55rem .75rem;align-items:center;padding:1rem;background:var(--superficie);border:1px solid var(--linea);border-left:4px solid var(--salvia);border-radius:7px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;}',
+    '.jugador-encontrado:hover{transform:translateY(-2px);border-color:var(--salvia);box-shadow:0 .6rem 1.3rem rgba(0,0,0,.22);}',
     '.jugador-encontrado.rival{border-left-color:#ff8f85;background:linear-gradient(110deg,rgba(239,106,95,.1),var(--superficie) 36%);}',
     '.jugador-encontrado-avatar{grid-area:avatar;width:3rem;height:3rem;border-radius:50%;object-fit:cover;border:1px solid var(--linea);background:var(--fondo);}',
     '.jugador-encontrado-avatar-fallback{display:grid;place-items:center;color:var(--crema);font-weight:700;font-size:1.2rem;}',
@@ -261,7 +265,7 @@ _REGLAS = [
     '.jugador-encontrado-metrica{min-width:0;}',
     '.jugador-encontrado-partidas{grid-area:partidas;}',
     '.jugador-encontrado-record{grid-area:record;text-align:right;}',
-    '@media (max-width:760px){.hero-spotlight-visual{min-height:16rem;}.partida-cabecera{align-items:flex-start;flex-wrap:wrap;}.partida-equipos{grid-template-columns:1fr;}.partida-jugador{grid-template-columns:2.5rem minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rank identidad heroe" "rank metricas metricas";gap:.35rem;font-size:.76rem;}.partida-avatar,.partida-heroe-icon{width:1.9rem;height:1.9rem;flex-basis:1.9rem;}.partida-jugador-metricas{text-align:left;}}',
+    '@media (max-width:760px){.hero-spotlight-visual{min-height:16rem;}.hero-spotlight-visual:hover img{transform:none;}.partida-cabecera{align-items:flex-start;flex-wrap:wrap;}.partida-equipos{grid-template-columns:1fr;}.partida-jugador{grid-template-columns:2.5rem minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rank identidad heroe" "rank metricas metricas";gap:.35rem;font-size:.76rem;}.partida-avatar,.partida-heroe-icon{width:1.9rem;height:1.9rem;flex-basis:1.9rem;}.partida-jugador-metricas{text-align:left;}}',
     # Pantallas angostas
     '@media (max-width:760px){.destacado{align-items:flex-start;text-align:left;}.destacado-arte{height:190px;justify-content:flex-start;}.destacado-logotipo{object-position:left center;}}',
     '@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}',
@@ -506,8 +510,15 @@ def hero_spotlight_art_html(
     nombre: str,
     portrait_url: str | None,
     art_state: str | None = None,
+    prefer_remote: bool = False,
 ) -> str:
-    art = _arte(nombre, "hero-spotlight-placeholder", nombre, portrait_url)
+    art = _arte(
+        nombre,
+        "hero-spotlight-placeholder",
+        nombre,
+        portrait_url,
+        prefer_remote=prefer_remote,
+    )
     variant = " killstreak" if art_state == "killstreak" else ""
     return (
         f'<div class="hero-spotlight-visual{variant}" '

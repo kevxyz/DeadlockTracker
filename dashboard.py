@@ -79,6 +79,7 @@ TEXTS = {
         "min_hero_games": "Mínimo de partidas por héroe",
         "hero_min_not_met": "Ningún héroe llega a ese mínimo de partidas.",
         "hero_assets_error": "No se pudieron cargar las imágenes oficiales de héroes ({error}).",
+        "hero_wiki_error": "No se pudo cargar el arte complementario de Deadlock Wiki ({error}).",
         "choose_hero": "Elige un héroe para ver sus objetos más usados en las partidas recientes.",
         "select_hero": "Seleccionar {hero}",
         "selected_hero_aria": "{hero} seleccionado",
@@ -229,6 +230,7 @@ TEXTS = {
         "min_hero_games": "Minimum matches per hero",
         "hero_min_not_met": "No hero meets that match minimum.",
         "hero_assets_error": "Could not load official hero art ({error}).",
+        "hero_wiki_error": "Could not load additional Deadlock Wiki artwork ({error}).",
         "choose_hero": "Choose a hero to see the most-used items from recent matches.",
         "select_hero": "Select {hero}",
         "selected_hero_aria": "{hero} selected",
@@ -536,6 +538,8 @@ def hero_portrait(visuals: dict, win_rate) -> tuple[str | None, bool]:
         if image:
             return image, True
     image = visuals.get("portrait_url")
+    if not image:
+        image = visuals.get("wiki_portrait_url")
     return image, bool(image)
 
 
@@ -591,6 +595,28 @@ def _player_account_id(player: dict) -> int | None:
         except (TypeError, ValueError):
             return None
     return account_id if account_id >= 0 else None
+
+
+def _player_display_name(player: dict) -> str | None:
+    return next(
+        (
+            value.strip()
+            for key in ("personaname", "persona_name", "player_name", "name")
+            if isinstance((value := player.get(key)), str) and value.strip()
+        ),
+        None,
+    )
+
+
+def _player_avatar_url(player: dict) -> str | None:
+    return next(
+        (
+            value.strip()
+            for key in ("avatar_url", "avatarfull", "avatar_full", "avatar", "avatarmedium", "avatar_medium")
+            if isinstance((value := player.get(key)), str) and value.strip()
+        ),
+        None,
+    )
 
 
 _RANK_TIERS = {
@@ -701,14 +727,8 @@ def aggregate_encounters(
                 (kind, other_id),
                 {
                     "account_id": other_id,
-                    "name": next(
-                        (
-                            player.get(name)
-                            for name in ("personaname", "persona_name", "name")
-                            if isinstance(player.get(name), str) and player.get(name).strip()
-                        ),
-                        None,
-                    ),
+                    "name": _player_display_name(player),
+                    "avatar_url": _player_avatar_url(player),
                     "rank": None,
                     "games": 0,
                     "wins": 0,
@@ -726,14 +746,8 @@ def aggregate_encounters(
                 encounter["last_seen"] = started
                 encounter["rank"] = _player_rank(player) or encounter["rank"]
                 encounter["last_hero_id"] = player.get("hero_id")
-                encounter["name"] = encounter["name"] or next(
-                    (
-                        player.get(name)
-                        for name in ("personaname", "persona_name", "name")
-                        if isinstance(player.get(name), str) and player.get(name).strip()
-                    ),
-                    None,
-                )
+                encounter["name"] = _player_display_name(player) or encounter["name"]
+                encounter["avatar_url"] = _player_avatar_url(player) or encounter["avatar_url"]
 
     grouped = {"teammates": [], "opponents": []}
     for (kind, _), encounter in encounters.items():
@@ -1241,18 +1255,18 @@ def show(chart) -> None:
 
 # ------------------------------------------------------------------------- UI
 @st.cache_data(ttl=3600, show_spinner=False)
-def _steam_profile(account_id: int) -> tuple[dict | None, bool]:
-    return _load_steam_profile(account_id)
+def _steam_profile(account_id: int) -> dict:
+    return dt.fetch_steam_profile(account_id)
 
 
 def _load_steam_profile(account_id: int) -> tuple[dict | None, bool]:
     try:
-        return dt.fetch_steam_profile(account_id), False
+        return _steam_profile(account_id), False
     except dt.SteamProfileError:
         return None, True
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=60, show_spinner=False)
 def _cached_steam_profiles(account_ids: tuple[int, ...]) -> dict[int, tuple[dict | None, bool]]:
     with ThreadPoolExecutor(max_workers=8) as executor:
         profiles = list(executor.map(_load_steam_profile, account_ids))
@@ -1305,6 +1319,11 @@ def _cached_item_catalog() -> dict:
 @st.cache_data(ttl=86400, show_spinner=False)
 def _cached_wiki_item_icons(item_names: tuple[str, ...]) -> dict:
     return dt.fetch_wiki_item_icons(list(item_names))
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _cached_wiki_hero_images(hero_names: tuple[str, ...]) -> dict:
+    return dt.fetch_wiki_hero_images(list(hero_names))
 
 
 def _common_items(rows: list, account_id: int, selected_hero_id: int) -> dict[int, dict]:
@@ -1585,6 +1604,15 @@ def _render_match_card(
                                 if player_account_id is not None and player_account_id > 0
                                 else None
                             )
+                            steam_profile = profile_result[0] if profile_result else None
+                            profile = {
+                                "name": (steam_profile or {}).get("name")
+                                or _player_display_name(player),
+                                "avatar_url": (steam_profile or {}).get("avatar_url")
+                                or _player_avatar_url(player),
+                            }
+                            if not profile["name"] and not profile["avatar_url"]:
+                                profile = None
                             hero_id = _number(player.get("hero_id"))
                             hero_visual = (
                                 hero_visuals.get(int(hero_id), {})
@@ -1596,7 +1624,7 @@ def _render_match_card(
                                     player,
                                     hero_label(player.get("hero_id"), names),
                                     language,
-                                    profile=profile_result[0] if profile_result else None,
+                                    profile=profile,
                                     hero_image_url=hero_visual.get("portrait_url"),
                                 )
                             )
@@ -1650,14 +1678,13 @@ def render(conn) -> None:
         )
         language = "en" if language_choice == "EN" else "es"
         featured_slot = derecha.empty()
-    default = dt.default_player(conn)
     with st.container(border=True):  # barra de controles, arriba de todo
         c_jugador, c_sincronizar, c_periodo, c_heroes = st.columns(
             [2.7, 1.25, 1.35, 2.3], vertical_alignment="bottom"
         )
         player = c_jugador.text_input(
             tx(language, "player_label"),
-            value="" if default is None else str(default),
+            value="",
             key="player",
         )
         sincronizar = c_sincronizar.button(
@@ -1696,7 +1723,10 @@ def render(conn) -> None:
         st.error(tx(language, "invalid_player"))
         return
 
-    profile, profile_unavailable = _steam_profile(account_id)
+    try:
+        profile, profile_unavailable = _steam_profile(account_id), False
+    except dt.SteamProfileError:
+        profile, profile_unavailable = None, True
     names = dt.hero_names(conn)
     all_rows = dt.load_matches(conn, account_id)
     tracked_duration = sum(_number(row.get("duration_s")) or 0 for row in all_rows)
@@ -1878,10 +1908,29 @@ def render(conn) -> None:
                 if asset_error:
                     st.warning(tx(language, "hero_assets_error", error=_localized_error(dt.ApiError(asset_error), language)))
                 visuals_by_name = {
-                    names.get(hero_id): visuals
+                    names.get(hero_id): {
+                        **visuals,
+                        "wiki_portrait_url": None,
+                    }
                     for hero_id, visuals in hero_visuals.items()
                     if names.get(hero_id)
                 }
+                for hero_name in hf["hero"]:
+                    visuals_by_name.setdefault(hero_name, {"wiki_portrait_url": None})
+                try:
+                    wiki_hero_images = _cached_wiki_hero_images(
+                        tuple(hf["hero"].tolist())
+                    )
+                except dt.ApiError as err:
+                    st.warning(tx(
+                        language,
+                        "hero_wiki_error",
+                        error=_localized_error(err, language),
+                    ))
+                    wiki_hero_images = {}
+                for hero_name, image_url in wiki_hero_images.items():
+                    if hero_name in visuals_by_name:
+                        visuals_by_name[hero_name]["wiki_portrait_url"] = image_url
                 selected_id = st.session_state.get("selected_hero_id")
                 selected_hero = next(
                     (
@@ -1912,6 +1961,9 @@ def render(conn) -> None:
                                 selected_hero,
                                 portrait_url,
                                 art_state,
+                                prefer_remote=(
+                                    portrait_url == selected_visuals.get("wiki_portrait_url")
+                                ),
                             ),
                             unsafe_allow_html=True,
                         )
@@ -2089,7 +2141,7 @@ def render(conn) -> None:
                     players.append({
                         **player,
                         "name": (profile or {}).get("name") or player.get("name"),
-                        "avatar_url": (profile or {}).get("avatar_url"),
+                        "avatar_url": (profile or {}).get("avatar_url") or player.get("avatar_url"),
                         "side": key,
                         "last_hero": (
                             hero_label(hero_id, names)

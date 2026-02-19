@@ -144,6 +144,12 @@ def test_hero_portrait_uses_strict_win_rate_thresholds():
     assert dbd.hero_portrait(visuals, 35) == ("default.webp", True)
     assert dbd.hero_portrait(visuals, 34.9) == ("critical.webp", True)
     assert dbd.hero_portrait({}, 50) == (None, False)
+    wiki_art = "https://cdn.deadlock.wiki/images/Haze.jpg"
+    assert dbd.hero_portrait({"wiki_portrait_url": wiki_art}, 50) == (wiki_art, True)
+    assert dbd.hero_portrait(
+        {"portrait_url": "official.webp", "wiki_portrait_url": wiki_art},
+        50,
+    ) == ("official.webp", True)
 
 
 @pytest.mark.parametrize(
@@ -256,7 +262,14 @@ def test_encounter_aggregation_tracks_team_records_and_latest_rank():
             "match_id": 1,
             "players": [
                 {"account_id": ACC, "team": "Team0"},
-                {"account_id": 20, "team": "Team0", "hero_id": 1, "starting_rank": "Gold"},
+                {
+                    "account_id": 20,
+                    "team": "Team0",
+                    "hero_id": 1,
+                    "starting_rank": "Gold",
+                    "personaname": "Older Name",
+                    "avatar": "https://steamstatic.com/old.jpg",
+                },
                 {"account_id": 30, "team": "Team1"},
             ],
         },
@@ -264,7 +277,14 @@ def test_encounter_aggregation_tracks_team_records_and_latest_rank():
             "match_id": 2,
             "players": [
                 {"account_id": ACC, "team": "Team0"},
-                {"account_id": 20, "team": "Team0", "hero_id": 2, "player_rank_initial_display_rank": 52},
+                {
+                    "account_id": 20,
+                    "team": "Team0",
+                    "hero_id": 2,
+                    "player_rank_initial_display_rank": 52,
+                    "persona_name": "Current Name",
+                    "avatarfull": "https://steamstatic.com/current.jpg",
+                },
                 {"account_id": 40, "team": "Team1", "starting_rank": "Silver"},
             ],
         },
@@ -273,7 +293,8 @@ def test_encounter_aggregation_tracks_team_records_and_latest_rank():
     assert covered == 2
     assert result["teammates"][0] == {
         "account_id": 20,
-        "name": None,
+        "name": "Current Name",
+        "avatar_url": "https://steamstatic.com/current.jpg",
         "rank": "Mystic II",
         "games": 2,
         "wins": 1,
@@ -299,6 +320,28 @@ def test_encounter_aggregation_tracks_team_records_and_latest_rank():
 )
 def test_player_rank_decodes_api_display_rank(display_rank, expected):
     assert dbd._player_rank({"player_rank_initial_display_rank": display_rank}) == expected
+
+
+def test_steam_profile_failure_is_not_cached(monkeypatch):
+    calls = []
+
+    def fetch_profile(_account_id):
+        calls.append(1)
+        if len(calls) == 1:
+            raise dt.SteamProfileError("temporary failure")
+        return {"name": "Recovered", "avatar_url": None}
+
+    monkeypatch.setattr(dt, "fetch_steam_profile", fetch_profile)
+    dbd._steam_profile.clear()
+    try:
+        assert dbd._load_steam_profile(ACC + 999_999) == (None, True)
+        assert dbd._load_steam_profile(ACC + 999_999) == (
+            {"name": "Recovered", "avatar_url": None},
+            False,
+        )
+        assert len(calls) == 2
+    finally:
+        dbd._steam_profile.clear()
 
 
 def test_laning_analysis_uses_latest_shared_sample_within_ten_minutes():
@@ -409,6 +452,7 @@ def db_path(tmp_path, monkeypatch):
         dbd._cached_match_progression,
         dbd._cached_item_catalog,
         dbd._cached_wiki_item_icons,
+        dbd._cached_wiki_hero_images,
     ):
         cached.clear()
     monkeypatch.setattr(
@@ -421,6 +465,7 @@ def db_path(tmp_path, monkeypatch):
     monkeypatch.setattr(dt, "fetch_match_details", lambda *_args, **_kwargs: [])
     monkeypatch.setattr(dt, "fetch_item_catalog", lambda _fetch: {})
     monkeypatch.setattr(dt, "fetch_wiki_item_icons", lambda _names: {})
+    monkeypatch.setattr(dt, "fetch_wiki_hero_images", lambda _names: {})
     return path
 
 
@@ -430,8 +475,11 @@ def seed(path, history):
     conn.close()
 
 
-def run_app():
-    return AppTest.from_file(APP, default_timeout=60).run()
+def run_app(player=None):
+    app = AppTest.from_file(APP, default_timeout=60)
+    if player is not None:
+        app.session_state["player"] = str(player)
+    return app.run()
 
 
 def player_box(at):
@@ -449,7 +497,7 @@ def open_tab(at, index):
 
 def test_app_shows_kpis_for_synced_player(db_path):
     seed(db_path, HISTORY)
-    at = run_app()
+    at = run_app(ACC)
     assert not at.exception
     assert {
         "Partidas": "3", "Win rate": "66.7%", "KDA": "2.71", "Racha actual": "1W", "Duración prom.": "30:00",
@@ -460,7 +508,7 @@ def test_app_shows_kpis_for_synced_player(db_path):
 
 def test_app_shows_steam_profile_card(db_path):
     seed(db_path, HISTORY)
-    at = run_app()
+    at = run_app(ACC)
     card = next(
         markdown.value for markdown in at.markdown if '<section class="perfil-jugador">' in markdown.value
     )
@@ -479,7 +527,7 @@ def test_app_english_toggle_translates_every_tab(db_path):
         for i in range(12)
     ]
     seed(db_path, hist)
-    at = run_app()
+    at = run_app(ACC)
     language_box = next(widget for widget in at.selectbox if widget.key == "language-choice")
     assert at.selectbox[0].key == "language-choice"
     language_box.select("EN").run()
@@ -515,7 +563,7 @@ def test_app_english_toggle_translates_every_tab(db_path):
 def test_app_draws_all_charts_with_enough_matches(db_path):
     hist = [entry(200 + i, 0, i % 2, 5, 3, 7, hero=1 + i % 2, start=1_700_000_000 + i * 3600) for i in range(12)]
     seed(db_path, hist)
-    at = run_app()
+    at = run_app(ACC)
     assert not at.exception
     assert [len(t.get("vega_lite_chart")) for t in at.tabs] == [2, 0, 0, 0, 0]
     open_tab(at, 1)
@@ -543,7 +591,7 @@ def test_app_shows_visual_hero_selector_with_win_rate(db_path, monkeypatch):
         },
     )
     dbd.st.cache_data.clear()
-    at = run_app()
+    at = run_app(ACC)
     open_tab(at, 2)
     assert not at.exception
     assert any("100.0% de victorias" in markdown.value for markdown in at.tabs[2].markdown)
@@ -563,7 +611,7 @@ def test_app_shows_visual_hero_selector_with_win_rate(db_path, monkeypatch):
 
 def test_app_hero_selector_changes_the_selected_hero(db_path):
     seed(db_path, HISTORY)
-    at = run_app()
+    at = run_app(ACC)
     open_tab(at, 2)
     at.tabs[2].button[1].click().run()
     assert not at.exception
@@ -648,7 +696,7 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
         },
     )
     dbd.st.cache_data.clear()
-    at = run_app()
+    at = run_app(ACC)
     open_tab(at, 3)
     assert not at.exception
     match_content = "\n".join(
@@ -688,7 +736,7 @@ def test_match_details_are_fetched_only_when_matches_tab_opens(db_path, monkeypa
         return []
 
     monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
-    at = run_app()
+    at = run_app(ACC)
     assert not at.exception and calls == []
     open_tab(at, 3)
     conn = dt.connect(db_path)
@@ -722,7 +770,7 @@ def test_players_tab_lazily_fetches_rosters_and_shows_encounter_records(db_path,
         ]
 
     monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
-    at = run_app()
+    at = run_app(ACC)
     assert not at.exception and calls == []
     open_tab(at, 4)
     assert not at.exception and len(calls) == 1
@@ -767,7 +815,8 @@ def test_clicking_encountered_player_loads_their_dashboard(db_path, monkeypatch)
             "avatar_url": None,
         },
     )
-    at = run_app()
+    dbd.st.cache_data.clear()
+    at = run_app(ACC)
     open_tab(at, 4)
     switch_button = next(
         button
@@ -819,7 +868,7 @@ def test_laning_data_is_fetched_only_after_request(db_path, monkeypatch):
         ]
 
     monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
-    at = run_app()
+    at = run_app(ACC)
     open_tab(at, 3)
     assert not at.exception and calls == []
     lane_button = next(
@@ -832,8 +881,10 @@ def test_laning_data_is_fetched_only_after_request(db_path, monkeypatch):
 
 
 def test_app_without_player_asks_for_one(db_path):
+    seed(db_path, HISTORY)
     at = run_app()
     assert not at.exception
+    assert player_box(at).value == ""
     assert "SteamID64" in at.info[0].value
 
 
@@ -845,7 +896,7 @@ def test_app_rejects_unrecognized_player(db_path):
 
 def test_app_filters_by_hero_and_period(db_path):
     seed(db_path, HISTORY)
-    at = run_app()
+    at = run_app(ACC)
     at.multiselect[0].select("Haze").run()
     assert metrics(at)["Partidas"] == "2"
     at.multiselect[0].unselect("Haze").run()
@@ -881,7 +932,7 @@ def test_app_sync_error_is_shown_not_raised(db_path, monkeypatch):
 
 def test_app_has_no_sidebar_and_no_database_field(db_path):
     seed(db_path, HISTORY)
-    at = run_app()
+    at = run_app(ACC)
     assert not at.exception
     assert len(at.sidebar.text_input) == 0 and len(at.sidebar.button) == 0 and len(at.sidebar.selectbox) == 0
     assert all("base de datos" not in w.label.lower() for w in at.text_input)

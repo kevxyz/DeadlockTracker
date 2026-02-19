@@ -316,6 +316,41 @@ def test_fetch_wiki_item_icons_uses_trusted_thumbnail_urls(monkeypatch):
     assert seen["timeout"] == 10
 
 
+def test_fetch_wiki_hero_images_resolves_page_thumbnails_from_trusted_host(monkeypatch):
+    seen = {}
+    payload = {
+        "query": {
+            "pages": {
+                "1": {
+                    "title": "Haze",
+                    "thumbnail": {
+                        "source": "https://cdn.deadlock.wiki/images/Haze.jpg",
+                    },
+                },
+                "2": {
+                    "title": "Mo & Krill",
+                    "thumbnail": {
+                        "source": "https://cdn.deadlock.wiki.attacker.test/hero.jpg",
+                    },
+                },
+            }
+        }
+    }
+
+    def open_wiki(request, timeout):
+        seen["url"] = request.full_url
+        seen["timeout"] = timeout
+        return io.BytesIO(json.dumps(payload).encode())
+
+    monkeypatch.setattr(dt.urllib.request, "urlopen", open_wiki)
+    images = dt.fetch_wiki_hero_images(["Haze", "Mo & Krill", "Haze"])
+    assert images == {"Haze": "https://cdn.deadlock.wiki/images/Haze.jpg"}
+    query = parse_qs(urlparse(seen["url"]).query)
+    assert query["titles"] == ["Haze|Mo & Krill"]
+    assert query["prop"] == ["pageimages"] and query["pithumbsize"] == ["640"]
+    assert seen["timeout"] == 10
+
+
 def test_sync_is_idempotent_and_refreshes_changes(conn):
     hist = list(HISTORY)
     fetch = fake_fetch(hist)

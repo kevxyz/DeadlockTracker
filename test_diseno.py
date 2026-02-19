@@ -139,6 +139,16 @@ def test_hero_spotlight_uses_safe_art_and_escaped_copy():
     assert "&lt;Haze&gt;" in heading and "<Haze>" not in heading
 
 
+def test_hero_spotlight_can_prefer_wiki_art_and_keeps_motion_accessible():
+    url = "https://cdn.deadlock.wiki/images/Haze.jpg"
+    art = ds.hero_spotlight_art_html("Haze", url, prefer_remote=True)
+    assert f'src="{url}"' in art
+    assert ".selector-heroe-arte{position:relative" in ds.CSS
+    assert ".objeto-comun:hover{transform:translateY(-3px)" in ds.CSS
+    assert "@media (max-width:760px)" in ds.CSS
+    assert "@media (prefers-reduced-motion:reduce)" in ds.CSS
+
+
 def test_fondo_de_portada_queda_atenuado_y_se_funde_al_fondo():
     assert "rgba(34,32,33,.82) 0%" in ds.CSS
     assert "rgba(34,32,33,.98) 80%" in ds.CSS
