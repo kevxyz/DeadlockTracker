@@ -192,6 +192,7 @@ def test_match_cards_escape_labels_and_use_rank_and_compact_stats():
         "2026-01-01 20:00",
         "30:00",
         "MVP · API",
+        hero_image_url="https://assets-bucket.deadlock-api.com/images/haze.webp",
     )
     player = ds.match_player_row_html(
         {
@@ -210,6 +211,20 @@ def test_match_cards_escape_labels_and_use_rank_and_compact_stats():
     assert "4.º" in player and "est." not in player and "es-jugador" in player
     assert "25k souls" in player and "12k DMG" in player
     assert "&lt;Hero&gt;" in player and "<Hero>" not in player
+    assert 'src="https://assets-bucket.deadlock-api.com/images/haze.webp"' in header
+    assert 'alt="&lt;Haze&gt;"' in header
+
+    unsafe_header = ds.match_header_html(
+        "Win",
+        "Haze",
+        "Ranked",
+        "2026-01-01",
+        "30:00",
+        None,
+        hero_image_url="https://attacker.test/haze.webp",
+    )
+    assert "attacker.test" not in unsafe_header
+    assert "partida-cabecera-heroe-fallback" in unsafe_header
 
 
 def test_english_match_cards_use_english_results_and_ordinal_placement():

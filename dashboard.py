@@ -1465,6 +1465,7 @@ def _render_match_card(
     account_id: int,
     names: dict,
     language: str = "es",
+    hero_image_url: str | None = None,
 ) -> None:
     players = match.get("players") if isinstance(match.get("players"), list) else []
     analysis = match_player_analysis(players, account_id)
@@ -1500,7 +1501,15 @@ def _render_match_card(
 
     with st.container(border=True):
         st.markdown(
-            diseno.match_header_html(result, hero_label(row.get("hero_id"), names), queue, started_at, duration_label, header_placement),
+            diseno.match_header_html(
+                result,
+                hero_label(row.get("hero_id"), names),
+                queue,
+                started_at,
+                duration_label,
+                header_placement,
+                hero_image_url,
+            ),
             unsafe_allow_html=True,
         )
         kda = "/".join(str(int(stats.get(key) or 0)) for key in ("kills_value", "deaths_value", "assists_value"))
@@ -2071,15 +2080,49 @@ def render(conn) -> None:
                 for match in metadata
                 if isinstance(match, dict) and match.get("match_id") is not None
             }
+            hero_visuals, asset_error = _cached_hero_visuals_with_states()
+            if asset_error:
+                st.warning(tx(
+                    language,
+                    "hero_assets_error",
+                    error=_localized_error(dt.ApiError(asset_error), language),
+                ))
+            missing_art_names = tuple(dict.fromkeys(
+                hero_label(row.get("hero_id"), names)
+                for row in page_rows
+                if row.get("hero_id") is not None
+                and not hero_visuals.get(int(row["hero_id"]), {}).get("portrait_url")
+            ))
+            try:
+                wiki_hero_images = (
+                    _cached_wiki_hero_images(missing_art_names)
+                    if missing_art_names
+                    else {}
+                )
+            except dt.ApiError as err:
+                st.warning(tx(
+                    language,
+                    "hero_wiki_error",
+                    error=_localized_error(err, language),
+                ))
+                wiki_hero_images = {}
             st.caption(tx(language, "rank_explainer"))
             for row in page_rows:
                 match_id = int(row["match_id"])
+                hero_id = _number(row.get("hero_id"))
+                hero_name = hero_label(row.get("hero_id"), names)
+                hero_visual = (
+                    hero_visuals.get(int(hero_id), {})
+                    if hero_id is not None
+                    else {}
+                )
                 _render_match_card(
                     row,
                     metadata_by_id.get(match_id, {}),
                     account_id,
                     names,
                     language,
+                    hero_visual.get("portrait_url") or wiki_hero_images.get(hero_name),
                 )
 
     if tab_players.open:

@@ -703,6 +703,7 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
         markdown.value for markdown in at.tabs[3].markdown
     )
     assert "Clasificatoria" in match_content and "MVP" in match_content
+    assert "partida-cabecera-heroe" in match_content and "images/haze.webp" in match_content
     assert "MVP oficial: Haze" in match_content and "SVP estimado: Abrams" in match_content
     assert "Daño a héroes" in match_content and "20,000" in match_content
     assert any(expander.label == "Coaching · qué revisar" for expander in at.tabs[3].get("expander"))
