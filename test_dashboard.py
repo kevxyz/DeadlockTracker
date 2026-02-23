@@ -62,6 +62,24 @@ def test_to_frame_tolerates_sparse_rows():
     assert df.loc[0, "kills"] == 0
 
 
+def test_match_header_adapter_handles_current_and_legacy_renderer(monkeypatch):
+    args = ("Win", "Haze", "Ranked", "2026-01-01", "30:00", None)
+    assert dbd._match_header_art_supported()
+    header = dbd._match_header_html(
+        *args,
+        "https://assets-bucket.deadlock-api.com/images/haze.webp",
+    )
+    assert "haze.webp" in header
+
+    def legacy_renderer(result, hero_name, queue, started_at, duration, placement):
+        return f"{result}: {hero_name}"
+
+    monkeypatch.setattr(dbd.diseno, "match_header_html", legacy_renderer)
+    assert not dbd._match_header_art_supported()
+    header = dbd._match_header_html(*args, "https://example.test/haze.webp")
+    assert header == "Win: Haze"
+
+
 def test_trend_rolling_values():
     rows = rows_from([  # W L L W W W
         (1, True, 4, 2, 2, 1, 1, 10), (2, False, 2, 4, 0, 1, 1, 11), (3, False, 0, 2, 2, 1, 1, 12),
