@@ -2,11 +2,11 @@
 
     pip install -r requirements.txt
     python -m streamlit run dashboard.py
-    python demo.py                        # lo mismo, con datos inventados
+    python demo.py                        # con datos inventados
 
 Lee la misma base SQLite que deadlock_tracker.py (DEADLOCK_DB, por defecto deadlock.db).
-Para cargar perfiles por lotes, configura STEAM_API_KEY en Streamlit Secrets o como
-variable de entorno; no guardes la clave en el repositorio.
+Para perfiles por lotes pon STEAM_API_KEY en Streamlit Secrets o como variable de entorno;
+no guardes la clave en el repo.
 """
 from __future__ import annotations
 
