@@ -8,6 +8,7 @@ Lee la misma base SQLite que deadlock_tracker.py (DEADLOCK_DB, por defecto deadl
 """
 from __future__ import annotations
 
+import inspect
 import os
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
@@ -103,6 +104,7 @@ TEXTS = {
         "details_loading": "Cargando estadísticas de la página actual...",
         "details_error": "No se pudieron cargar los datos detallados del API ({error}). Se muestran los datos guardados.",
         "rank_explainer": "El API da puestos oficiales para el Top 3. Los demás son estimaciones, calculadas con daño, K+A, souls, last hits y curación; no son una clasificación oficial.",
+        "match_art_renderer_outdated": "El renderizador de partidas está desactualizado; se mostrarán encabezados sin arte. Reinicia la app desde Streamlit Cloud.",
         "result_win": "Victoria",
         "result_loss": "Derrota",
         "result_unknown": "Sin resultado",
@@ -254,6 +256,7 @@ TEXTS = {
         "details_loading": "Loading stats for this page...",
         "details_error": "Could not load detailed API data ({error}). Showing saved match data.",
         "rank_explainer": "The API supplies official placements for the top three. The rest are estimates based on damage, K+A, souls, last hits, and healing—not official rankings.",
+        "match_art_renderer_outdated": "The match-card renderer is out of date; headers will appear without hero art. Restart the app from Streamlit Cloud.",
         "result_win": "Win",
         "result_loss": "Loss",
         "result_unknown": "No result",
@@ -1459,6 +1462,26 @@ def _placement_label(player: dict | None, language: str = "es") -> str | None:
     return "MVP" if placement == 1 else rank
 
 
+def _match_header_art_supported() -> bool:
+    return "hero_image_url" in inspect.signature(diseno.match_header_html).parameters
+
+
+def _match_header_html(
+    result: str,
+    hero_name: str,
+    queue: str,
+    started_at: str,
+    duration: str,
+    placement: str | None,
+    hero_image_url: str | None,
+) -> str:
+    renderer = diseno.match_header_html
+    args = (result, hero_name, queue, started_at, duration, placement)
+    if _match_header_art_supported():
+        return renderer(*args, hero_image_url=hero_image_url)
+    return renderer(*args)
+
+
 def _render_match_card(
     row: dict,
     match: dict,
@@ -1498,18 +1521,19 @@ def _render_match_card(
     duration = _number(match.get("duration_s")) or _number(row.get("duration_s"))
     duration_label = dt.fmt_dur(duration) if duration is not None else tx(language, "duration_missing")
     header_placement = _placement_label(subject, language)
+    header_html = _match_header_html(
+        result,
+        hero_label(row.get("hero_id"), names),
+        queue,
+        started_at,
+        duration_label,
+        header_placement,
+        hero_image_url,
+    )
 
     with st.container(border=True):
         st.markdown(
-            diseno.match_header_html(
-                result,
-                hero_label(row.get("hero_id"), names),
-                queue,
-                started_at,
-                duration_label,
-                header_placement,
-                hero_image_url,
-            ),
+            header_html,
             unsafe_allow_html=True,
         )
         kda = "/".join(str(int(stats.get(key) or 0)) for key in ("kills_value", "deaths_value", "assists_value"))
@@ -2107,6 +2131,8 @@ def render(conn) -> None:
                 ))
                 wiki_hero_images = {}
             st.caption(tx(language, "rank_explainer"))
+            if not _match_header_art_supported():
+                st.warning(tx(language, "match_art_renderer_outdated"))
             for row in page_rows:
                 match_id = int(row["match_id"])
                 hero_id = _number(row.get("hero_id"))
