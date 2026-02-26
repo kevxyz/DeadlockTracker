@@ -272,13 +272,27 @@ def test_fetch_match_details_can_request_roster_without_full_player_stats():
 
 def test_fetch_item_catalog_includes_only_purchase_upgrades():
     data = [
-        {"type": "upgrade", "id": 101, "name": "Sprint Boots", "image_webp": "https://assets-bucket.deadlock-api.com/items/101.webp"},
+        {
+            "type": "upgrade",
+            "id": 101,
+            "name": "Sprint Boots",
+            "image_webp": "https://assets-bucket.deadlock-api.com/upgrades/101.webp",
+            "shop_image_webp": "https://assets-bucket.deadlock-api.com/items/101.webp",
+        },
         {"type": "ability", "id": 102, "name": "Dash"},
         {"type": "upgrade", "id": 103, "name": "Mystic Burst", "image": "https://assets-bucket.deadlock-api.com/items/103.png"},
+        {
+            "type": "upgrade",
+            "id": 104,
+            "name": "Fallback Item",
+            "shop_image": "https://assets-bucket.deadlock-api.com/items/104.png",
+            "image_webp": "https://assets-bucket.deadlock-api.com/upgrades/104.webp",
+        },
     ]
     assert dt.fetch_item_catalog(lambda *_args: data) == {
         101: {"name": "Sprint Boots", "image_url": "https://assets-bucket.deadlock-api.com/items/101.webp"},
         103: {"name": "Mystic Burst", "image_url": "https://assets-bucket.deadlock-api.com/items/103.png"},
+        104: {"name": "Fallback Item", "image_url": "https://assets-bucket.deadlock-api.com/items/104.png"},
     }
 
 
