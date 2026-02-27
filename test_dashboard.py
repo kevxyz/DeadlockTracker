@@ -438,7 +438,7 @@ def test_common_items_fetches_only_the_selected_hero(monkeypatch):
         "_cached_match_metadata",
         lambda _account_id, match_ids: batches.append(match_ids) or [],
     )
-    monkeypatch.setattr(dbd, "_cached_item_catalog", lambda: {})
+    monkeypatch.setattr(dbd, "_cached_shop_item_catalog", lambda: {})
     builds = dbd._common_items(rows, ACC, 2)
     assert batches == [(8, 6)]
     assert set(builds) == {2}
@@ -482,7 +482,7 @@ def db_path(tmp_path, monkeypatch):
         dbd._cached_match_details,
         dbd._cached_player_rosters,
         dbd._cached_match_progression,
-        dbd._cached_item_catalog,
+        dbd._cached_shop_item_catalog,
         dbd._cached_wiki_item_icons,
         dbd._cached_wiki_hero_images,
     ):
