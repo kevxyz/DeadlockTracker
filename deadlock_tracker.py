@@ -12,7 +12,9 @@ lo acumula en SQLite y muestra estadísticas. Solo librería estándar.
 
 Dashboard web (gráficos): streamlit run dashboard.py
 
-Variables opcionales: DEADLOCK_API_KEY (más límite en la API) y DEADLOCK_DB (ruta del .db).
+Variables opcionales: DEADLOCK_API_KEY (más límite en la API), STEAM_API_KEY (perfiles
+de Steam por lotes) y DEADLOCK_DB (ruta del .db). En Streamlit Cloud, configura
+STEAM_API_KEY en Secrets; no la guardes en el repositorio.
 
 La API es comunitaria (no afiliada a Valve) y puede tener las partidas con demora
 o incompletas; por eso cada sync las acumula en la base local.
@@ -36,6 +38,7 @@ from datetime import datetime
 API_BASE = "https://api.deadlock-api.com"
 STEAM64_OFFSET = 76561197960265728  # SteamID64 = account_id + offset
 ITEM_IMAGE_SOURCE_VERSION = 2
+STEAM_PROFILE_API_VERSION = 1
 
 
 # ------------------------------------------------------------------ Steam IDs
@@ -114,6 +117,20 @@ def default_fetch():
     return functools.partial(http_get_json, api_key=os.environ.get("DEADLOCK_API_KEY"))
 
 
+def _validate_steam_avatar_url(avatar_url: str) -> str | None:
+    if not avatar_url:
+        return None
+    parsed = urllib.parse.urlparse(avatar_url)
+    hostname = (parsed.hostname or "").lower()
+    trusted_host = any(
+        hostname == domain or hostname.endswith("." + domain)
+        for domain in ("steamstatic.com", "steamcommunity.com", "akamaihd.net")
+    )
+    if parsed.scheme != "https" or not trusted_host:
+        raise SteamProfileError("Steam returned an untrusted avatar URL")
+    return avatar_url
+
+
 def fetch_steam_profile(account_id: int, timeout=3) -> dict:
     """Obtiene el nombre y el avatar del perfil público de Steam, si está disponible."""
     steam_id64 = account_id + STEAM64_OFFSET
@@ -138,16 +155,91 @@ def fetch_steam_profile(account_id: int, timeout=3) -> dict:
     avatar_url = (root.findtext("avatarFull") or root.findtext("avatarMedium") or "").strip()
     if not name:
         raise SteamProfileError("Steam profile is private or unavailable")
-    if avatar_url:
-        parsed = urllib.parse.urlparse(avatar_url)
-        hostname = (parsed.hostname or "").lower()
-        trusted_host = any(
-            hostname == domain or hostname.endswith("." + domain)
-            for domain in ("steamstatic.com", "steamcommunity.com", "akamaihd.net")
+    return {
+        "name": name,
+        "avatar_url": _validate_steam_avatar_url(avatar_url),
+    }
+
+
+def fetch_steam_profiles(
+    account_ids: list[int] | tuple[int, ...],
+    api_key: str,
+    timeout: int = 8,
+) -> dict[int, dict]:
+    """Obtiene perfiles públicos en lotes de hasta 100 cuentas con Steam Web API."""
+    api_key = api_key.strip()
+    if not api_key:
+        raise SteamProfileError("Steam Web API key is required")
+
+    requested_ids = tuple(dict.fromkeys(account_ids))
+    if not requested_ids:
+        return {}
+    if any(
+        isinstance(account_id, bool)
+        or not isinstance(account_id, int)
+        or account_id < 0
+        for account_id in requested_ids
+    ):
+        raise ValueError("account_ids must contain non-negative integers")
+
+    profiles = {}
+    for offset in range(0, len(requested_ids), 100):
+        batch = requested_ids[offset:offset + 100]
+        params = urllib.parse.urlencode({
+            "key": api_key,
+            "steamids": ",".join(
+                str(account_id + STEAM64_OFFSET) for account_id in batch
+            ),
+        })
+        req = urllib.request.Request(
+            f"https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?{params}",
+            headers={"Accept": "application/json", "User-Agent": "deadlock-tracker/0.1"},
         )
-        if parsed.scheme != "https" or not trusted_host:
-            raise SteamProfileError("Steam returned an untrusted avatar URL")
-    return {"name": name, "avatar_url": avatar_url or None}
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                payload = resp.read(1_000_001)
+        except urllib.error.HTTPError as err:
+            raise SteamProfileError(
+                f"Steam Web API request failed (HTTP {err.code})"
+            ) from None
+        except (urllib.error.URLError, TimeoutError):
+            raise SteamProfileError("Steam Web API could not be reached") from None
+        if len(payload) > 1_000_000:
+            raise SteamProfileError("Steam Web API response was unexpectedly large")
+        try:
+            data = json.loads(payload)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            raise SteamProfileError("Steam Web API returned invalid JSON") from None
+
+        response = data.get("response") if isinstance(data, dict) else None
+        players = response.get("players") if isinstance(response, dict) else None
+        if not isinstance(players, list):
+            raise SteamProfileError("Steam Web API returned an invalid profile response")
+
+        batch_ids = set(batch)
+        for player in players:
+            if not isinstance(player, dict):
+                continue
+            steam_id = player.get("steamid")
+            if not isinstance(steam_id, str) or not steam_id.isdigit():
+                continue
+            account_id = int(steam_id) - STEAM64_OFFSET
+            name = player.get("personaname")
+            if account_id not in batch_ids or not isinstance(name, str) or not name.strip():
+                continue
+            avatar = (
+                player.get("avatarfull")
+                or player.get("avatarmedium")
+                or player.get("avatar")
+                or ""
+            )
+            profiles[account_id] = {
+                "name": name.strip(),
+                "avatar_url": _validate_steam_avatar_url(avatar.strip())
+                if isinstance(avatar, str)
+                else None,
+            }
+    return profiles
 
 
 def fetch_match_history(account_id: int, fetch) -> list:

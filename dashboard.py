@@ -5,6 +5,8 @@
     python demo.py                        # lo mismo, con datos inventados
 
 Lee la misma base SQLite que deadlock_tracker.py (DEADLOCK_DB, por defecto deadlock.db).
+Para cargar perfiles por lotes, configura STEAM_API_KEY en Streamlit Secrets o como
+variable de entorno; no guardes la clave en el repositorio.
 """
 from __future__ import annotations
 
@@ -24,7 +26,10 @@ import streamlit as st
 import deadlock_tracker as dt
 import diseno
 
-if getattr(dt, "ITEM_IMAGE_SOURCE_VERSION", 0) < 2:
+if (
+    getattr(dt, "ITEM_IMAGE_SOURCE_VERSION", 0) < 2
+    or getattr(dt, "STEAM_PROFILE_API_VERSION", 0) < 1
+):
     dt = importlib.reload(dt)
 
 MIN_TREND = 5  # partidas mínimas para dibujar una tendencia
@@ -144,6 +149,8 @@ TEXTS = {
         "players_intro": "Haz clic en el nombre de un jugador para cargar su perfil completo y ver cómo juega.",
         "players_loading": "Cargando los equipos de tus partidas...",
         "players_profiles_loading": "Cargando nombres y avatares de Steam...",
+        "steam_api_error": "No se pudo consultar Steam Web API ({error}); se intentó el perfil público de respaldo.",
+        "steam_profiles_unavailable": "{count} perfiles no están disponibles o son privados; se muestra su ID.",
         "players_fetch_error": "No se pudieron cargar los equipos ({error}).",
         "players_found": "Se encontraron plantillas en {covered} de {total} partidas.",
         "players_limit": "Se usan las {count} partidas guardadas más recientes.",
@@ -297,6 +304,8 @@ TEXTS = {
         "players_intro": "Click a player's name to load their full profile and see how they play.",
         "players_loading": "Loading your match rosters...",
         "players_profiles_loading": "Loading Steam names and avatars...",
+        "steam_api_error": "Steam Web API could not be reached ({error}); the public profile fallback was tried.",
+        "steam_profiles_unavailable": "{count} profiles are unavailable or private; their IDs are shown.",
         "players_fetch_error": "Could not load match rosters ({error}).",
         "players_found": "Rosters were found in {covered} of {total} matches.",
         "players_limit": "Using the {count} most recent saved matches.",
@@ -1277,6 +1286,24 @@ def _steam_profile(account_id: int) -> dict:
     return dt.fetch_steam_profile(account_id)
 
 
+def _steam_api_key() -> str | None:
+    key = os.environ.get("STEAM_API_KEY")
+    if not key:
+        try:
+            key = st.secrets.get("STEAM_API_KEY")
+        except FileNotFoundError:
+            return None
+    return key.strip() if isinstance(key, str) and key.strip() else None
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _cached_steam_api_profiles(account_ids: tuple[int, ...]) -> dict[int, dict] | None:
+    api_key = _steam_api_key()
+    if not api_key:
+        return None
+    return dt.fetch_steam_profiles(account_ids, api_key)
+
+
 def _load_steam_profile(account_id: int) -> tuple[dict | None, bool]:
     try:
         return _steam_profile(account_id), False
@@ -1285,10 +1312,30 @@ def _load_steam_profile(account_id: int) -> tuple[dict | None, bool]:
 
 
 @st.cache_data(ttl=60, show_spinner=False)
-def _cached_steam_profiles(account_ids: tuple[int, ...]) -> dict[int, tuple[dict | None, bool]]:
+def _cached_steam_profiles(
+    account_ids: tuple[int, ...],
+) -> tuple[dict[int, tuple[dict | None, bool]], str | None]:
+    if not account_ids:
+        return {}, None
+
+    api_error = None
+    try:
+        api_profiles = _cached_steam_api_profiles(account_ids) or {}
+    except dt.SteamProfileError as err:
+        api_profiles = {}
+        api_error = str(err)
+
+    missing_ids = tuple(account_id for account_id in account_ids if account_id not in api_profiles)
     with ThreadPoolExecutor(max_workers=8) as executor:
-        profiles = list(executor.map(_load_steam_profile, account_ids))
-    return dict(zip(account_ids, profiles))
+        fallback_profiles = list(executor.map(_load_steam_profile, missing_ids))
+
+    profiles = {
+        account_id: (api_profiles[account_id], False)
+        for account_id in account_ids
+        if account_id in api_profiles
+    }
+    profiles.update(dict(zip(missing_ids, fallback_profiles)))
+    return profiles, api_error
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -1617,12 +1664,24 @@ def _render_match_card(
                         and player_account_id > 0
                     }
                     with st.spinner(tx(language, "roster_loading")):
-                        profiles = (
+                        profiles, profile_error = (
                             _cached_steam_profiles(tuple(sorted(account_ids)))
                             if account_ids
-                            else {}
+                            else ({}, None)
                         )
                         hero_visuals, visuals_error = _cached_hero_visuals_with_states()
+                    if profile_error:
+                        st.warning(tx(language, "steam_api_error", error=profile_error))
+                    unavailable_profiles = sum(
+                        profile_result[1]
+                        for profile_result in profiles.values()
+                    )
+                    if unavailable_profiles:
+                        st.caption(tx(
+                            language,
+                            "steam_profiles_unavailable",
+                            count=unavailable_profiles,
+                        ))
                     if visuals_error:
                         st.warning(tx(language, "hero_assets_error", error=visuals_error))
 
@@ -2212,7 +2271,19 @@ def render(conn) -> None:
                 for player in players
             }))
             with st.spinner(tx(language, "players_profiles_loading")):
-                profiles = _cached_steam_profiles(profile_ids)
+                profiles, profile_error = _cached_steam_profiles(profile_ids)
+            if profile_error:
+                st.warning(tx(language, "steam_api_error", error=profile_error))
+            unavailable_profiles = sum(
+                profile_result[1]
+                for profile_result in profiles.values()
+            )
+            if unavailable_profiles:
+                st.caption(tx(
+                    language,
+                    "steam_profiles_unavailable",
+                    count=unavailable_profiles,
+                ))
             hero_visuals, hero_error = _cached_hero_visuals_with_states()
             if hero_error:
                 st.warning(tx(
@@ -2225,7 +2296,7 @@ def render(conn) -> None:
                 column.subheader(tx(language, key))
                 players = []
                 for player in visible_by_side[key]:
-                    profile, _unavailable = profiles.get(player["account_id"], (None, True))
+                    profile, _ = profiles.get(player["account_id"], (None, True))
                     hero_id = player.get("last_hero_id")
                     visuals = hero_visuals.get(hero_id, {})
                     players.append({

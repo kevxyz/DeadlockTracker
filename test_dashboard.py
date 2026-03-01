@@ -376,6 +376,71 @@ def test_steam_profile_failure_is_not_cached(monkeypatch):
         dbd._steam_profile.clear()
 
 
+def test_cached_steam_profiles_batches_api_and_falls_back_for_missing_profiles(monkeypatch):
+    api_account_id, fallback_account_id = ACC + 100, ACC + 101
+    api_profile = {"name": "API Player", "avatar_url": "https://avatars.steamstatic.com/api.jpg"}
+    fallback_profile = {"name": "XML Player", "avatar_url": None}
+    api_calls = []
+    fallback_calls = []
+
+    def fetch_profiles(account_ids, api_key):
+        api_calls.append((account_ids, api_key))
+        return {api_account_id: api_profile}
+
+    def fetch_profile(account_id):
+        fallback_calls.append(account_id)
+        return fallback_profile
+
+    monkeypatch.setattr(dbd, "_steam_api_key", lambda: "test-api-key")
+    monkeypatch.setattr(dt, "fetch_steam_profiles", fetch_profiles)
+    monkeypatch.setattr(dt, "fetch_steam_profile", fetch_profile)
+    dbd._steam_profile.clear()
+    dbd._cached_steam_api_profiles.clear()
+    dbd._cached_steam_profiles.clear()
+    try:
+        profiles, error = dbd._cached_steam_profiles(
+            (api_account_id, fallback_account_id)
+        )
+    finally:
+        dbd._steam_profile.clear()
+        dbd._cached_steam_api_profiles.clear()
+        dbd._cached_steam_profiles.clear()
+
+    assert profiles == {
+        api_account_id: (api_profile, False),
+        fallback_account_id: (fallback_profile, False),
+    }
+    assert error is None
+    assert api_calls == [((api_account_id, fallback_account_id), "test-api-key")]
+    assert fallback_calls == [fallback_account_id]
+
+
+def test_cached_steam_profiles_returns_api_error_for_ui(monkeypatch):
+    account_id = ACC + 102
+
+    def fail_profiles(_account_ids, _api_key):
+        raise dt.SteamProfileError("Steam Web API request failed (HTTP 403)")
+
+    def fail_profile(_account_id):
+        raise dt.SteamProfileError("Steam profile is private or unavailable")
+
+    monkeypatch.setattr(dbd, "_steam_api_key", lambda: "test-api-key")
+    monkeypatch.setattr(dt, "fetch_steam_profiles", fail_profiles)
+    monkeypatch.setattr(dt, "fetch_steam_profile", fail_profile)
+    dbd._steam_profile.clear()
+    dbd._cached_steam_api_profiles.clear()
+    dbd._cached_steam_profiles.clear()
+    try:
+        profiles, error = dbd._cached_steam_profiles((account_id,))
+    finally:
+        dbd._steam_profile.clear()
+        dbd._cached_steam_api_profiles.clear()
+        dbd._cached_steam_profiles.clear()
+
+    assert profiles == {account_id: (None, True)}
+    assert error == "Steam Web API request failed (HTTP 403)"
+
+
 def test_laning_analysis_uses_latest_shared_sample_within_ten_minutes():
     players = [
         {
@@ -474,8 +539,10 @@ def test_charts_produce_valid_vega_lite_specs():
 def db_path(tmp_path, monkeypatch):
     path = str(tmp_path / "app.db")
     monkeypatch.setenv("DEADLOCK_DB", path)
+    monkeypatch.delenv("STEAM_API_KEY", raising=False)
     for cached in (
         dbd._steam_profile,
+        dbd._cached_steam_api_profiles,
         dbd._cached_steam_profiles,
         dbd._cached_hero_visuals_with_states,
         dbd._cached_match_metadata,
