@@ -1,0 +1,13 @@
+Valve Pulp Bold and Valve Occult Semibold
+
+Source files:
+https://deadlock.wiki/File:ValvePulp-Bold.woff2
+https://deadlock.wiki/File:ValveOccult-SemiBold.woff2
+
+The fonts are Valve Corporation game content and remain Valve's property. They
+are included for this non-commercial Deadlock fan project. See Section 6.D of
+the Steam Subscriber Agreement:
+https://store.steampowered.com/subscriber_agreement/
+
+Hero wordmarks and item images are loaded from the Deadlock API asset service
+at runtime and are not bundled here.

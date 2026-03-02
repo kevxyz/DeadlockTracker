@@ -82,5 +82,141 @@
   "vyper": {
     "nombre": "Vyper",
     "acento": "#d1934c"
+  },
+  "abrams": {
+    "nombre": "Abrams",
+    "acento": "#263346"
+  },
+  "baba": {
+    "nombre": "Baba",
+    "acento": "#802936"
+  },
+  "bebop": {
+    "nombre": "Bebop",
+    "acento": "#7d4f30"
+  },
+  "billy": {
+    "nombre": "Billy",
+    "acento": "#4e3c2f"
+  },
+  "cadence": {
+    "nombre": "Cadence",
+    "acento": "#75c176"
+  },
+  "celeste": {
+    "nombre": "Celeste",
+    "acento": "#7f74d0"
+  },
+  "deadman-danny": {
+    "nombre": "Deadman Danny",
+    "acento": "#734932"
+  },
+  "fathom": {
+    "nombre": "Fathom",
+    "acento": "#66bcc2"
+  },
+  "graves": {
+    "nombre": "Graves",
+    "acento": "#694847"
+  },
+  "holliday": {
+    "nombre": "Holliday",
+    "acento": "#9f623c"
+  },
+  "infernus": {
+    "nombre": "Infernus",
+    "acento": "#8d3c40"
+  },
+  "kali": {
+    "nombre": "Kali",
+    "acento": "#a04702"
+  },
+  "lady-geist": {
+    "nombre": "Lady Geist",
+    "acento": "#4a513d"
+  },
+  "mcginnis": {
+    "nombre": "McGinnis",
+    "acento": "#965c55"
+  },
+  "nurse-harrow": {
+    "nombre": "Nurse Harrow",
+    "acento": "#643731"
+  },
+  "paige": {
+    "nombre": "Paige",
+    "acento": "#a66b4a"
+  },
+  "pocket": {
+    "nombre": "Pocket",
+    "acento": "#66573e"
+  },
+  "rat-king": {
+    "nombre": "Rat King",
+    "acento": "#684b3c"
+  },
+  "raven": {
+    "nombre": "Raven",
+    "acento": "#906954"
+  },
+  "rutger": {
+    "nombre": "Rutger",
+    "acento": "#956b55"
+  },
+  "shiv": {
+    "nombre": "Shiv",
+    "acento": "#753d32"
+  },
+  "silver": {
+    "nombre": "Silver",
+    "acento": "#d4a186"
+  },
+  "solomon": {
+    "nombre": "Solomon",
+    "acento": "#624340"
+  },
+  "the-boss": {
+    "nombre": "The Boss",
+    "acento": "#815147"
+  },
+  "the-doorman": {
+    "nombre": "The Doorman",
+    "acento": "#723832"
+  },
+  "thumper": {
+    "nombre": "Thumper",
+    "acento": "#523b36"
+  },
+  "trapper": {
+    "nombre": "Trapper",
+    "acento": "#755f0a"
+  },
+  "vandal": {
+    "nombre": "Vandal",
+    "acento": "#4d453c"
+  },
+  "venator": {
+    "nombre": "Venator",
+    "acento": "#b07d75"
+  },
+  "victor": {
+    "nombre": "Victor",
+    "acento": "#7c6b60"
+  },
+  "violet": {
+    "nombre": "Violet",
+    "acento": "#172648"
+  },
+  "wraith": {
+    "nombre": "Wraith",
+    "acento": "#824d6e"
+  },
+  "wrecker": {
+    "nombre": "Wrecker",
+    "acento": "#587b43"
+  },
+  "yamato": {
+    "nombre": "Yamato",
+    "acento": "#252848"
   }
 }
