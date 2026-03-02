@@ -350,7 +350,12 @@ def fetch_item_catalog(fetch) -> dict:
             continue
         catalog[item_id] = {
             "name": name,
-            "image_url": _trusted_asset_url(item.get("image_webp") or item.get("image")),
+            "image_url": (
+                _trusted_asset_url(item.get("shop_image_webp"))
+                or _trusted_asset_url(item.get("shop_image"))
+                or _trusted_asset_url(item.get("image_webp"))
+                or _trusted_asset_url(item.get("image"))
+            ),
         }
     return catalog
 

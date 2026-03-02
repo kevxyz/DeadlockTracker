@@ -80,6 +80,20 @@ def test_match_header_adapter_handles_current_and_legacy_renderer(monkeypatch):
     assert header == "Win: Haze"
 
 
+def test_wiki_403_uses_non_blocking_fallback_notice(monkeypatch):
+    notices = []
+    monkeypatch.setattr(dbd.st, "caption", lambda message: notices.append(("caption", message)))
+    monkeypatch.setattr(dbd.st, "warning", lambda message: notices.append(("warning", message)))
+    error = dt.ApiError("no se pudieron cargar recursos: HTTP Error 403: Forbidden")
+    error.__cause__ = dt.urllib.error.HTTPError(
+        "https://deadlock.wiki/api.php", 403, "Forbidden", None, None
+    )
+
+    dbd._show_wiki_fallback_notice("es", "wiki_error", error)
+
+    assert notices == [("caption", dbd.tx("es", "wiki_403_fallback"))]
+
+
 def test_trend_rolling_values():
     rows = rows_from([  # W L L W W W
         (1, True, 4, 2, 2, 1, 1, 10), (2, False, 2, 4, 0, 1, 1, 11), (3, False, 0, 2, 2, 1, 1, 12),

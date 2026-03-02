@@ -98,6 +98,7 @@ TEXTS = {
         "no_item_data": "No hay datos de objetos para las últimas partidas guardadas de este héroe.",
         "no_items": "No se registraron objetos comprados en las partidas analizadas.",
         "wiki_error": "No se pudieron cargar los iconos actuales de Deadlock Wiki; se usan los de respaldo ({error}).",
+        "wiki_403_fallback": "Deadlock Wiki bloqueó estas imágenes desde este hosting (403); se muestran los recursos de respaldo.",
         "items_sample": "Compras registradas en {analyzed} de {sample} partidas recientes.",
         "page_matches": "Página de partidas",
         "page_range": "Partidas {start}–{end}",
@@ -250,6 +251,7 @@ TEXTS = {
         "no_item_data": "No item data is available for this hero’s saved recent matches.",
         "no_items": "No purchased items were recorded in the analyzed matches.",
         "wiki_error": "Could not load current Deadlock Wiki icons; showing fallbacks ({error}).",
+        "wiki_403_fallback": "Deadlock Wiki blocked these image requests from this hosting (403); fallback artwork is shown.",
         "items_sample": "Purchases recorded in {analyzed} of {sample} recent matches.",
         "page_matches": "Match page",
         "page_range": "Matches {start}–{end}",
@@ -1685,6 +1687,13 @@ def _localized_error(error: Exception, language: str) -> str:
     return f"{tx(language, 'api_error')}: {message}"
 
 
+def _show_wiki_fallback_notice(language: str, message_key: str, error: dt.ApiError) -> None:
+    if getattr(error.__cause__, "code", None) == 403:
+        st.caption(tx(language, "wiki_403_fallback"))
+    else:
+        st.warning(tx(language, message_key, error=_localized_error(error, language)))
+
+
 def _select_player_profile(account_id: int, language: str) -> None:
     st.session_state["player"] = str(account_id)
     st.session_state["auto-sync-player"] = True
@@ -1955,11 +1964,7 @@ def render(conn) -> None:
                         tuple(hf["hero"].tolist())
                     )
                 except dt.ApiError as err:
-                    st.warning(tx(
-                        language,
-                        "hero_wiki_error",
-                        error=_localized_error(err, language),
-                    ))
+                    _show_wiki_fallback_notice(language, "hero_wiki_error", err)
                     wiki_hero_images = {}
                 for hero_name, image_url in wiki_hero_images.items():
                     if hero_name in visuals_by_name:
@@ -2049,7 +2054,7 @@ def render(conn) -> None:
                                     tuple(item["name"] for item in visible_items)
                                 )
                             except dt.ApiError as err:
-                                st.warning(tx(language, "wiki_error", error=_localized_error(err, language)))
+                                _show_wiki_fallback_notice(language, "wiki_error", err)
                                 wiki_icons = {}
                             for item in visible_items:
                                 if item["name"] in wiki_icons:
@@ -2124,11 +2129,7 @@ def render(conn) -> None:
                     else {}
                 )
             except dt.ApiError as err:
-                st.warning(tx(
-                    language,
-                    "hero_wiki_error",
-                    error=_localized_error(err, language),
-                ))
+                _show_wiki_fallback_notice(language, "hero_wiki_error", err)
                 wiki_hero_images = {}
             st.caption(tx(language, "rank_explainer"))
             if not _match_header_art_supported():
