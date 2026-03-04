@@ -105,10 +105,14 @@ TEXTS = {
         "items_loading": "Buscando los objetos más usados en las últimas 20 partidas de este héroe...",
         "items_error": "No se pudieron cargar los datos de objetos ({error}).",
         "no_item_data": "No hay datos de objetos para las últimas partidas guardadas de este héroe.",
-        "no_items": "No se registraron objetos comprados en las partidas analizadas.",
+        "no_item_timing": "La API no entregó tiempos de compra para estas partidas; no se pueden separar los objetos por fase.",
+        "no_phase_items": "No se registraron compras en esta fase.",
+        "item_phase_early": "Early game · 0–10 min",
+        "item_phase_mid": "Mid game · 10–20 min",
+        "item_phase_late": "Late game · 20+ min",
+        "items_phase_sample": "Tus compras con tiempo registrado aparecen en {analyzed} de {sample} partidas recientes de este héroe.",
         "wiki_error": "No se pudieron cargar los iconos actuales de Deadlock Wiki; se usan los de respaldo ({error}).",
         "wiki_403_fallback": "Deadlock Wiki bloqueó estas imágenes desde este hosting (403); se muestran los recursos de respaldo.",
-        "items_sample": "Compras registradas en {analyzed} de {sample} partidas recientes.",
         "page_matches": "Página de partidas",
         "page_range": "Partidas {start}–{end}",
         "details_loading": "Cargando estadísticas de la página actual...",
@@ -160,6 +164,7 @@ TEXTS = {
         "no_encounters": "No hay jugadores identificables en las plantillas disponibles.",
         "rank_at_match": "Rango registrado al inicio de la partida",
         "rank_unknown": "Rango no disponible",
+        "rank_fetch_error": "No se pudo cargar el rango más reciente ({error}).",
         "player_card": "Jugador {account_id}",
         "encounter_games": "partidas",
         "encounter_record": "Tu récord",
@@ -260,10 +265,14 @@ TEXTS = {
         "items_loading": "Loading items from this hero’s last 20 matches...",
         "items_error": "Could not load item data ({error}).",
         "no_item_data": "No item data is available for this hero’s saved recent matches.",
-        "no_items": "No purchased items were recorded in the analyzed matches.",
+        "no_item_timing": "The API did not provide purchase times for these matches, so items cannot be split by phase.",
+        "no_phase_items": "No purchases were recorded in this phase.",
+        "item_phase_early": "Early game · 0–10 min",
+        "item_phase_mid": "Mid game · 10–20 min",
+        "item_phase_late": "Late game · 20+ min",
+        "items_phase_sample": "Your timed purchases appear in {analyzed} of this hero’s {sample} recent matches.",
         "wiki_error": "Could not load current Deadlock Wiki icons; showing fallbacks ({error}).",
         "wiki_403_fallback": "Deadlock Wiki blocked these image requests from this hosting (403); fallback artwork is shown.",
-        "items_sample": "Purchases recorded in {analyzed} of {sample} recent matches.",
         "page_matches": "Match page",
         "page_range": "Matches {start}–{end}",
         "details_loading": "Loading stats for this page...",
@@ -315,6 +324,7 @@ TEXTS = {
         "no_encounters": "No identifiable players were found in the available rosters.",
         "rank_at_match": "Rank recorded at match start",
         "rank_unknown": "Rank unavailable",
+        "rank_fetch_error": "Could not load the latest rank ({error}).",
         "player_card": "Player {account_id}",
         "encounter_games": "matches",
         "encounter_record": "Your record",
@@ -442,7 +452,7 @@ def recent_hero_match_samples(rows: list, limit: int = 20) -> dict[int, list[int
             continue
         try:
             hero_id, match_id = int(hero_id), int(match_id)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             continue
         hero_matches = samples.setdefault(hero_id, [])
         if match_id in seen or len(hero_matches) >= limit:
@@ -450,6 +460,22 @@ def recent_hero_match_samples(rows: list, limit: int = 20) -> dict[int, list[int
         hero_matches.append(match_id)
         seen.add(match_id)
     return samples
+
+
+def _item_purchase_phase(game_time_s) -> str | None:
+    if isinstance(game_time_s, bool):
+        return None
+    try:
+        seconds = int(game_time_s)
+    except (TypeError, ValueError):
+        return None
+    if seconds < 0:
+        return None
+    if seconds < 10 * 60:
+        return "early"
+    if seconds < 20 * 60:
+        return "mid"
+    return "late"
 
 
 def common_items_by_hero(
@@ -464,6 +490,12 @@ def common_items_by_hero(
     match_heroes = {match_id: hero_id for hero_id, ids in samples.items() for match_id in ids}
     analyzed = {hero_id: 0 for hero_id in samples}
     counts = {hero_id: {} for hero_id in samples}
+    phase_names = ("early", "mid", "late")
+    phase_counts = {
+        hero_id: {phase: {} for phase in phase_names}
+        for hero_id in samples
+    }
+    phase_data_games = {hero_id: 0 for hero_id in samples}
 
     def as_int(value):
         if isinstance(value, bool):
@@ -497,7 +529,16 @@ def common_items_by_hero(
             continue
         analyzed[hero_id] += 1
         seen_items = {}
+        seen_phase_items = {phase: {} for phase in phase_names}
+        has_purchase_times = False
         for item in items:
+            phase = (
+                _item_purchase_phase(item.get("game_time_s"))
+                if isinstance(item, dict)
+                else None
+            )
+            if phase is not None:
+                has_purchase_times = True
             if isinstance(item, dict):
                 item_id = next(
                     (
@@ -522,20 +563,42 @@ def common_items_by_hero(
                 continue
             image_url = catalog_item.get("image_url")
             seen_items.setdefault(name.casefold(), {"name": name, "image_url": image_url})
+            if phase is not None:
+                seen_phase_items[phase].setdefault(
+                    name.casefold(),
+                    {"name": name, "image_url": image_url},
+                )
+        if has_purchase_times:
+            phase_data_games[hero_id] += 1
         for key, item in seen_items.items():
             entry = counts[hero_id].setdefault(
                 key, {"name": item["name"], "image_url": item["image_url"], "games": 0}
             )
             entry["games"] += 1
+        for phase in phase_names:
+            for key, item in seen_phase_items[phase].items():
+                entry = phase_counts[hero_id][phase].setdefault(
+                    key,
+                    {"name": item["name"], "image_url": item["image_url"], "games": 0},
+                )
+                entry["games"] += 1
 
     return {
         hero_id: {
             "sample_games": len(ids),
             "analyzed_games": analyzed[hero_id],
+            "phase_data_games": phase_data_games[hero_id],
             "items": sorted(
                 counts[hero_id].values(),
                 key=lambda item: (-item["games"], item["name"].casefold()),
             ),
+            "phases": {
+                phase: sorted(
+                    phase_counts[hero_id][phase].values(),
+                    key=lambda item: (-item["games"], item["name"].casefold()),
+                )
+                for phase in phase_names
+            },
         }
         for hero_id, ids in samples.items()
     }
@@ -692,6 +755,55 @@ def _player_rank(player: dict) -> str | None:
     return None
 
 
+def _rank_badge_url(player: dict) -> str | None:
+    for key in (
+        "rank_badge_url",
+        "rank_image_url",
+        "badge_image_url",
+        "rank_icon_url",
+    ):
+        value = player.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    value = next(
+        (
+            player.get(key)
+            for key in ("player_rank_initial_display_rank", "starting_rank")
+            if isinstance(player.get(key), (int, float, str))
+        ),
+        None,
+    )
+    number = _number(value)
+    if number is None or not number.is_integer():
+        return None
+    display_rank = int(number)
+    if display_rank == 0:
+        tier, subrank = 0, None
+    elif display_rank < 10:
+        return None
+    else:
+        tier, subrank = divmod(display_rank, 10)
+    if tier == 0:
+        return "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank00_lg.webp"
+    if 1 <= tier <= 11 and subrank is not None and 1 <= subrank <= 6:
+        return f"https://api.deadlock-api.com/v1/assets/ranks/{tier}/{subrank}/image?format=webp"
+    return None
+
+
+def _rank_percentile(player: dict) -> float | None:
+    for key in (
+        "rank_percentile",
+        "rank_percentile_percent",
+        "top_percent",
+        "top_percentile",
+        "percentile",
+    ):
+        value = _number(player.get(key))
+        if value is not None and 0 <= value <= 100:
+            return float(value)
+    return None
+
+
 def aggregate_encounters(
     rows: list,
     matches: list,
@@ -748,6 +860,8 @@ def aggregate_encounters(
                     "name": _player_display_name(player),
                     "avatar_url": _player_avatar_url(player),
                     "rank": None,
+                    "rank_badge_url": None,
+                    "rank_percentile": None,
                     "games": 0,
                     "wins": 0,
                     "losses": 0,
@@ -763,6 +877,10 @@ def aggregate_encounters(
             if started >= encounter["last_seen"]:
                 encounter["last_seen"] = started
                 encounter["rank"] = _player_rank(player) or encounter["rank"]
+                encounter["rank_badge_url"] = _rank_badge_url(player) or encounter["rank_badge_url"]
+                rank_percentile = _rank_percentile(player)
+                if rank_percentile is not None:
+                    encounter["rank_percentile"] = rank_percentile
                 encounter["last_hero_id"] = player.get("hero_id")
                 encounter["name"] = _player_display_name(player) or encounter["name"]
                 encounter["avatar_url"] = _player_avatar_url(player) or encounter["avatar_url"]
@@ -773,6 +891,42 @@ def aggregate_encounters(
     for entries in grouped.values():
         entries.sort(key=lambda item: (-item["games"], (item["name"] or "").casefold(), item["account_id"]))
     return grouped, covered
+
+
+def latest_player_rank(rows: list, matches: list, account_id: int) -> dict | None:
+    """Return the newest recorded rank for this player in the supplied match rosters."""
+    matches_by_id = {
+        int(match_id): match
+        for match in matches
+        if isinstance(match, dict)
+        and (match_id := _number(match.get("match_id"))) is not None
+    }
+    for row in rows:
+        match_id = _number(row.get("match_id"))
+        match = matches_by_id.get(int(match_id)) if match_id is not None else None
+        if match is None:
+            continue
+        players = match.get("players")
+        if not isinstance(players, list):
+            continue
+        player = next(
+            (
+                item for item in players
+                if isinstance(item, dict) and _player_account_id(item) == account_id
+            ),
+            None,
+        )
+        if player is None:
+            continue
+        rank = _player_rank(player)
+        if rank:
+            return {
+                "rank": rank,
+                "rank_badge_url": _rank_badge_url(player),
+                "rank_percentile": _rank_percentile(player),
+                "match_id": int(match_id),
+            }
+    return None
 
 
 def _timeline_samples(player: dict, max_seconds: int) -> list[dict]:
@@ -1418,6 +1572,7 @@ def _encabezado(
     names: dict,
     language: str,
     hours_played: float | None,
+    rank_rows: list | None = None,
 ) -> None:
     """Fill the reserved title and featured-hero slots."""
     top = hero_frame(rows, names)
@@ -1437,6 +1592,37 @@ def _encabezado(
         hero_visuals, _ = _cached_hero_visuals_with_states()
         hero_id = next((hid for hid, name in names.items() if name == mas["hero"]), None)
         featured_visuals = hero_visuals.get(hero_id, {})
+        rank_state_key = f"player-rank-{account_id}"
+        rank_info = st.session_state.get(rank_state_key) or {}
+        rows_with_rank = rank_rows if rank_rows is not None else rows
+        if rows_with_rank:
+            latest_match_id = _number(rows_with_rank[0].get("match_id"))
+            fetch_state_key = (
+                f"player-rank-fetch-{account_id}-{int(latest_match_id)}"
+                if latest_match_id is not None
+                else None
+            )
+            if (
+                latest_match_id is not None
+                and rank_info.get("match_id") != int(latest_match_id)
+                and not st.session_state.get(fetch_state_key)
+            ):
+                st.session_state[fetch_state_key] = True
+                try:
+                    roster = _cached_player_rosters((int(latest_match_id),))
+                    rank_info = latest_player_rank(
+                        rows_with_rank[:1],
+                        roster,
+                        account_id,
+                    ) or {}
+                    if rank_info:
+                        st.session_state[rank_state_key] = rank_info
+                except (dt.ApiError, ValueError) as err:
+                    st.caption(tx(
+                        language,
+                        "rank_fetch_error",
+                        error=_localized_error(err, language),
+                    ))
         featured_slot.markdown(
             diseno.destacado_html(
                 mas["hero"],
@@ -1445,6 +1631,9 @@ def _encabezado(
                 featured_visuals.get("portrait_url"),
                 featured_visuals.get("name_image_url"),
                 language,
+                rank=rank_info.get("rank"),
+                rank_badge_url=rank_info.get("rank_badge_url"),
+                rank_percentile=rank_info.get("rank_percentile"),
             ),
             unsafe_allow_html=True,
         )
@@ -1620,9 +1809,13 @@ def _render_match_card(
             (player for player in analysis if player.get("official_rank") == 1),
             None,
         )
+        awards = {}
         if mvp is not None:
             mvp_hero = hero_label(mvp.get("hero_id"), names)
             insights.insert(0, tx(language, "mvp", hero=mvp_hero))
+            mvp_account_id = _player_account_id(mvp)
+            if mvp_account_id is not None:
+                awards[mvp_account_id] = "MVP"
         if winner is not None:
             losing_team = [
                 player for player in analysis
@@ -1639,6 +1832,10 @@ def _render_match_card(
                     for player in svps
                 )
                 insights.append(tx(language, "svp", heroes=svp_names))
+                for svp in svps:
+                    svp_account_id = _player_account_id(svp)
+                    if svp_account_id is not None and svp_account_id not in awards:
+                        awards[svp_account_id] = "SVP"
         st.markdown(diseno.match_insights_html(insights), unsafe_allow_html=True)
 
         with st.expander(tx(language, "coaching"), expanded=False):
@@ -1703,8 +1900,11 @@ def _render_match_card(
                         winner_label = (
                             tx(language, "team_won") if winner == team_number else None
                         )
-                        player_rows = []
-                        for player in team_players:
+                        side.markdown(
+                            diseno.match_team_html(title, [], winner_label),
+                            unsafe_allow_html=True,
+                        )
+                        for player_index, player in enumerate(team_players):
                             player_account_id = _player_account_id(player)
                             profile_result = (
                                 profiles.get(player_account_id)
@@ -1726,19 +1926,42 @@ def _render_match_card(
                                 if hero_id is not None
                                 else {}
                             )
-                            player_rows.append(
-                                diseno.match_player_row_html(
-                                    player,
-                                    hero_label(player.get("hero_id"), names),
-                                    language,
-                                    profile=profile,
-                                    hero_image_url=hero_visual.get("portrait_url"),
-                                )
+                            player_name = (profile or {}).get("name") or (
+                                f"Player {player_account_id}" if language == "en"
+                                else f"Jugador {player_account_id}"
                             )
-                        side.markdown(
-                            diseno.match_team_html(title, player_rows, winner_label),
-                            unsafe_allow_html=True,
-                        )
+                            row_key_id = (
+                                player_account_id
+                                if player_account_id is not None
+                                else f"unknown-{player_index}"
+                            )
+                            with side.container(
+                                key=f"match-player-row-{row.get('match_id')}-{row_key_id}"
+                            ):
+                                st.markdown(
+                                    diseno.match_player_row_html(
+                                        player,
+                                        hero_label(player.get("hero_id"), names),
+                                        language,
+                                        profile=profile,
+                                        hero_image_url=hero_visual.get("portrait_url"),
+                                        player_rank=_player_rank(player),
+                                        rank_badge_url=_rank_badge_url(player),
+                                        award=(
+                                            awards.get(player_account_id)
+                                            if player_account_id is not None
+                                            else None
+                                        ),
+                                    ),
+                                    unsafe_allow_html=True,
+                                )
+                                if player_account_id is not None and player_account_id > 0:
+                                    st.button(
+                                        player_name,
+                                        key=f"match-player-switch-{row.get('match_id')}-{player_account_id}",
+                                        on_click=_select_player_profile,
+                                        args=(player_account_id, language),
+                                    )
         _render_laning_section(row, match, account_id, language)
 
 
@@ -1887,6 +2110,7 @@ def render(conn) -> None:
         names,
         language,
         hours_played,
+        all_rows,
     )
 
     s = dt.summarize(rows)
@@ -2124,33 +2348,54 @@ def render(conn) -> None:
                         build = builds.get(hero_id)
                         if build is None or build["analyzed_games"] == 0:
                             st.info(tx(language, "no_item_data"))
-                        elif not build["items"]:
-                            st.info(tx(language, "no_items"))
+                        elif build["phase_data_games"] == 0:
+                            st.info(tx(language, "no_item_timing"))
                         else:
-                            visible_items = build["items"][:8]
+                            phase_order = ("early", "mid", "late")
+                            items_by_phase = {
+                                phase: build["phases"][phase][:8]
+                                for phase in phase_order
+                            }
+                            item_names = tuple(dict.fromkeys(
+                                item["name"]
+                                for phase in phase_order
+                                for item in items_by_phase[phase]
+                            ))
                             try:
-                                wiki_icons = _cached_wiki_item_icons(
-                                    tuple(item["name"] for item in visible_items)
+                                wiki_icons = (
+                                    _cached_wiki_item_icons(item_names)
+                                    if item_names
+                                    else {}
                                 )
                             except dt.ApiError as err:
                                 _show_wiki_fallback_notice(language, "wiki_error", err)
                                 wiki_icons = {}
-                            for item in visible_items:
-                                if item["name"] in wiki_icons:
-                                    item["image_url"] = wiki_icons[item["name"]]
                             st.caption(tx(
                                 language,
-                                "items_sample",
-                                analyzed=build["analyzed_games"],
+                                "items_phase_sample",
+                                analyzed=build["phase_data_games"],
                                 sample=build["sample_games"],
                             ))
-                            st.markdown(
-                                diseno.objetos_comunes_html(
-                                    visible_items,
-                                    language,
-                                ),
-                                unsafe_allow_html=True,
-                            )
+                            phase_tabs = st.tabs([
+                                tx(language, f"item_phase_{phase}")
+                                for phase in phase_order
+                            ])
+                            for phase, phase_tab in zip(phase_order, phase_tabs):
+                                with phase_tab:
+                                    visible_items = items_by_phase[phase]
+                                    if not visible_items:
+                                        st.info(tx(language, "no_phase_items"))
+                                        continue
+                                    for item in visible_items:
+                                        if item["name"] in wiki_icons:
+                                            item["image_url"] = wiki_icons[item["name"]]
+                                    st.markdown(
+                                        diseno.objetos_comunes_html(
+                                            visible_items,
+                                            language,
+                                        ),
+                                        unsafe_allow_html=True,
+                                    )
                 _render_hero_selector(hf, visuals_by_name, names, language)
 
     if tab_matches.open:
@@ -2253,6 +2498,11 @@ def render(conn) -> None:
                 ))
                 rosters = []
             encounters, covered = aggregate_encounters(roster_rows, rosters, account_id)
+            latest_rank = latest_player_rank(roster_rows, rosters, account_id)
+            rank_state_key = f"player-rank-{account_id}"
+            if latest_rank and st.session_state.get(rank_state_key) != latest_rank:
+                st.session_state[rank_state_key] = latest_rank
+                st.rerun()
             st.caption(tx(
                 language,
                 "players_found",

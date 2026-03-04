@@ -163,6 +163,14 @@ _REGLAS = [
     f'.destacado-nombre{{display:block;margin-top:.6rem;font-family:{FUENTE_TITULO};font-size:1.9rem;font-weight:700;line-height:1;color:var(--crema);}}',
     '.destacado-logotipo{max-width:100%;max-height:2.4rem;width:auto;object-fit:contain;object-position:right center;}',
     '.destacado-datos{display:block;color:var(--crema-suave);font-size:.95rem;font-variant-numeric:tabular-nums;}',
+    '.destacado figcaption{display:flex;align-items:center;justify-content:flex-end;gap:.8rem;width:100%;}',
+    '.destacado-info{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-end;}',
+    '.destacado-rango{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:.45rem;margin:0 0 .45rem;color:var(--crema);text-align:right;}',
+    '.destacado-rango img{width:4.25rem;height:4.25rem;object-fit:contain;filter:drop-shadow(0 .35rem .55rem rgba(0,0,0,.48));}',
+    '.destacado-rango-sin-percentil img{width:5rem;height:5rem;}',
+    '.destacado-rango span{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;}',
+    '.destacado-rango strong{font-family:Valve Pulp,Source Sans 3,sans-serif;font-size:1.3rem;line-height:1.1;}',
+    '.destacado-rango small{margin-top:.15rem;color:var(--crema-suave);font-size:.86rem;}',
     f'.destacado-inicial{{font-family:{FUENTE_TITULO};font-size:6rem;font-weight:800;line-height:1;color:var(--crema-suave);}}',
     '.selector-heroe{min-height:3.1rem;margin-top:.7rem;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.3rem;text-align:center;}',
     '.selector-heroe img{max-width:100%;max-height:1.8rem;width:auto;object-fit:contain;}',
@@ -185,8 +193,10 @@ _REGLAS = [
     f'.selector-heroe-nombre{{color:var(--crema);font-family:{FUENTE_HEROE};font-size:1.08rem;font-weight:600;line-height:1.1;}}',
     '.selector-heroe-wr{color:var(--crema-suave);font-size:.86rem;line-height:1.2;}',
     '[class*="st-key-hero-build-panel-"] [data-testid="stMetricValue"]{font-size:1.7rem;white-space:normal;overflow:visible;text-overflow:clip;}',
-    '.hero-spotlight-visual{position:relative;isolation:isolate;min-height:20rem;height:100%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:.5rem;border-radius:8px;background:radial-gradient(ellipse at 55% 72%,color-mix(in srgb,var(--hero-accent) 45%,transparent),transparent 65%),linear-gradient(155deg,#1d3028,var(--superficie));animation:hero-art-in .65s cubic-bezier(.2,.8,.2,1) both;}',
-    '.hero-spotlight-visual img{position:relative;z-index:1;display:block;width:100%;height:100%;max-height:24rem;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 .8rem 1rem rgba(0,0,0,.65));transition:transform .4s cubic-bezier(.2,.8,.2,1),filter .4s ease;}',
+    '.hero-spotlight-visual{position:relative;isolation:isolate;min-height:20rem;height:100%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:.5rem;border-radius:8px;background:radial-gradient(ellipse at 50% 72%,color-mix(in srgb,var(--hero-accent) 40%,transparent),transparent 68%),linear-gradient(155deg,color-mix(in srgb,var(--hero-accent) 22%,#222021),#222021 88%);animation:hero-art-in .65s cubic-bezier(.2,.8,.2,1) both;}',
+    '.hero-spotlight-visual::before{content:"";position:absolute;z-index:0;left:8%;right:8%;bottom:4%;height:72%;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--hero-accent) 34%,transparent),transparent 72%);filter:blur(20px);animation:hero-aura 5s ease-in-out infinite alternate;pointer-events:none;}',
+    '.hero-spotlight-visual::after{content:"";position:absolute;z-index:0;left:20%;right:20%;bottom:.75rem;height:1.2rem;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.62),transparent 72%);filter:blur(7px);pointer-events:none;}',
+    '.hero-spotlight-visual img{position:relative;z-index:1;display:block;width:auto;height:100%;max-width:100%;max-height:24rem;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 .8rem 1rem rgba(0,0,0,.65));transform-origin:bottom center;transition:transform .4s cubic-bezier(.2,.8,.2,1),filter .4s ease;}',
     '.hero-spotlight-visual:hover img{transform:scale(1.035);filter:drop-shadow(0 1rem 1.2rem rgba(0,0,0,.72));}',
     '.hero-spotlight-visual.killstreak::before{content:"";position:absolute;z-index:0;left:8%;right:8%;bottom:-12%;height:50%;border-radius:50%;background:radial-gradient(ellipse at 30% 90%,rgba(50,145,255,.82),transparent 55%),radial-gradient(ellipse at 70% 85%,rgba(72,92,255,.7),transparent 58%);filter:blur(16px);animation:blue-flame-pulse 2.8s ease-in-out infinite alternate;}',
     '.hero-spotlight-placeholder{position:relative;z-index:1;align-self:center;font-size:6rem;color:var(--crema-suave);}',
@@ -196,6 +206,7 @@ _REGLAS = [
     '.hero-spotlight-heading p{margin:0;color:var(--crema-suave);font-size:1rem;font-variant-numeric:tabular-nums;}',
     '.hero-avg-kda{margin:.2rem 0 .75rem;color:var(--crema-suave);font-size:.9rem;font-variant-numeric:tabular-nums;}',
     '@keyframes hero-art-in{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}',
+    '@keyframes hero-aura{from{transform:translateY(3px) scale(.93);opacity:.5}to{transform:translateY(-5px) scale(1.05);opacity:.9}}',
     '@keyframes hero-copy-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}',
     '[class*="st-key-hero-build-panel-"] .objetos-comunes{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.6rem 0;}',
     '[class*="st-key-hero-build-panel-"] .objeto-comun{display:grid;grid-template-columns:2.6rem minmax(0,1fr);grid-template-areas:"icon name" "icon frequency";align-items:center;justify-items:stretch;text-align:left;gap:.15rem .5rem;padding:.65rem;}',
@@ -230,15 +241,24 @@ _REGLAS = [
     '.partida-equipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.7rem;}',
     '.partida-equipo{min-width:0;}',
     f'.partida-equipo h4{{margin:.2rem 0 .45rem;color:var(--crema);font-family:{FUENTE_TITULO};}}',
-    '.partida-jugador{display:grid;grid-template-columns:2.7rem minmax(0,1.2fr) minmax(0,1fr) minmax(9rem,1.2fr);grid-template-areas:"rank identidad heroe metricas";gap:.5rem;align-items:center;padding:.55rem .5rem;border-bottom:1px solid rgba(239,222,191,.12);color:var(--crema-suave);font-size:.82rem;transition:background-color .18s ease,color .18s ease;}',
+    '.partida-jugador{display:grid;grid-template-columns:2.5rem minmax(0,1.2fr) minmax(0,.9fr) minmax(7rem,1fr);grid-template-areas:"rank identidad heroe metricas";gap:.4rem;align-items:center;padding:.55rem .5rem;border-bottom:1px solid rgba(239,222,191,.12);color:var(--crema-suave);font-size:.82rem;transition:background-color .18s ease,color .18s ease;}',
     '.partida-jugador:not(.es-jugador):hover{background:rgba(239,222,191,.06);color:var(--crema);}',
     '.partida-jugador.es-jugador{background:rgba(114,148,127,.15);border-radius:4px;color:var(--crema);}',
+    '.partida-jugador.es-mvp{background:linear-gradient(90deg,rgba(225,186,98,.18),rgba(114,148,127,.08));border-left:3px solid #e1ba62;}',
+    '.partida-jugador.es-svp{background:linear-gradient(90deg,rgba(183,200,211,.15),rgba(114,148,127,.06));border-left:3px solid #b7c8d3;}',
     '.partida-jugador strong{color:var(--crema);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '.partida-puesto-mini{grid-area:rank;font-variant-numeric:tabular-nums;color:var(--crema);white-space:nowrap;}',
-    '.partida-jugador-identidad,.partida-jugador-heroe{min-width:0;display:flex;align-items:center;gap:.45rem;}',
+    '.partida-jugador-identidad,.partida-jugador-heroe{min-width:0;display:flex;align-items:center;gap:.35rem;}',
     '.partida-jugador-identidad{grid-area:identidad;}',
+    '.partida-jugador-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:.12rem;}',
+    '.partida-jugador-name-row{min-width:0;display:flex;align-items:center;gap:.2rem;}',
+    '.partida-jugador-copy strong{min-width:0;flex:1 1 auto;}',
+    '.partida-jugador-rank{min-width:0;display:inline-flex;align-items:center;gap:.18rem;color:var(--crema-suave);font-size:.67rem;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.partida-jugador-rank img{width:1.3rem;height:1.3rem;flex:0 0 1.3rem;object-fit:contain;}',
+    '.partida-jugador.es-mvp .partida-puesto-mini{color:#f1d38b;font-weight:700;}',
+    '.partida-jugador.es-svp .partida-puesto-mini{color:#d5e0e7;font-weight:700;}',
     '.partida-jugador-heroe{grid-area:heroe;}',
-    '.partida-avatar,.partida-heroe-icon{display:block;width:2.15rem;height:2.15rem;flex:0 0 2.15rem;object-fit:cover;border-radius:4px;background:var(--fondo);}',
+    '.partida-avatar,.partida-heroe-icon{display:block;width:1.9rem;height:1.9rem;flex:0 0 1.9rem;object-fit:cover;border-radius:4px;background:var(--fondo);}',
     '.partida-avatar{border-radius:50%;border:1px solid var(--linea);}',
     '.partida-avatar-fallback,.partida-heroe-icon-fallback{display:grid;place-items:center;color:var(--crema);font-weight:700;}',
     '.partida-heroe-icon{object-position:center 25%;}',
@@ -253,6 +273,12 @@ _REGLAS = [
     '.jugador-encontrado-identidad{grid-area:identidad;min-width:0;display:flex;flex-direction:column;}',
     f'.jugador-encontrado-identidad strong{{font-family:{FUENTE_TITULO};font-size:1.05rem;color:var(--crema);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}',
     '.jugador-encontrado-identidad strong{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(114,148,127,.55);text-underline-offset:.18rem;}',
+    '[class*="st-key-match-player-row-"]{position:relative;}',
+    '[class*="st-key-match-player-row-"] [class*="st-key-match-player-switch-"]{position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;}',
+    '[class*="st-key-match-player-row-"] [class*="st-key-match-player-switch-"] [data-testid="stButton"]{display:block;width:100%;height:100%;}',
+    '[class*="st-key-match-player-row-"] [class*="st-key-match-player-switch-"] [data-testid="stButton"]>div,[class*="st-key-match-player-row-"] [class*="st-key-match-player-switch-"] [data-testid="stButton"] [data-testid="stTooltipIcon"],[class*="st-key-match-player-row-"] [class*="st-key-match-player-switch-"] [data-testid="stButton"] [data-testid="stTooltipHoverTarget"]{display:block;width:100%;height:100%;}',
+    '[class*="st-key-match-player-row-"] [class*="st-key-match-player-switch-"] [data-testid="stButton"] button{width:100%;height:100%;min-height:0;padding:0;cursor:pointer;}',
+    '[class*="st-key-match-player-row-"]:focus-within .partida-jugador-identidad strong{color:var(--salvia);text-decoration:underline;text-underline-offset:.15rem;}',
     '[class*="st-key-player-card-"]{position:relative;}',
     '[class*="st-key-player-card-"] [class*="st-key-player-switch-"]{position:static;}',
     '[class*="st-key-player-card-"] [data-testid="stButton"]{position:absolute;top:1.2rem;left:4.9rem;width:min(16rem,calc(100% - 10rem));z-index:3;}',
@@ -262,15 +288,23 @@ _REGLAS = [
     '.jugador-encontrado-identidad span,.jugador-encontrado-rango span,.jugador-encontrado-metrica span,.jugador-encontrado-heroe span{color:var(--crema-suave);font-size:.76rem;}',
     '.jugador-encontrado-rango{grid-area:rango;text-align:right;}',
     '.jugador-encontrado-rango strong,.jugador-encontrado-metrica strong{display:block;color:var(--crema);font-variant-numeric:tabular-nums;}',
+    '.jugador-encontrado-rango-badge{display:inline-flex;align-items:center;justify-content:flex-end;gap:.45rem;margin-top:.15rem;}',
+    '.jugador-encontrado-rango-badge img{width:3.5rem;height:3.5rem;object-fit:contain;filter:drop-shadow(0 .3rem .45rem rgba(0,0,0,.42));}',
+    '.jugador-encontrado-rango-badge.sin-percentil img{width:4rem;height:4rem;}',
+    '.jugador-encontrado-rango-badge-fallback{display:grid;place-items:center;width:3.5rem;height:3.5rem;border:1px solid var(--linea);border-radius:50%;background:var(--fondo);font-family:Valve Pulp,Source Sans 3,sans-serif;font-weight:700;color:var(--crema);}',
+    '.jugador-encontrado-rango-badge.sin-percentil .jugador-encontrado-rango-badge-fallback{width:4rem;height:4rem;}',
+    '.jugador-encontrado-rango-copy{display:flex;flex-direction:column;align-items:flex-end;max-width:8.5rem;}',
+    '.jugador-encontrado-rango-copy strong{font-family:Valve Pulp,Source Sans 3,sans-serif;font-size:1rem;line-height:1.05;}',
+    '.jugador-encontrado-rango-copy small{margin-top:.15rem;color:var(--crema-suave);font-size:.78rem;line-height:1.15;}',
     '.jugador-encontrado-heroe{grid-area:heroe;min-width:0;display:flex;align-items:center;gap:.4rem;}',
     '.jugador-encontrado-heroe img{width:1.8rem;height:1.8rem;object-fit:cover;object-position:center 25%;border-radius:3px;background:var(--fondo);}',
     '.jugador-encontrado-heroe strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--crema);font-size:.84rem;}',
     '.jugador-encontrado-metrica{min-width:0;}',
     '.jugador-encontrado-partidas{grid-area:partidas;}',
     '.jugador-encontrado-record{grid-area:record;text-align:right;}',
-    '@media (max-width:760px){.hero-spotlight-visual{min-height:16rem;}.hero-spotlight-visual:hover img{transform:none;}.partida-cabecera{align-items:center;gap:.65rem;padding:.55rem;}.partida-cabecera-heroe{width:3rem;height:3rem;flex-basis:3rem;}.partida-cabecera .partida-resultado{min-width:4.2rem;padding:.38rem .45rem;}.partida-cabecera .partida-puesto{font-size:.76rem;}.partida-equipos{grid-template-columns:1fr;}.partida-jugador{grid-template-columns:2.5rem minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rank identidad heroe" "rank metricas metricas";gap:.35rem;font-size:.76rem;}.partida-avatar,.partida-heroe-icon{width:1.9rem;height:1.9rem;flex-basis:1.9rem;}.partida-jugador-metricas{text-align:left;}}',
+    '@media (max-width:760px){.hero-spotlight-visual{min-height:16rem;}.hero-spotlight-visual:hover img{transform:none;}.partida-cabecera{align-items:center;gap:.65rem;padding:.55rem;}.partida-cabecera-heroe{width:3rem;height:3rem;flex-basis:3rem;}.partida-cabecera .partida-resultado{min-width:4.2rem;padding:.38rem .45rem;}.partida-cabecera .partida-puesto{font-size:.76rem;}.partida-equipos{grid-template-columns:1fr;}.partida-jugador{grid-template-columns:2.3rem minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rank identidad heroe" "rank metricas metricas";gap:.35rem;font-size:.76rem;}.partida-avatar,.partida-heroe-icon{width:1.65rem;height:1.65rem;flex-basis:1.65rem;}.partida-jugador-metricas{text-align:left;}}',
     # Pantallas angostas
-    '@media (max-width:760px){.destacado{align-items:flex-start;text-align:left;}.destacado-arte{height:190px;justify-content:flex-start;}.destacado-logotipo{object-position:left center;}}',
+    '@media (max-width:760px){.destacado{align-items:flex-start;text-align:left;}.destacado-arte{height:190px;justify-content:flex-start;}.destacado-logotipo{object-position:left center;}.destacado figcaption{justify-content:flex-start;}.destacado-info{align-items:flex-start;}.destacado-rango{justify-content:flex-start;text-align:left;}.destacado-rango span{align-items:flex-start;}}',
     '@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}',
 ]
 CSS = _IMPORTACION + _VARIABLES + "".join(_REGLAS) + _FONDO_PORTADA
@@ -451,6 +485,9 @@ def destacado_html(
     portrait_url: str | None = None,
     name_image_url: str | None = None,
     language: str = "es",
+    rank: str | None = None,
+    rank_badge_url: str | None = None,
+    rank_percentile: float | None = None,
 ) -> str:
     """Héroe más jugado, en grande, con su render y su color de acento."""
     wr = _num(win_rate)
@@ -461,11 +498,27 @@ def destacado_html(
         if _url_asset_segura(name_image_url)
         else f'<span class="destacado-nombre">{_e(nombre)}</span>'
     )
+    rank_badge = ""
+    if rank:
+        image = (
+            f'<img src="{_e(rank_badge_url)}" alt="{_e(rank)}" loading="lazy" decoding="async">'
+            if _url_asset_segura(rank_badge_url)
+            else ""
+        )
+        percentile_available = (
+            isinstance(rank_percentile, (int, float)) and 0 <= rank_percentile <= 100
+        )
+        percentile = f'<small>Top {rank_percentile:.1f}%</small>' if percentile_available else ""
+        rank_class = "" if percentile_available else " destacado-rango-sin-percentil"
+        rank_badge = (
+            f'<div class="destacado-rango{rank_class}">{image}<span><strong>{_e(rank)}</strong>'
+            f'{percentile}</span></div>'
+        )
     return (
         f'<figure class="destacado" style="--acento:{acento(nombre)}">'
         f'<div class="destacado-arte">{_arte(nombre, "destacado-inicial", nombre, portrait_url)}</div>'
-        f'<figcaption>{logo}'
-        f'<span class="destacado-datos">{datos}</span></figcaption></figure>'
+        f'<figcaption><div class="destacado-info">{logo}'
+        f'<span class="destacado-datos">{datos}</span></div>{rank_badge}</figcaption></figure>'
     )
 
 
@@ -634,9 +687,14 @@ def match_player_row_html(
     language: str = "es",
     profile: dict | None = None,
     hero_image_url: str | None = None,
+    player_rank: str | None = None,
+    rank_badge_url: str | None = None,
+    award: str | None = None,
 ) -> str:
     placement = player.get("placement")
-    if placement is None:
+    if award in ("MVP", "SVP"):
+        rank_text = award
+    elif placement is None:
         rank_text = "—"
     else:
         rank_text = "MVP" if placement == 1 else _placement_text(placement, language)
@@ -651,6 +709,10 @@ def match_player_row_html(
         stats.append(f"{_compact_match_stat(player['damage_value'])} DMG")
     metrics = f"K/D/A {kda}" + (f" · {' · '.join(stats)}" if stats else "")
     own = " es-jugador" if player.get("is_subject") else ""
+    if award == "MVP":
+        own += " es-mvp"
+    elif award == "SVP":
+        own += " es-svp"
     account_id = _num(player.get("account_id_value"))
     profile_name = str((profile or {}).get("name") or "").strip()
     if not profile_name:
@@ -679,9 +741,21 @@ def match_player_row_html(
     else:
         initial = next((char for char in str(hero_name) if char.isalnum()), "?").upper()
         hero_art = f'<span class="partida-heroe-icon partida-heroe-icon-fallback" aria-hidden="true">{_e(initial)}</span>'
+    rank_art = ""
+    if player_rank:
+        rank_image = (
+            f'<img src="{_e(rank_badge_url)}" alt="" loading="lazy" decoding="async">'
+            if _url_asset_segura(rank_badge_url)
+            else ""
+        )
+        rank_art = (
+            f'<span class="partida-jugador-rank">{rank_image}{_e(player_rank)}</span>'
+        )
     return (
         f'<div class="partida-jugador{own}"><span class="partida-puesto-mini">{_e(rank_text)}</span>'
-        f'<div class="partida-jugador-identidad">{avatar}<strong>{_e(profile_name)}</strong></div>'
+        f'<div class="partida-jugador-identidad">{avatar}<div class="partida-jugador-copy">'
+        f'<div class="partida-jugador-name-row"><strong>{_e(profile_name)}</strong></div>'
+        f'{rank_art}</div></div>'
         f'<div class="partida-jugador-heroe">{hero_art}<strong>{_e(hero_name)}</strong></div>'
         f'<span class="partida-jugador-metricas">{_e(metrics)}</span></div>'
     )
@@ -713,9 +787,7 @@ def player_encounter_html(player: dict, language: str = "es") -> str:
     decided = wins + losses
     win_rate = f"{wins / decided * 100:.1f}%" if decided else "—"
     games_label = "matches" if language == "en" else "partidas"
-    rank_label = "Latest recorded rank" if language == "en" else "Último rango registrado"
     record_label = "W–L · win rate" if language == "en" else "V–D · % de victorias"
-    account_label = "Steam account" if language == "en" else "Cuenta de Steam"
     hero_label = "Last hero" if language == "en" else "Último héroe"
     game_relation = (
         ("Matches against" if language == "en" else "Partidas en contra")
@@ -735,6 +807,26 @@ def player_encounter_html(player: dict, language: str = "es") -> str:
             f'<span class="jugador-encontrado-avatar jugador-encontrado-avatar-fallback" '
             f'aria-label="{_e(name)}">{_e(initial)}</span>'
         )
+    rank_badge_url = player.get("rank_badge_url")
+    if _url_asset_segura(rank_badge_url):
+        rank_badge = (
+            f'<img src="{_e(rank_badge_url)}" alt="{_e(rank)}" '
+            'loading="lazy" decoding="async">'
+        )
+    else:
+        rank_initial = next((char for char in str(rank) if char.isalnum()), "?").upper()
+        rank_badge = (
+            f'<span class="jugador-encontrado-rango-badge-fallback" '
+            f'aria-label="{_e(rank)}">{_e(rank_initial)}</span>'
+        )
+    percentile = player.get("rank_percentile")
+    percentile_available = isinstance(percentile, (int, float)) and 0 <= percentile <= 100
+    percentile_text = f"Top {percentile:.1f}%" if percentile_available else ""
+    rank_class = "" if percentile_available else " sin-percentil"
+    rank_copy = (
+        f'<div class="jugador-encontrado-rango-copy"><strong>{_e(rank)}</strong>'
+        f'{f"<small>{_e(percentile_text)}</small>" if percentile_text else ""}</div>'
+    )
     hero_url = player.get("last_hero_image_url")
     hero_art = (
         f'<img src="{_e(hero_url)}" alt="" loading="lazy" decoding="async">'
@@ -744,10 +836,9 @@ def player_encounter_html(player: dict, language: str = "es") -> str:
     side = " rival" if player.get("side") == "opponents" else ""
     return (
         f'<article class="jugador-encontrado{side}">{avatar}'
-        f'<div class="jugador-encontrado-identidad"><strong>{_e(name)}</strong>'
-        f'<span>{_e(account_label)} {account_id}</span></div>'
-        f'<div class="jugador-encontrado-rango"><span>{_e(rank_label)}</span>'
-        f'<strong>{_e(rank)}</strong></div>'
+        f'<div class="jugador-encontrado-identidad"><strong>{_e(name)}</strong></div>'
+        f'<div class="jugador-encontrado-rango">'
+        f'<div class="jugador-encontrado-rango-badge{rank_class}">{rank_badge}{rank_copy}</div></div>'
         f'<div class="jugador-encontrado-heroe">{hero_art}<span>{_e(hero_label)}</span>'
         f'<strong>{_e(hero_name)}</strong></div>'
         f'<div class="jugador-encontrado-metrica jugador-encontrado-partidas"><strong>{games} {_e(games_label)}</strong>'
