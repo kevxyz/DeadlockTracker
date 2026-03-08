@@ -2322,6 +2322,10 @@ def render(conn) -> None:
         title_slot.markdown(diseno.titulo_html(language=language), unsafe_allow_html=True)
         st.error(tx(language, "invalid_player"))
         return
+    except dt.SteamProfileError as error:
+        title_slot.markdown(diseno.titulo_html(language=language), unsafe_allow_html=True)
+        st.error(_localized_error(error, language))
+        return
 
     try:
         profile, profile_unavailable = _steam_profile(account_id), False
@@ -2331,7 +2335,8 @@ def render(conn) -> None:
     all_rows = dt.load_matches(conn, account_id)
     tracked_duration = sum(_number(row.get("duration_s")) or 0 for row in all_rows)
     hours_played = tracked_duration / 3600 if tracked_duration else None
-    rows = all_rows if period_days == 0 else dt.load_matches(conn, account_id, period_days)
+    rows = all_rows
+    period_label = tx(language, "period_all")
     if not rows:
         title_slot.markdown(
             diseno.titulo_html(
@@ -2346,14 +2351,6 @@ def render(conn) -> None:
         )
         st.info(tx(language, "no_matches", account_id=account_id))
         return
-    chosen = c_heroes.multiselect(
-        tx(language, "hero_filter"),
-        sorted({hero_label(r["hero_id"], names) for r in rows}),
-        placeholder=tx(language, "all_heroes"),
-        key="hero-filter",
-    )
-    if chosen:
-        rows = [r for r in rows if hero_label(r["hero_id"], names) in chosen]
     df = to_frame(rows, names)
     _encabezado(
         title_slot,
@@ -2387,14 +2384,18 @@ def render(conn) -> None:
         delta_color="off",
         delta_arrow="off",
     )
-    c4.metric(
-        tx(language, "streak"),
-        f"{n}{kind}" if kind else "-",
-        " ".join(s["form"]) or None,
-        delta_color="off",
-        delta_arrow="off",
-        help=tx(language, "last_ten"),
-    )
+    streak_state = "win" if kind == "W" else "loss" if kind == "L" else "neutral"
+    with c4.container(key=f"streak-metric-{streak_state}"):
+        st.metric(
+            tx(language, "streak"),
+            f"{n}{kind}" if kind else "-",
+            delta=None,
+            help=tx(language, "last_ten"),
+        )
+        st.markdown(
+            diseno.match_form_html(s["form"], language),
+            unsafe_allow_html=True,
+        )
     c5.metric(tx(language, "duration_avg"), dt.fmt_dur(s["avg_duration_s"]))
 
     tab_names = [
@@ -2570,6 +2571,7 @@ def render(conn) -> None:
                                 selected_hero,
                                 tx(language, "top_hero" if top_hero else "selected_hero"),
                                 feature_stats,
+                                selected_visuals.get("name_image_url"),
                             ),
                             unsafe_allow_html=True,
                         )
@@ -2656,10 +2658,46 @@ def render(conn) -> None:
 
     if tab_matches.open:
         with tab_matches:
+            with st.container(border=True, key="matches-filters"):
+                st.markdown(f"**{tx(language, 'matches_filters')}**")
+                filter_period, filter_heroes = st.columns([1, 2], vertical_alignment="bottom")
+                period_days = filter_period.selectbox(
+                    tx(language, "period"),
+                    [0, 7, 30, 90],
+                    format_func=lambda days: tx(
+                        language,
+                        {0: "period_all", 7: "period_7", 30: "period_30", 90: "period_90"}[days],
+                    ),
+                    key="period-days",
+                )
+                match_rows = rows if period_days == 0 else dt.load_matches(conn, account_id, period_days)
+                chosen_heroes = filter_heroes.multiselect(
+                    tx(language, "hero_filter"),
+                    sorted({hero_label(row["hero_id"], names) for row in rows}),
+                    placeholder=tx(language, "all_heroes"),
+                    key="hero-filter",
+                )
+                match_period_key = {
+                    0: "period_all",
+                    7: "period_7",
+                    30: "period_30",
+                    90: "period_90",
+                }[period_days]
+                st.caption(tx(language, match_period_key))
+            if chosen_heroes:
+                match_rows = [
+                    row
+                    for row in match_rows
+                    if hero_label(row["hero_id"], names) in chosen_heroes
+                ]
+            if not match_rows:
+                st.info(tx(language, "no_matches", account_id=account_id))
             page_size = 10
-            page_count = ceil(len(rows) / page_size)
+            page_count = ceil(len(match_rows) / page_size)
             page = 0
             if page_count > 1:
+                if st.session_state.get("match-page", 0) >= page_count:
+                    st.session_state["match-page"] = 0
                 page = st.selectbox(
                     tx(language, "page_matches"),
                     range(page_count),
@@ -2667,12 +2705,12 @@ def render(conn) -> None:
                         language,
                         "page_range",
                         start=value * page_size + 1,
-                        end=min((value + 1) * page_size, len(rows)),
+                        end=min((value + 1) * page_size, len(match_rows)),
                     ),
                     key="match-page",
                 )
             start = page * page_size
-            page_rows = rows[start : start + page_size]
+            page_rows = match_rows[start : start + page_size]
             match_ids = tuple(
                 int(row["match_id"])
                 for row in page_rows
@@ -2730,6 +2768,7 @@ def render(conn) -> None:
                     names,
                     language,
                     hero_visual.get("portrait_url") or wiki_hero_images.get(hero_name),
+                    hero_visual.get("name_image_url"),
                 )
 
     if tab_players.open:
@@ -2799,7 +2838,8 @@ def render(conn) -> None:
                 ))
             columns = st.columns(2)
             for column, key in zip(columns, ("teammates", "opponents")):
-                column.subheader(tx(language, key))
+                with column.container(key=f"players-side-heading-{key}"):
+                    st.subheader(tx(language, key))
                 players = []
                 for player in visible_by_side[key]:
                     profile, _ = profiles.get(player["account_id"], (None, True))
