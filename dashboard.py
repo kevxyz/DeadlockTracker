@@ -8,6 +8,7 @@ Lee la misma base SQLite que deadlock_tracker.py (DEADLOCK_DB, por defecto deadl
 """
 from __future__ import annotations
 
+import importlib
 import inspect
 import os
 import sqlite3
@@ -22,6 +23,9 @@ import streamlit as st
 
 import deadlock_tracker as dt
 import diseno
+
+if getattr(dt, "ITEM_IMAGE_SOURCE_VERSION", 0) < 2:
+    dt = importlib.reload(dt)
 
 MIN_TREND = 5  # partidas mínimas para dibujar una tendencia
 TEXTS = {
@@ -1317,7 +1321,7 @@ def _cached_match_progression(match_id: int) -> list:
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def _cached_item_catalog() -> dict:
+def _cached_shop_item_catalog() -> dict:
     return dt.fetch_item_catalog(dt.default_fetch())
 
 
@@ -1344,7 +1348,7 @@ def _common_items(rows: list, account_id: int, selected_hero_id: int) -> dict[in
     for start in range(0, len(match_ids), 1000):
         batch = tuple(match_ids[start : start + 1000])
         metadata.extend(_cached_match_metadata(account_id, batch))
-    return common_items_by_hero(hero_rows, metadata, _cached_item_catalog(), account_id)
+    return common_items_by_hero(hero_rows, metadata, _cached_shop_item_catalog(), account_id)
 
 
 def _encabezado(
