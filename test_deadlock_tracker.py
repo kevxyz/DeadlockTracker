@@ -64,6 +64,107 @@ def test_to_account_id_rejects_garbage(value):
         dt.to_account_id(value)
 
 
+def test_resolve_player_account_id_supports_steam_vanity_urls(monkeypatch):
+    seen = {}
+    payload = f"<profile><steamID64>{ACC + dt.STEAM64_OFFSET}</steamID64></profile>".encode()
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def read(self, size):
+            assert size == 1_000_001
+            return payload
+
+    def open_profile(req, timeout):
+        seen["url"] = req.full_url
+        seen["timeout"] = timeout
+        return Response()
+
+    monkeypatch.setattr(dt.urllib.request, "urlopen", open_profile)
+    assert dt.resolve_player_account_id("kev1") == ACC
+    assert dt.resolve_player_account_id("/id/kev1") == ACC
+    assert dt.resolve_player_account_id("https://steamcommunity.com/id/kev1/") == ACC
+    assert seen == {
+        "url": "https://steamcommunity.com/id/kev1/?xml=1",
+        "timeout": 5,
+    }
+
+
+def test_resolve_player_account_id_does_not_fetch_untrusted_urls(monkeypatch):
+    def unexpected_request(*_args, **_kwargs):
+        raise AssertionError("untrusted URLs must not be fetched")
+
+    monkeypatch.setattr(dt.urllib.request, "urlopen", unexpected_request)
+    with pytest.raises(ValueError):
+        dt.resolve_player_account_id("https://example.com/id/kev1")
+
+
+def test_steam_openid_login_url_contains_openid_setup_parameters():
+    return_to = "https://deadlocktracker.streamlit.app/?steam_state=state-value"
+    values = parse_qs(urlparse(dt.steam_openid_login_url(
+        return_to,
+        "https://deadlocktracker.streamlit.app/",
+    )).query)
+    assert urlparse(dt.steam_openid_login_url(return_to, "https://deadlocktracker.streamlit.app/")).netloc == (
+        "steamcommunity.com"
+    )
+    assert values["openid.mode"] == ["checkid_setup"]
+    assert values["openid.return_to"] == [return_to]
+    assert values["openid.realm"] == ["https://deadlocktracker.streamlit.app/"]
+    assert values["openid.identity"] == [dt.STEAM_OPENID_IDENTIFIER]
+
+
+def test_verify_steam_openid_response_asks_steam_to_validate_signature(monkeypatch):
+    return_to = "https://deadlocktracker.streamlit.app/?steam_state=state-value"
+    params = {
+        "steam_state": "state-value",
+        "openid.ns": dt.STEAM_OPENID_NAMESPACE,
+        "openid.mode": "id_res",
+        "openid.op_endpoint": dt.STEAM_OPENID_ENDPOINT,
+        "openid.claimed_id": f"https://steamcommunity.com/openid/id/{ACC + dt.STEAM64_OFFSET}",
+        "openid.identity": f"https://steamcommunity.com/openid/id/{ACC + dt.STEAM64_OFFSET}",
+        "openid.return_to": return_to,
+        "openid.response_nonce": "2026-12-09T01:00:00Znonce",
+        "openid.assoc_handle": "handle",
+        "openid.signed": "op_endpoint,claimed_id,identity,return_to,response_nonce,assoc_handle",
+        "openid.sig": "steam-signature",
+    }
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def read(self, size):
+            assert size == 4096
+            return b"is_valid:true\n"
+
+    def verify(req, timeout):
+        assert req.full_url == dt.STEAM_OPENID_ENDPOINT
+        assert timeout == 8
+        body = parse_qs(req.data.decode("utf-8"))
+        assert body["openid.mode"] == ["check_authentication"]
+        assert body["openid.sig"] == ["steam-signature"]
+        return Response()
+
+    monkeypatch.setattr(dt.urllib.request, "urlopen", verify)
+    assert dt.verify_steam_openid_response(params, return_to) == ACC
+
+
+def test_verify_steam_openid_response_rejects_wrong_return_url():
+    with pytest.raises(dt.SteamProfileError, match="pending request"):
+        dt.verify_steam_openid_response(
+            {"openid.mode": "id_res"},
+            "https://deadlocktracker.streamlit.app/?steam_state=expected",
+        )
+
+
 def test_fetch_steam_profile_parses_public_name_and_avatar(monkeypatch):
     seen = {}
     payload = (
