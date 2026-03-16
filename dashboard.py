@@ -877,10 +877,15 @@ def _render_laning_section(row: dict, match: dict, account_id: int, language: st
     match_id = int(row["match_id"])
     visible_key = f"lane-visible-{match_id}"
     error_key = f"lane-error-{match_id}"
+    no_data_key = f"lane-no-data-{match_id}"
     if st.button(tx(language, "lane_button"), key=f"lane-button-{match_id}"):
         st.session_state[visible_key] = True
         st.session_state.pop(error_key, None)
+        st.session_state.pop(no_data_key, None)
     if not st.session_state.get(visible_key):
+        return
+    if st.session_state.get(no_data_key):
+        st.info(tx(language, "lane_no_data"))
         return
     saved_error = st.session_state.get(error_key)
     if saved_error:
@@ -890,6 +895,10 @@ def _render_laning_section(row: dict, match: dict, account_id: int, language: st
         with st.spinner(tx(language, "lane_loading")):
             results = _cached_match_progression(match_id)
     except (dt.ApiError, ValueError) as err:
+        if _is_api_not_found(err):
+            st.session_state[no_data_key] = True
+            st.info(tx(language, "lane_no_data"))
+            return
         message = tx(language, "lane_error", error=_localized_error(err, language))
         st.session_state[error_key] = message
         st.warning(message)
@@ -1689,6 +1698,13 @@ def _localized_error(error: Exception, language: str) -> str:
     if message.startswith(("500", "502", "503", "504")):
         return f"{message.split(':', 1)[0]}: The API is temporarily unavailable."
     return f"{tx(language, 'api_error')}: {message}"
+
+
+def _is_api_not_found(error: Exception) -> bool:
+    return (
+        getattr(error.__cause__, "code", None) == 404
+        or str(error).startswith("404:")
+    )
 
 
 def _show_wiki_fallback_notice(language: str, message_key: str, error: dt.ApiError) -> None:

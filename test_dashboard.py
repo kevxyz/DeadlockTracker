@@ -913,6 +913,37 @@ def test_laning_data_is_fetched_only_after_request(db_path, monkeypatch):
     assert any("Muestra a los 3:00" in caption.value for caption in at.tabs[3].caption)
 
 
+def test_laning_404_is_reported_as_missing_data_and_cached_in_session(db_path, monkeypatch):
+    history = [{**match, "match_id": int(match["match_id"]) + 100_000} for match in HISTORY]
+    seed(db_path, history)
+    calls = []
+
+    def fetch_details(match_ids, _fetch, **options):
+        if not options.get("include_player_stats"):
+            return []
+        calls.extend(match_ids)
+        error = dt.ApiError("no se pudo cargar: HTTP Error 404: Not Found")
+        error.__cause__ = dt.urllib.error.HTTPError(
+            "https://api.deadlock-api.com/v1/matches/metadata", 404, "Not Found", None, None
+        )
+        raise error
+
+    monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
+    at = open_tab(run_app(ACC), 3)
+    lane_button = next(
+        button for button in at.tabs[3].button if button.label == "Analizar fase de líneas"
+    )
+    at = lane_button.click().run()
+
+    assert not at.exception and len(calls) == 1
+    assert any("La API no tiene datos de evolución" in info.value for info in at.tabs[3].info)
+    assert not at.tabs[3].warning
+
+    at.run()
+    assert len(calls) == 1
+    assert any("La API no tiene datos de evolución" in info.value for info in at.tabs[3].info)
+
+
 def test_app_without_player_asks_for_one(db_path):
     seed(db_path, HISTORY)
     at = run_app()
