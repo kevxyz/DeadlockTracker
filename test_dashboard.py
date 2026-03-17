@@ -55,6 +55,18 @@ def test_to_frame_converts_to_requested_timezone():
     assert df.loc[0, "when"] == pd.Timestamp("2026-01-01 17:00")
 
 
+def test_playing_since_uses_the_oldest_saved_match():
+    rows = [
+        {"start_time": ts(3, 10)},
+        {"start_time": None},
+        {"start_time": ts(1, 20)},
+    ]
+
+    assert dbd._playing_since_label(rows, "en") == "January 2026"
+    assert dbd._playing_since_label(rows, "es") == "enero de 2026"
+    assert dbd._playing_since_label([{"start_time": None}], "en") is None
+
+
 def test_to_frame_tolerates_sparse_rows():
     sparse = dt.parse_entry(ACC, {"match_id": 7})  # la API puede mandar todo null
     df = dbd.to_frame([sparse], NAMES, tz=UTC)
@@ -732,6 +744,19 @@ def test_app_defaults_to_english_with_click_only_language_control(db_path):
     assert steam_button.disabled
 
 
+def test_app_renders_the_title_asset(db_path, monkeypatch):
+    images = []
+    monkeypatch.setattr(
+        dbd.st,
+        "image",
+        lambda image, width: images.append((image, width)),
+    )
+    at = run_app()
+
+    assert not at.exception
+    assert images == [(str(dbd.diseno.TITULO), "stretch")]
+
+
 def test_app_shows_steam_profile_card(db_path):
     seed(db_path, HISTORY)
     at = run_app(ACC)
@@ -740,8 +765,9 @@ def test_app_shows_steam_profile_card(db_path):
     )
     assert (
         "Test Player" in card
-        and f"Steam ID {ACC}" in card
-        and "Todo el historial" in card
+        and "Jugando desde" in card
+        and "Steam ID" not in card
+        and "Todo el historial" not in card
         and "Horas jugadas" in card
         and "1.5 h" in card
     )
@@ -764,7 +790,7 @@ def test_app_english_toggle_translates_every_tab(db_path):
     profile = next(
         markdown.value for markdown in at.markdown if '<section class="perfil-jugador">' in markdown.value
     )
-    assert "All time" in profile
+    assert "Playing since" in profile and "Steam ID" not in profile
     assert "Hours played" in profile
     assert any("Each point summarizes" in caption.value for caption in at.tabs[0].caption)
 
