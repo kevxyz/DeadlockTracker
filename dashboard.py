@@ -44,6 +44,7 @@ TEXTS = {
         "player_browser_title": "Busca un jugador",
         "player_browser_hint": "Usa un account_id, SteamID64 o un nombre de Steam, por ejemplo kev1. También puedes pegar una URL /id/.",
         "steam_sign_in": "Iniciar sesión con Steam",
+        "steam_login_preparing": "Preparando el inicio de sesión con Steam...",
         "steam_sign_out": "Cerrar sesión",
         "steam_signed_in": "Sesión de Steam conectada",
         "steam_login_setup": "Configura STEAM_LOGIN_SECRET en Streamlit Secrets para habilitar el inicio de sesión. Puedes seguir buscando jugadores manualmente.",
@@ -214,6 +215,7 @@ TEXTS = {
         "player_browser_title": "Find a player",
         "player_browser_hint": "Enter an account ID, SteamID64, or Steam vanity name such as kev1. You can also paste a /id/ profile URL.",
         "steam_sign_in": "Sign in with Steam",
+        "steam_login_preparing": "Preparing Steam sign-in...",
         "steam_sign_out": "Sign out",
         "steam_signed_in": "Steam session connected",
         "steam_login_setup": "Set STEAM_LOGIN_SECRET in Streamlit Secrets to enable sign-in. Manual player search remains available.",
@@ -2221,7 +2223,7 @@ def _steam_login_account(cookie_manager, language: str) -> int | None:
     return account_id
 
 
-def _steam_login_url(cookie_manager) -> str:
+def _steam_login_url(cookie_manager) -> str | None:
     state = cookie_manager.cookies.get(STEAM_LOGIN_STATE_COOKIE)
     if not state:
         state = secrets.token_urlsafe(24)
@@ -2233,6 +2235,7 @@ def _steam_login_url(cookie_manager) -> str:
             secure=_steam_openid_base_url().startswith("https://"),
             same_site="lax",
         )
+        return None
     base_url = _steam_openid_base_url()
     parsed = urlsplit(base_url)
     realm = urlunsplit((parsed.scheme, parsed.netloc, "/", "", ""))
@@ -2282,12 +2285,20 @@ def render(conn) -> None:
             if signed_in_account is None:
                 try:
                     login_url = _steam_login_url(cookie_manager)
-                    login_col.link_button(
-                        tx(language, "steam_sign_in"),
-                        login_url,
-                        type="secondary",
-                        use_container_width=True,
-                    )
+                    if login_url:
+                        login_col.link_button(
+                            tx(language, "steam_sign_in"),
+                            login_url,
+                            type="secondary",
+                            use_container_width=True,
+                        )
+                    else:
+                        login_col.button(
+                            tx(language, "steam_login_preparing"),
+                            key="steam-login-preparing",
+                            disabled=True,
+                            use_container_width=True,
+                        )
                 except ValueError as error:
                     login_col.warning(_localized_error(error, language))
             else:
