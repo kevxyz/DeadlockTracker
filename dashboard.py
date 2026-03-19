@@ -2177,12 +2177,22 @@ def _steam_login_account(cookie_manager, language: str) -> int | None:
     if not secret:
         return None
 
-    cookies = cookie_manager.get_all() or {}
+    params = dict(st.query_params)
+    if "openid.mode" in params:
+        cookies = cookie_manager.cookie_manager(
+            method="getAll",
+            key="steam-login-callback-cookie-readiness",
+            default=None,
+        )
+        if cookies is None:
+            st.session_state["steam-login-callback-pending"] = True
+            return None
+    else:
+        cookies = cookie_manager.get_all() or {}
     account_id = _account_id_from_steam_cookie(
         cookies.get(STEAM_LOGIN_COOKIE),
         secret,
     )
-    params = dict(st.query_params)
     if "openid.mode" not in params:
         return account_id
 
@@ -2268,9 +2278,13 @@ def render(conn) -> None:
     cookie_manager = None
     login_secret = _steam_login_secret()
     signed_in_account = None
+    login_callback_pending = False
     if login_secret:
         cookie_manager = stx.CookieManager(key="steam-login-cookie-manager")
         signed_in_account = _steam_login_account(cookie_manager, language)
+        login_callback_pending = bool(
+            st.session_state.pop("steam-login-callback-pending", False)
+        )
         if signed_in_account is not None and not st.session_state.get("player"):
             st.session_state["player"] = str(signed_in_account)
 
@@ -2283,24 +2297,32 @@ def render(conn) -> None:
         if login_secret and cookie_manager is not None:
             login_col, signout_col = st.columns([1, 1], vertical_alignment="center")
             if signed_in_account is None:
-                try:
-                    login_url = _steam_login_url(cookie_manager)
-                    if login_url:
-                        login_col.link_button(
-                            tx(language, "steam_sign_in"),
-                            login_url,
-                            type="secondary",
-                            use_container_width=True,
-                        )
-                    else:
-                        login_col.button(
-                            tx(language, "steam_login_preparing"),
-                            key="steam-login-preparing",
-                            disabled=True,
-                            use_container_width=True,
-                        )
-                except ValueError as error:
-                    login_col.warning(_localized_error(error, language))
+                if login_callback_pending:
+                    login_col.button(
+                        tx(language, "steam_login_preparing"),
+                        key="steam-login-callback-pending",
+                        disabled=True,
+                        use_container_width=True,
+                    )
+                else:
+                    try:
+                        login_url = _steam_login_url(cookie_manager)
+                        if login_url:
+                            login_col.link_button(
+                                tx(language, "steam_sign_in"),
+                                login_url,
+                                type="secondary",
+                                use_container_width=True,
+                            )
+                        else:
+                            login_col.button(
+                                tx(language, "steam_login_preparing"),
+                                key="steam-login-preparing",
+                                disabled=True,
+                                use_container_width=True,
+                            )
+                    except ValueError as error:
+                        login_col.warning(_localized_error(error, language))
             else:
                 login_col.caption(tx(language, "steam_signed_in"))
                 if signout_col.button(tx(language, "steam_sign_out"), key="steam-sign-out"):

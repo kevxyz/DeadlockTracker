@@ -763,6 +763,31 @@ def test_app_disables_steam_login_until_state_cookie_is_confirmed(db_path, monke
     assert button.disabled
 
 
+def test_app_waits_for_callback_cookie_readiness_before_validating(db_path, monkeypatch):
+    class CookieManager:
+        def __init__(self, key):
+            self.cookies = {}
+
+        def get_all(self):
+            return self.cookies
+
+        def cookie_manager(self, **_kwargs):
+            return None
+
+    monkeypatch.setenv("STEAM_LOGIN_SECRET", "s" * 32)
+    monkeypatch.setattr(dbd.stx, "CookieManager", CookieManager)
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.query_params["openid.mode"] = "id_res"
+    at.query_params["steam_state"] = "pending-state"
+
+    at.run()
+
+    assert not at.exception
+    assert "openid.mode" in at.query_params
+    button = next(button for button in at.button if button.key == "steam-login-callback-pending")
+    assert button.disabled
+
+
 def test_app_shows_kpis_for_synced_player(db_path):
     seed(db_path, HISTORY)
     at = run_app(ACC)
