@@ -814,12 +814,12 @@ def test_app_renders_the_title_asset(db_path, monkeypatch):
     monkeypatch.setattr(
         dbd.st,
         "image",
-        lambda image, width: images.append((image, width)),
+        lambda image, width, alt: images.append((image, width, alt)),
     )
     at = run_app()
 
     assert not at.exception
-    assert images == [(str(dbd.diseno.TITULO), "stretch")]
+    assert images == [(str(dbd.diseno.TITULO), "stretch", "Deadlock Tracker")]
 
 
 def test_app_shows_steam_profile_card(db_path):
@@ -1160,12 +1160,12 @@ def test_header_fetches_latest_roster_and_matches_fetch_details_on_tab_open(db_p
     dbd.st.cache_data.clear()
     at = run_app(ACC)
     latest_match_id = max(int(record["match_id"]) for record in HISTORY)
-    assert not at.exception and calls == [(latest_match_id,)]
-    open_tab(at, 3)
     conn = dt.connect(db_path)
     match_ids = tuple(row["match_id"] for row in dt.load_matches(conn, ACC))
     conn.close()
-    assert not at.exception and calls == [(latest_match_id,), match_ids]
+    assert not at.exception and calls == [match_ids]
+    open_tab(at, 3)
+    assert not at.exception and calls == [match_ids, match_ids]
 
 
 def test_players_tab_lazily_fetches_rosters_and_shows_encounter_records(db_path, monkeypatch):
@@ -1200,12 +1200,14 @@ def test_players_tab_lazily_fetches_rosters_and_shows_encounter_records(db_path,
     monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
     dbd.st.cache_data.clear()
     at = run_app(ACC)
-    latest_match_id = max(int(record["match_id"]) for record in HISTORY)
-    assert not at.exception and calls == [(latest_match_id,)]
+    conn = dt.connect(db_path)
+    match_ids = tuple(row["match_id"] for row in dt.load_matches(conn, ACC))
+    conn.close()
+    assert not at.exception and calls == [match_ids]
     header_html = "\n".join(markdown.value for markdown in at.markdown)
     assert "Mystic II" in header_html and "Top 12.5%" in header_html
     open_tab(at, 4)
-    assert not at.exception and len(calls) == 2 and calls[1][0] == latest_match_id
+    assert not at.exception and calls == [match_ids]
     content = "\n".join(markdown.value for markdown in at.tabs[4].markdown)
     assert "Test Player" in content
     assert "Haze" in content and "Gold" in content

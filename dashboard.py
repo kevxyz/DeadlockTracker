@@ -1448,11 +1448,8 @@ def hourly_chart(hourly: pd.DataFrame, language: str = "es"):
     return _tema(alt.layer(bars, _rule(50, "y"), labels).properties(height=240))
 
 
-def show(chart) -> None:
-    try:
-        st.altair_chart(chart, width="stretch")
-    except TypeError:  # Streamlit viejo, sin `width`
-        st.altair_chart(chart, use_container_width=True)
+def show(chart, alt: str) -> None:
+    st.altair_chart(chart, width="stretch", alt=alt)
 
 
 # ------------------------------------------------------------------------- UI
@@ -1635,7 +1632,7 @@ def _encabezado(
         featured_visuals = hero_visuals.get(hero_id, {})
         rank_state_key = f"player-rank-{account_id}"
         rank_info = st.session_state.get(rank_state_key) or {}
-        rows_with_rank = rank_rows if rank_rows is not None else rows
+        rows_with_rank = (rank_rows if rank_rows is not None else rows)[:20]
         if rows_with_rank:
             latest_match_id = _number(rows_with_rank[0].get("match_id"))
             fetch_state_key = (
@@ -1650,9 +1647,15 @@ def _encabezado(
             ):
                 st.session_state[fetch_state_key] = True
                 try:
-                    roster = _cached_player_rosters((int(latest_match_id),))
+                    roster = _cached_player_rosters(
+                        tuple(
+                            int(row["match_id"])
+                            for row in rows_with_rank
+                            if row.get("match_id") is not None
+                        )
+                    )
                     rank_info = latest_player_rank(
-                        rows_with_rank[:1],
+                        rows_with_rank,
                         roster,
                         account_id,
                     ) or {}
@@ -1723,7 +1726,7 @@ def _render_hero_selector(
                 st.button(
                     tx(language, "selected_hero_aria" if is_selected else "select_hero", hero=hero_name),
                     key=f"hero-select-{hero_id}",
-                    use_container_width=True,
+                    width="stretch",
                     on_click=select_hero,
                     args=(hero_id,),
                 )
@@ -2264,7 +2267,11 @@ def render(conn) -> None:
         title_column, language_column = izquierda.columns([2.4, 1], vertical_alignment="top")
         title_slot = title_column.empty()
         with title_column.container(key="brand-title"):
-            st.image(str(diseno.TITULO), width="stretch")
+            st.image(
+                str(diseno.TITULO),
+                width="stretch",
+                alt="Deadlock Tracker",
+            )
         language_choice = language_column.radio(
             tx(language, "language"),
             ["EN", "ES"],
@@ -2302,7 +2309,7 @@ def render(conn) -> None:
                         tx(language, "steam_login_preparing"),
                         key="steam-login-callback-pending",
                         disabled=True,
-                        use_container_width=True,
+                        width="stretch",
                     )
                 else:
                     try:
@@ -2312,14 +2319,14 @@ def render(conn) -> None:
                                 tx(language, "steam_sign_in"),
                                 login_url,
                                 type="secondary",
-                                use_container_width=True,
+                                width="stretch",
                             )
                         else:
                             login_col.button(
                                 tx(language, "steam_login_preparing"),
                                 key="steam-login-preparing",
                                 disabled=True,
-                                use_container_width=True,
+                                width="stretch",
                             )
                     except ValueError as error:
                         login_col.warning(_localized_error(error, language))
@@ -2337,7 +2344,7 @@ def render(conn) -> None:
                 key="steam-login-unconfigured",
                 disabled=True,
                 help=tx(language, "steam_login_setup"),
-                use_container_width=True,
+                width="stretch",
             )
             setup_col.caption(tx(language, "steam_login_setup"))
         login_message = st.session_state.pop("steam-login-message", None)
@@ -2356,7 +2363,7 @@ def render(conn) -> None:
             tx(language, "sync_now"),
             type="primary",
             disabled=not player.strip(),
-            use_container_width=True,
+            width="stretch",
             key="sync-player",
         )
     avisos = st.container()  # resultado de la sincronización, justo debajo de la barra
@@ -2425,13 +2432,14 @@ def render(conn) -> None:
     s = dt.summarize(rows)
     kind, n = s["streak"]
     c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric(tx(language, "matches"), s["matches"])
+    c1.metric(tx(language, "matches"), s["matches"], border=True)
     c2.metric(
         tx(language, "win_rate"),
         dt.fmt_pct(s["win_rate"]),
         f"{s['wins']}W-{s['losses']}L",
         delta_color="off",
         delta_arrow="off",
+        border=True,
     )
     c3.metric(
         tx(language, "kda"),
@@ -2439,6 +2447,7 @@ def render(conn) -> None:
         f"{dt.fmt(s['avg_kills'], '.1f')}/{dt.fmt(s['avg_deaths'], '.1f')}/{dt.fmt(s['avg_assists'], '.1f')} {tx(language, 'average')}",
         delta_color="off",
         delta_arrow="off",
+        border=True,
     )
     streak_state = "win" if kind == "W" else "loss" if kind == "L" else "neutral"
     with c4.container(key=f"streak-metric-{streak_state}"):
@@ -2447,12 +2456,17 @@ def render(conn) -> None:
             f"{n}{kind}" if kind else "-",
             delta=None,
             help=tx(language, "last_ten"),
+            border=True,
         )
         st.markdown(
             diseno.match_form_html(s["form"], language),
             unsafe_allow_html=True,
         )
-    c5.metric(tx(language, "duration_avg"), dt.fmt_dur(s["avg_duration_s"]))
+    c5.metric(
+        tx(language, "duration_avg"),
+        dt.fmt_dur(s["avg_duration_s"]),
+        border=True,
+    )
 
     tab_names = [
         tx(language, "trend_tab"),
@@ -2484,14 +2498,17 @@ def render(conn) -> None:
                 st.subheader(tx(language, "trend_wr", window=window))
                 valid_wr = tr.dropna(subset=["wr"])
                 if not valid_wr.empty:
-                    show(line_chart(
-                        tr,
-                        "wr",
-                        tx(language, "trend_wr_chart"),
-                        ".1f",
-                        rule=50,
-                        language=language,
-                    ))
+                    show(
+                        line_chart(
+                            tr,
+                            "wr",
+                            tx(language, "trend_wr_chart"),
+                            ".1f",
+                            rule=50,
+                            language=language,
+                        ),
+                        tx(language, "trend_explainer", window=window),
+                    )
                     latest = valid_wr.iloc[-1]
                     st.info(tx(
                         language,
@@ -2502,13 +2519,16 @@ def render(conn) -> None:
                 else:
                     st.info(tx(language, "no_results"))
                 st.subheader(tx(language, "trend_kda", window=window))
-                show(line_chart(
-                    tr,
-                    "kda",
-                    tx(language, "trend_kda_chart"),
-                    ".2f",
-                    language=language,
-                ))
+                show(
+                    line_chart(
+                        tr,
+                        "kda",
+                        tx(language, "trend_kda_chart"),
+                        ".2f",
+                        language=language,
+                    ),
+                    tx(language, "trend_explainer", window=window),
+                )
 
     if tab_activity.open:
         with tab_activity:
@@ -2517,11 +2537,20 @@ def render(conn) -> None:
                 st.info(tx(language, "no_results"))
             else:
                 st.subheader(tx(language, "daily_results"))
-                show(daily_chart(daily, language))
                 most_active = daily.assign(games=daily["Victorias"] + daily["Derrotas"]).sort_values(
                     ["games", "day"],
                     ascending=[False, False],
                 ).iloc[0]
+                show(
+                    daily_chart(daily, language),
+                    tx(
+                        language,
+                        "active_day",
+                        date=most_active["day"].strftime("%Y-%m-%d"),
+                        games=int(most_active["games"]),
+                        wins=int(most_active["Victorias"]),
+                    ),
+                )
                 st.info(tx(
                     language,
                     "active_day",
@@ -2531,7 +2560,10 @@ def render(conn) -> None:
                 ))
                 st.subheader(tx(language, "hourly_win_rate"))
                 hourly = hourly_winrate(df)
-                show(hourly_chart(hourly, language))
+                show(
+                    hourly_chart(hourly, language),
+                    tx(language, "hour_explainer"),
+                )
                 st.caption(tx(language, "hour_explainer"))
                 reliable_hours = hourly[hourly["games"] >= 5]
                 if reliable_hours.empty:
@@ -2938,8 +2970,12 @@ def render(conn) -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Deadlock tracker", layout="wide")
-    st.markdown(f"<style>{diseno.CSS}</style>", unsafe_allow_html=True)
+    st.set_page_config(
+        page_title="Deadlock Tracker",
+        page_icon=":material/analytics:",
+        layout="wide",
+    )
+    st.html(f"<style>{diseno.CSS}</style>")
     db_path = os.environ.get("DEADLOCK_DB", "deadlock.db")  # no hay campo en pantalla: se elige con la variable
     try:
         conn = dt.connect(db_path)
