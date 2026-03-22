@@ -1159,7 +1159,6 @@ def test_header_fetches_latest_roster_and_matches_fetch_details_on_tab_open(db_p
     monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
     dbd.st.cache_data.clear()
     at = run_app(ACC)
-    latest_match_id = max(int(record["match_id"]) for record in HISTORY)
     conn = dt.connect(db_path)
     match_ids = tuple(row["match_id"] for row in dt.load_matches(conn, ACC))
     conn.close()
