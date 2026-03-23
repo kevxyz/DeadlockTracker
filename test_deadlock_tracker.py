@@ -114,6 +114,65 @@ def test_fetch_steam_profile_rejects_private_profiles(monkeypatch):
         dt.fetch_steam_profile(ACC)
 
 
+def test_fetch_steam_profiles_parses_public_players(monkeypatch):
+    seen = {}
+    payload = json.dumps({
+        "response": {
+            "players": [{
+                "steamid": str(ACC + dt.STEAM64_OFFSET),
+                "personaname": "Test Player",
+                "avatarfull": "https://avatars.steamstatic.com/avatar_full.jpg",
+            }]
+        }
+    }).encode()
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def read(self, size):
+            assert size == 1_000_001
+            return payload
+
+    def open_profiles(req, timeout):
+        seen["params"] = parse_qs(urlparse(req.full_url).query)
+        seen["timeout"] = timeout
+        return Response()
+
+    monkeypatch.setattr(dt.urllib.request, "urlopen", open_profiles)
+    assert dt.fetch_steam_profiles([ACC], "test-api-key") == {
+        ACC: {
+            "name": "Test Player",
+            "avatar_url": "https://avatars.steamstatic.com/avatar_full.jpg",
+        }
+    }
+    assert seen == {
+        "params": {
+            "key": ["test-api-key"],
+            "steamids": [str(ACC + dt.STEAM64_OFFSET)],
+        },
+        "timeout": 8,
+    }
+
+
+def test_fetch_steam_profiles_does_not_expose_api_key_on_http_error(monkeypatch):
+    def reject_request(req, timeout):
+        raise dt.urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+
+    monkeypatch.setattr(dt.urllib.request, "urlopen", reject_request)
+    with pytest.raises(dt.SteamProfileError, match="HTTP 403") as error:
+        dt.fetch_steam_profiles([ACC], "test-api-key")
+    assert "test-api-key" not in str(error.value)
+
+
+def test_fetch_steam_profiles_rejects_boolean_account_ids():
+    with pytest.raises(ValueError, match="non-negative integers"):
+        dt.fetch_steam_profiles([True], "test-api-key")
+
+
 def test_win_is_player_team_equals_match_result():
     assert dt.parse_entry(ACC, entry(1, 0, 0, 1, 1, 1))["won"] == 1
     assert dt.parse_entry(ACC, entry(1, 1, 0, 1, 1, 1))["won"] == 0
