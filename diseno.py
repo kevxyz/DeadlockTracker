@@ -24,8 +24,7 @@ from urllib.parse import urlparse
 
 CARPETA_HEROES = Path(__file__).resolve().parent / "assets" / "heroes"
 CARPETA_FUENTES = Path(__file__).resolve().parent / "assets" / "fonts"
-ENCABEZADO = Path(__file__).resolve().parent / "assets" / "encabezado.webp"  # la portada de Deadlock, a todo el ancho
-ENCABEZADO_SIN_TEXTO = (
+ENCABEZADO = (
     Path(__file__).resolve().parent / "assets" / "encabezado-sin-deadlock.webp"
 )
 TITULO = Path(__file__).resolve().parent / "assets" / "title.png"
@@ -66,7 +65,7 @@ _FACTION_WORDMARKS = {
 
 
 @lru_cache(maxsize=None)
-def _encabezado_uri(ruta: Path = ENCABEZADO_SIN_TEXTO) -> str | None:
+def _encabezado_uri(ruta: Path = ENCABEZADO) -> str | None:
     """Portada de Deadlock como data URI (WebP), o None si el archivo no está."""
     if not ruta.is_file():
         return None
