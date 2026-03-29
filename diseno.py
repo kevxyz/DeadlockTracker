@@ -18,7 +18,7 @@ import json
 import math
 import re
 import unicodedata
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -64,7 +64,7 @@ _FACTION_WORDMARKS = {
 }
 
 
-@lru_cache(maxsize=None)
+@cache
 def _encabezado_uri(ruta: Path = ENCABEZADO) -> str | None:
     """Portada de Deadlock como data URI (WebP), o None si el archivo no está."""
     if not ruta.is_file():
@@ -72,7 +72,7 @@ def _encabezado_uri(ruta: Path = ENCABEZADO) -> str | None:
     return "data:image/webp;base64," + base64.b64encode(ruta.read_bytes()).decode("ascii")
 
 
-@lru_cache(maxsize=None)
+@cache
 def _fuente_uri(nombre: str) -> str | None:
     ruta = CARPETA_FUENTES / nombre
     if not ruta.is_file():
@@ -523,7 +523,7 @@ def _num(valor):
     return None if math.isnan(numero) else numero
 
 
-@lru_cache(maxsize=None)
+@cache
 def _acentos() -> dict:
     try:
         return json.loads((CARPETA_HEROES / "acentos.json").read_text(encoding="utf-8"))
@@ -537,7 +537,7 @@ def acento(nombre: str) -> str:
     return valor if re.fullmatch(r"#[0-9a-fA-F]{6}", valor) else SALVIA
 
 
-@lru_cache(maxsize=None)
+@cache
 def retrato(nombre: str) -> str | None:
     """Render del héroe como data URI (WebP con transparencia), o None si no existe."""
     ruta = CARPETA_HEROES / f"{slug(nombre)}.webp"
