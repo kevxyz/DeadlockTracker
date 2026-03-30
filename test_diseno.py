@@ -83,6 +83,11 @@ def test_heroe_sin_render_usa_salvia_e_inicial():
     assert '<span class="destacado-inicial"' in ds.destacado_html("Nadie", 1, None)
 
 
+def test_heroes_sin_render_local_tienen_acento_de_su_arte():
+    assert ds.acento("Bebop") != ds.SALVIA
+    assert ds.acento("Rat King") != ds.SALVIA
+
+
 def test_renders_preparados_son_webp_y_acentos_validos():
     for ruta in ds.CARPETA_HEROES.glob("*.webp"):
         cabecera = ruta.read_bytes()[:12]
@@ -135,7 +140,10 @@ def test_hero_spotlight_uses_safe_art_and_escaped_copy():
     art = ds.hero_spotlight_art_html("TestHero", url, "killstreak")
     heading = ds.hero_spotlight_heading_html("<Haze>", "Top hero", "100 matches")
     assert f'src="{url}"' in art and "hero-spotlight-visual killstreak" in art
-    assert "hero-art-in" in ds.CSS and "hero-copy-in" in ds.CSS
+    assert f'style="--hero-accent:{ds.acento("TestHero")}"' in art
+    assert "hero-art-in" in ds.CSS and "hero-aura" in ds.CSS and "hero-copy-in" in ds.CSS
+    assert ".hero-spotlight-visual img{position:relative;z-index:1;display:block;width:auto;height:100%;" in ds.CSS
+    assert ".hero-spotlight-visual::after" in ds.CSS
     assert "&lt;Haze&gt;" in heading and "<Haze>" not in heading
 
 
@@ -225,6 +233,85 @@ def test_match_cards_escape_labels_and_use_rank_and_compact_stats():
     )
     assert "attacker.test" not in unsafe_header
     assert "partida-cabecera-heroe-fallback" in unsafe_header
+
+
+def test_player_encounter_card_shows_rank_picture_title_and_percentile():
+    html_ = ds.player_encounter_html(
+        {
+            "account_id": 123,
+            "name": "<Player>",
+            "rank": "Mystic II",
+            "rank_badge_url": "https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp",
+            "rank_percentile": 12.5,
+            "games": 4,
+            "wins": 3,
+            "losses": 1,
+            "last_hero": "Haze",
+            "side": "teammates",
+        },
+        "en",
+    )
+    assert "ranks/5/2/image?format=webp" in html_
+    assert "Mystic II" in html_
+    assert "Top 12.5%" in html_
+    assert "&lt;Player&gt;" in html_ and "<Player>" not in html_
+    assert "Latest recorded rank" not in html_
+    assert "Steam account 123" not in html_
+    without_percentile = ds.player_encounter_html(
+        {"account_id": 124, "rank": "Gold", "games": 1},
+        "es",
+    )
+    assert "Percentil no disponible" not in without_percentile
+    assert "Percentile unavailable" not in without_percentile
+    assert 'class="jugador-encontrado-rango-badge sin-percentil"' in without_percentile
+    assert ".jugador-encontrado-rango-badge.sin-percentil img{width:4rem;height:4rem;}" in ds.CSS
+
+
+def test_featured_hero_places_rank_badge_next_to_hero_with_percentile():
+    html_ = ds.destacado_html(
+        "Haze",
+        12,
+        58.3,
+        rank="Mystic II",
+        rank_badge_url="https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp",
+        rank_percentile=12.5,
+    )
+    assert "destacado-rango" in html_
+    assert "Mystic II" in html_ and "Top 12.5%" in html_
+    assert "ranks/5/2/image?format=webp" in html_
+    without_percentile = ds.destacado_html(
+        "Haze",
+        12,
+        58.3,
+        rank="Mystic II",
+        rank_badge_url="https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp",
+    )
+    assert "Percentil no disponible" not in without_percentile
+    assert "Percentile unavailable" not in without_percentile
+    assert 'class="destacado-rango destacado-rango-sin-percentil"' in without_percentile
+    assert ".destacado-rango-sin-percentil img{width:5rem;height:5rem;}" in ds.CSS
+
+
+def test_match_player_rows_render_rank_and_best_player_awards():
+    mvp = ds.match_player_row_html(
+        {"account_id_value": 1, "placement": 1, "kills_value": 5, "deaths_value": 2, "assists_value": 8},
+        "Haze",
+        player_rank="Mystic II",
+        rank_badge_url="https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp",
+        award="MVP",
+    )
+    svp = ds.match_player_row_html(
+        {"account_id_value": 2, "placement": 2, "kills_value": 3, "deaths_value": 4, "assists_value": 6},
+        "Abrams",
+        award="SVP",
+    )
+    assert "partida-jugador-rank" in mvp and "Mystic II" in mvp
+    assert "es-mvp" in mvp and ">MVP</span>" in mvp
+    assert "es-svp" in svp and ">SVP</span>" in svp
+    assert (
+        '[class*="st-key-match-player-row-"] [class*="st-key-match-player-switch-"]'
+        '{position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;}'
+    ) in ds.CSS
 
 
 def test_english_match_cards_use_english_results_and_ordinal_placement():

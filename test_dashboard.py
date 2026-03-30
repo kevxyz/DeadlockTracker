@@ -162,7 +162,78 @@ def test_common_items_count_once_per_match_and_only_for_player():
         ("Sprint Boots", 2),
         ("Mystic Burst", 1),
     ]
+    assert builds[1]["phase_data_games"] == 0
+    assert builds[1]["phases"] == {"early": [], "mid": [], "late": []}
     assert builds[2]["analyzed_games"] == 0
+
+
+def test_common_items_are_grouped_by_purchase_phase_per_player_and_hero():
+    rows = [
+        {"match_id": 3, "hero_id": 1},
+        {"match_id": 2, "hero_id": 1},
+        {"match_id": 1, "hero_id": 1},
+        {"match_id": 4, "hero_id": 2},
+    ]
+    metadata = [
+        {
+            "match_id": 3,
+            "players": [
+                {
+                    "account_id": ACC,
+                    "items": [
+                        {"item_id": 10, "game_time_s": 599, "sold_time_s": 800},
+                        {"item_id": 10, "game_time_s": 599},
+                        {"item_id": 20, "game_time_s": 600},
+                    ],
+                },
+                {"account_id": ACC + 1, "items": [{"item_id": 30, "game_time_s": 100}]},
+            ],
+        },
+        {
+            "match_id": 2,
+            "players": [{
+                "account_id": ACC,
+                "items": [
+                    {"item_id": 10, "game_time_s": 1199},
+                    {"item_id": 20, "game_time_s": 1200},
+                ],
+            }],
+        },
+        {
+            "match_id": 1,
+            "players": [{
+                "account_id": ACC,
+                "items": [{"item_id": 10, "game_time_s": 1200}],
+            }],
+        },
+        {
+            "match_id": 4,
+            "players": [{
+                "account_id": ACC,
+                "items": [{"item_id": 30, "game_time_s": 100}],
+            }],
+        },
+    ]
+    catalog = {
+        10: {"name": "Sprint Boots", "image_url": None},
+        20: {"name": "Mystic Burst", "image_url": None},
+        30: {"name": "Other Hero Item", "image_url": None},
+    }
+
+    builds = dbd.common_items_by_hero(rows, metadata, catalog, ACC)
+
+    assert builds[1]["phase_data_games"] == 3
+    assert {
+        phase: [(item["name"], item["games"]) for item in builds[1]["phases"][phase]]
+        for phase in ("early", "mid", "late")
+    } == {
+        "early": [("Sprint Boots", 1)],
+        "mid": [("Mystic Burst", 1), ("Sprint Boots", 1)],
+        "late": [("Mystic Burst", 1), ("Sprint Boots", 1)],
+    }
+    assert builds[2]["phases"]["early"] == [
+        {"name": "Other Hero Item", "image_url": None, "games": 1}
+    ]
 
 
 def test_hero_portrait_uses_strict_win_rate_thresholds():
@@ -328,6 +399,8 @@ def test_encounter_aggregation_tracks_team_records_and_latest_rank():
         "name": "Current Name",
         "avatar_url": "https://steamstatic.com/current.jpg",
         "rank": "Mystic II",
+        "rank_badge_url": "https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp",
+        "rank_percentile": None,
         "games": 2,
         "wins": 1,
         "losses": 1,
@@ -352,6 +425,31 @@ def test_encounter_aggregation_tracks_team_records_and_latest_rank():
 )
 def test_player_rank_decodes_api_display_rank(display_rank, expected):
     assert dbd._player_rank({"player_rank_initial_display_rank": display_rank}) == expected
+    if expected:
+        badge_url = dbd._rank_badge_url({"player_rank_initial_display_rank": display_rank})
+        assert badge_url is not None
+    else:
+        assert dbd._rank_badge_url({"player_rank_initial_display_rank": display_rank}) is None
+
+
+def test_player_rank_percentile_supports_api_fields():
+    assert dbd._rank_percentile({"rank_percentile": 12.5}) == 12.5
+    assert dbd._rank_percentile({"top_percent": "5.25"}) == 5.25
+    assert dbd._rank_percentile({"percentile": 101}) is None
+
+
+def test_latest_player_rank_uses_latest_available_roster():
+    rows = [{"match_id": 2}, {"match_id": 1}]
+    matches = [
+        {"match_id": 1, "players": [{"account_id": ACC, "player_rank_initial_display_rank": 42}]},
+        {"match_id": 2, "players": [{"account_id": ACC, "player_rank_initial_display_rank": 52}]},
+    ]
+    assert dbd.latest_player_rank(rows, matches, ACC) == {
+        "rank": "Mystic II",
+        "rank_badge_url": "https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp",
+        "rank_percentile": None,
+        "match_id": 2,
+    }
 
 
 def test_steam_profile_failure_is_not_cached(monkeypatch):
@@ -720,6 +818,54 @@ def test_app_hero_selector_changes_the_selected_hero(db_path):
     assert any("seleccionado hero-abrams" in markdown.value for markdown in at.tabs[2].markdown)
 
 
+def test_app_shows_personal_hero_items_in_three_purchase_phases(db_path, monkeypatch):
+    seed(db_path, HISTORY)
+    monkeypatch.setattr(
+        dt,
+        "fetch_match_metadata",
+        lambda *_args: [
+            {
+                "match_id": 103,
+                "players": [{
+                    "account_id": ACC,
+                    "items": [{"item_id": 10, "game_time_s": 200}],
+                }],
+            },
+            {
+                "match_id": 101,
+                "players": [{
+                    "account_id": ACC,
+                    "items": [{"item_id": 20, "game_time_s": 700}],
+                }],
+            },
+        ],
+    )
+    monkeypatch.setattr(
+        dt,
+        "fetch_item_catalog",
+        lambda _fetch: {
+            10: {"name": "Sprint Boots", "image_url": None},
+            20: {"name": "Mystic Burst", "image_url": None},
+        },
+    )
+    dbd.st.cache_data.clear()
+
+    at = open_tab(run_app(ACC), 2)
+
+    assert not at.exception
+    assert any(
+        "Tus compras con tiempo registrado aparecen en 2 de 2" in caption.value
+        for caption in at.caption
+    ), [caption.value for caption in at.caption]
+    assert any("Sprint Boots" in markdown.value for markdown in at.markdown)
+    assert any("Mystic Burst" in markdown.value for markdown in at.markdown)
+    assert [tab.label for tab in at.tabs[2].get("tab")] == [
+        "Early game · 0–10 min",
+        "Mid game · 10–20 min",
+        "Late game · 20+ min",
+    ]
+
+
 def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
     history = [dict(record, match_id=900_000 + int(record["match_id"])) for record in HISTORY]
     seed(db_path, history)
@@ -730,6 +876,7 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
             "hero_id": 1,
             "player_slot": 1,
             "mvp_rank": 1,
+            "player_rank_initial_display_rank": 52,
             "kills": 6,
             "deaths": 4,
             "assists": 12,
@@ -742,6 +889,7 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
             "team": "Team0",
             "hero_id": 2,
             "player_slot": 2,
+            "player_rank_initial_display_rank": 42,
             "kills": 4,
             "deaths": 3,
             "assists": 8,
@@ -754,6 +902,7 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
             "team": "Team1",
             "hero_id": 2,
             "player_slot": 3,
+            "player_rank_initial_display_rank": 33,
             "kills": 2,
             "deaths": 6,
             "assists": 5,
@@ -765,7 +914,7 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
     monkeypatch.setattr(
         dt,
         "fetch_match_details",
-        lambda match_ids, _fetch: [
+        lambda match_ids, _fetch, **_options: [
             {
                 "match_id": 900_103,
                 "game_mode": "Normal",
@@ -794,6 +943,15 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
             2: {"portrait_url": "https://assets-bucket.deadlock-api.com/images/abrams.webp"},
         },
     )
+    monkeypatch.setattr(
+        dt,
+        "http_get_json",
+        lambda path, params=None, **kwargs: (
+            history if path.endswith("/match-history")
+            else HEROES if path == "/v1/assets/heroes"
+            else (_ for _ in ()).throw(dt.ApiError(f"Unexpected API path: {path}"))
+        ),
+    )
     dbd.st.cache_data.clear()
     at = run_app(ACC)
     open_tab(at, 3)
@@ -816,6 +974,9 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
     assert f"Steam Player {ACC}" in roster_content
     assert f"https://steamstatic.com/avatar-{ACC}.jpg" in roster_content
     assert "images/haze.webp" in roster_content and "images/abrams.webp" in roster_content
+    assert "partida-jugador-rank" in roster_content and "Mystic II" in roster_content
+    assert "es-mvp" in roster_content and ">MVP</span>" in roster_content
+    assert "es-svp" in roster_content and ">SVP</span>" in roster_content
     language_box = next(widget for widget in at.selectbox if widget.key == "language-choice")
     at = language_box.select("EN").run()
     at = open_tab(at, 3)
@@ -825,24 +986,37 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
     assert "The Hidden King" in english_roster_content
     assert "The Archmother" in english_roster_content
     assert '<span class="partida-equipo-ganador">Won</span>' in english_roster_content
+    at = open_tab(at, 3)
+    at.session_state["match-roster-900103"] = True
+    at.run()
+    svp_button = next(
+        button
+        for button in at.tabs[3].button
+        if button.key == f"match-player-switch-900103-{ACC + 2}"
+    )
+    at = svp_button.click().run()
+    assert not at.exception
+    assert player_box(at).value == str(ACC + 2)
 
 
-def test_match_details_are_fetched_only_when_matches_tab_opens(db_path, monkeypatch):
+def test_header_fetches_latest_roster_and_matches_fetch_details_on_tab_open(db_path, monkeypatch):
     seed(db_path, HISTORY)
     calls = []
 
-    def fetch_details(match_ids, _fetch):
+    def fetch_details(match_ids, _fetch, **_options):
         calls.append(tuple(match_ids))
         return []
 
     monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
+    dbd.st.cache_data.clear()
     at = run_app(ACC)
-    assert not at.exception and calls == []
+    latest_match_id = max(int(record["match_id"]) for record in HISTORY)
+    assert not at.exception and calls == [(latest_match_id,)]
     open_tab(at, 3)
     conn = dt.connect(db_path)
     match_ids = tuple(row["match_id"] for row in dt.load_matches(conn, ACC))
     conn.close()
-    assert not at.exception and calls == [match_ids]
+    assert not at.exception and calls == [(latest_match_id,), match_ids]
 
 
 def test_players_tab_lazily_fetches_rosters_and_shows_encounter_records(db_path, monkeypatch):
@@ -861,7 +1035,12 @@ def test_players_tab_lazily_fetches_rosters_and_shows_encounter_records(db_path,
                 "match_id": match_id,
                 "winning_team": f"Team{history_by_id[match_id]['match_result']}",
                 "players": [
-                    {"account_id": ACC, "team": f"Team{history_by_id[match_id]['player_team']}"},
+                    {
+                        "account_id": ACC,
+                        "team": f"Team{history_by_id[match_id]['player_team']}",
+                        "player_rank_initial_display_rank": 52,
+                        "rank_percentile": 12.5,
+                    },
                     {"account_id": 333, "team": f"Team{history_by_id[match_id]['player_team']}", "hero_id": 1, "starting_rank": "Gold"},
                     {"account_id": 444, "team": f"Team{1 - history_by_id[match_id]['player_team']}", "hero_id": 2, "starting_rank": "Silver"},
                 ],
@@ -870,15 +1049,21 @@ def test_players_tab_lazily_fetches_rosters_and_shows_encounter_records(db_path,
         ]
 
     monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
+    dbd.st.cache_data.clear()
     at = run_app(ACC)
-    assert not at.exception and calls == []
+    latest_match_id = max(int(record["match_id"]) for record in HISTORY)
+    assert not at.exception and calls == [(latest_match_id,)]
+    header_html = "\n".join(markdown.value for markdown in at.markdown)
+    assert "Mystic II" in header_html and "Top 12.5%" in header_html
     open_tab(at, 4)
-    assert not at.exception and len(calls) == 1
+    assert not at.exception and len(calls) == 2 and calls[1][0] == latest_match_id
     content = "\n".join(markdown.value for markdown in at.tabs[4].markdown)
-    assert "Test Player" in content and "Cuenta de Steam 333" in content
+    assert "Test Player" in content
     assert "Haze" in content and "Gold" in content
     assert "2–1 · 66.7%" in content
-    assert "Cuenta de Steam 444" in content and "Silver" in content
+    assert "Silver" in content
+    assert "Cuenta de Steam" not in content and "Steam account" not in content
+    assert "Último rango registrado" not in content and "Latest recorded rank" not in content
 
 
 def test_clicking_encountered_player_loads_their_dashboard(db_path, monkeypatch):
