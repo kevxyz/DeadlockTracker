@@ -26,7 +26,7 @@ from PIL import Image, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
-import diseno  # noqa: E402  (importa después de ajustar sys.path)
+import diseno  # importa después de ajustar sys.path
 
 ALTO_SALIDA = 480      # px de alto; las tarjetas muestran ~210 px (x2 en pantallas retina)
 LADO_TRABAJO = 1200    # se reduce antes de recortar: más rápido, mismo resultado
