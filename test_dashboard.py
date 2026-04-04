@@ -615,7 +615,7 @@ def test_common_items_fetches_only_the_selected_hero(monkeypatch):
         "_cached_match_metadata",
         lambda _account_id, match_ids: batches.append(match_ids) or [],
     )
-    monkeypatch.setattr(dbd, "_cached_shop_item_catalog", lambda: {})
+    monkeypatch.setattr(dbd, "_cached_shop_item_catalog", dict)
     builds = dbd._common_items(rows, ACC, 2)
     assert batches == [(8, 6)]
     assert set(builds) == {2}
