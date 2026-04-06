@@ -4,7 +4,7 @@
 Baja el historial de un jugador desde la API comunitaria (api.deadlock-api.com),
 lo acumula en SQLite y muestra estadísticas. Solo librería estándar.
 
-    python deadlock_tracker.py sync <account_id | SteamID64 | [U:1:N] | URL /profiles/...>
+    python deadlock_tracker.py sync <account_id | SteamID64 | [U:1:N] | Steam profile URL>
     python deadlock_tracker.py stats  [--days 30]
     python deadlock_tracker.py heroes [--days 30] [--min-games 3]
     python deadlock_tracker.py recent [-n 15]
@@ -15,6 +15,10 @@ Dashboard web (gráficos): streamlit run dashboard.py
 Variables opcionales: DEADLOCK_API_KEY (más límite en la API), STEAM_API_KEY (perfiles
 de Steam por lotes) y DEADLOCK_DB (ruta del .db). En Streamlit Cloud, configura
 STEAM_API_KEY en Secrets; no la guardes en el repositorio.
+Para Steam OpenID persistente, configura STEAM_LOGIN_SECRET (32 caracteres aleatorios
+como mínimo) en variables de entorno o Streamlit Secrets; opcionalmente define
+STEAM_OPENID_RETURN_URL si la URL pública no se detecta bien. No guardes el secreto en
+el repositorio.
 
 La API es comunitaria (no afiliada a Valve) y puede tener las partidas con demora
 o incompletas; por eso cada sync las acumula en la base local.
@@ -39,6 +43,9 @@ API_BASE = "https://api.deadlock-api.com"
 STEAM64_OFFSET = 76561197960265728  # SteamID64 = account_id + offset
 ITEM_IMAGE_SOURCE_VERSION = 2
 STEAM_PROFILE_API_VERSION = 1
+STEAM_OPENID_ENDPOINT = "https://steamcommunity.com/openid/login"
+STEAM_OPENID_NAMESPACE = "http://specs.openid.net/auth/2.0"
+STEAM_OPENID_IDENTIFIER = "http://specs.openid.net/auth/2.0/identifier_select"
 
 
 # ------------------------------------------------------------------ Steam IDs
@@ -56,7 +63,8 @@ def to_account_id(value) -> int:
         return n - STEAM64_OFFSET if n >= STEAM64_OFFSET else n
     raise ValueError(
         f"Jugador no reconocido: {value!r}. Formatos válidos: account_id, SteamID64, "
-        "[U:1:N] o URL steamcommunity.com/profiles/<steamid64> (las URL /id/<nombre> no sirven)."
+        "[U:1:N] o URL steamcommunity.com/profiles/<steamid64>; para nombres vanity, "
+        "usa resolve_player_account_id."
     )
 
 
@@ -67,6 +75,148 @@ class ApiError(Exception):
 
 class SteamProfileError(Exception):
     """Fallo al obtener o interpretar el perfil público de Steam."""
+
+
+def _steam_vanity_name(value) -> str | None:
+    text = str(value).strip()
+    if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", text):
+        return text
+    if text.startswith("/"):
+        text = f"https://steamcommunity.com{text}"
+    elif re.match(r"^(?:www\.)?steamcommunity\.com/", text, re.IGNORECASE):
+        text = f"https://{text}"
+    parsed = urllib.parse.urlparse(text)
+    if (
+        parsed.scheme not in ("http", "https")
+        or parsed.hostname not in ("steamcommunity.com", "www.steamcommunity.com")
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
+        return None
+    match = re.fullmatch(r"/id/([^/]+)/?", urllib.parse.unquote(parsed.path), re.IGNORECASE)
+    if match is None:
+        return None
+    vanity_name = match.group(1)
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", vanity_name):
+        return None
+    return vanity_name
+
+
+def resolve_steam_vanity_id(value, timeout: int = 5) -> int:
+    """Resolve a Steam community /id/<vanity> URL to the Deadlock account ID."""
+    vanity_name = _steam_vanity_name(value)
+    if vanity_name is None:
+        raise ValueError("Expected a Steam community /id/<vanity> profile URL")
+    url = (
+        "https://steamcommunity.com/id/"
+        f"{urllib.parse.quote(vanity_name, safe='')}/?xml=1"
+    )
+    req = urllib.request.Request(
+        url,
+        headers={"Accept": "application/xml", "User-Agent": "deadlock-tracker/0.1"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = resp.read(1_000_001)
+    except (urllib.error.URLError, TimeoutError) as err:
+        raise SteamProfileError("Steam vanity profile could not be reached") from err
+    if len(payload) > 1_000_000:
+        raise SteamProfileError("Steam vanity profile response was unexpectedly large")
+    try:
+        root = ET.fromstring(payload)
+    except ET.ParseError as err:
+        raise SteamProfileError("Steam returned an invalid vanity profile response") from err
+    steam_id64 = (root.findtext("steamID64") or "").strip()
+    if not steam_id64.isdigit():
+        raise SteamProfileError("Steam vanity profile could not be resolved")
+    return to_account_id(steam_id64)
+
+
+def resolve_player_account_id(value) -> int:
+    """Parse a Steam/account ID or resolve a Steam vanity name or profile URL."""
+    try:
+        return to_account_id(value)
+    except ValueError:
+        if _steam_vanity_name(value) is None:
+            raise
+        return resolve_steam_vanity_id(value)
+
+
+def steam_openid_login_url(return_to: str, realm: str) -> str:
+    """Build the Steam OpenID 2.0 sign-in URL for the supplied callback."""
+    params = {
+        "openid.ns": STEAM_OPENID_NAMESPACE,
+        "openid.mode": "checkid_setup",
+        "openid.return_to": return_to,
+        "openid.realm": realm,
+        "openid.identity": STEAM_OPENID_IDENTIFIER,
+        "openid.claimed_id": STEAM_OPENID_IDENTIFIER,
+    }
+    return f"{STEAM_OPENID_ENDPOINT}?{urllib.parse.urlencode(params)}"
+
+
+def verify_steam_openid_response(
+    params: dict,
+    expected_return_to: str,
+    timeout: int = 8,
+) -> int:
+    """Verify a Steam OpenID callback with Steam before returning its account ID."""
+    if (
+        not isinstance(params, dict)
+        or params.get("openid.mode") != "id_res"
+        or params.get("openid.ns") != STEAM_OPENID_NAMESPACE
+        or params.get("openid.op_endpoint") != STEAM_OPENID_ENDPOINT
+        or params.get("openid.return_to") != expected_return_to
+    ):
+        raise SteamProfileError("Steam sign-in response did not match the pending request")
+
+    signed_fields = set(params.get("openid.signed", "").split(","))
+    required_signed_fields = {
+        "op_endpoint",
+        "claimed_id",
+        "identity",
+        "return_to",
+        "response_nonce",
+        "assoc_handle",
+    }
+    if not required_signed_fields.issubset(signed_fields) or not params.get("openid.sig"):
+        raise SteamProfileError("Steam sign-in response was incomplete")
+
+    claimed_id = params.get("openid.claimed_id", "")
+    identity = params.get("openid.identity", "")
+    match = re.fullmatch(
+        r"https://steamcommunity\.com/openid/id/(\d+)",
+        claimed_id,
+        re.IGNORECASE,
+    )
+    if match is None or identity != claimed_id:
+        raise SteamProfileError("Steam sign-in returned an invalid identity")
+
+    post_data = {
+        key: value
+        for key, value in params.items()
+        if isinstance(key, str)
+        and key.startswith("openid.")
+        and isinstance(value, str)
+    }
+    post_data["openid.mode"] = "check_authentication"
+    req = urllib.request.Request(
+        STEAM_OPENID_ENDPOINT,
+        data=urllib.parse.urlencode(post_data).encode("utf-8"),
+        headers={
+            "Accept": "text/plain",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "deadlock-tracker/0.1",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            response = resp.read(4096)
+    except (urllib.error.URLError, TimeoutError) as err:
+        raise SteamProfileError("Steam sign-in could not be verified") from err
+    if b"is_valid:true" not in response:
+        raise SteamProfileError("Steam rejected the sign-in response")
+    return to_account_id(match.group(1))
 
 
 _HTTP_HINTS = {
@@ -616,7 +766,7 @@ def load_matches(conn, account_id: int, days=None, now=None) -> list:
 
 def sync_player(conn, player, fetch):
     """Baja el historial y lo guarda. Devuelve (account_id, partidas_en_api, ids_nuevos)."""
-    account_id = to_account_id(player)
+    account_id = resolve_player_account_id(player)
     data = fetch_match_history(account_id, fetch)
     rows = [
         parse_entry(account_id, e)
@@ -826,7 +976,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("sync", help="bajar partidas nuevas y guardarlas")
-    s.add_argument("player", help="account_id, SteamID64, [U:1:N] o URL /profiles/<steamid64>")
+    s.add_argument("player", help="account_id, SteamID64, [U:1:N] o URL de perfil Steam")
 
     def player_opt(sp, days=False):
         sp.add_argument("--player", help="jugador (por defecto, el último sincronizado)")
@@ -849,7 +999,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _player(conn, arg):
     if arg:
-        return to_account_id(arg)
+        return resolve_player_account_id(arg)
     account_id = default_player(conn)
     if account_id is None:
         raise ValueError("No hay jugador guardado: correr 'sync <jugador>' o pasar --player.")

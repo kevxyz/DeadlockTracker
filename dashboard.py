@@ -10,16 +10,21 @@ variable de entorno; no guardes la clave en el repositorio.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import importlib
 import inspect
 import os
+import secrets
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from math import ceil
 from statistics import median
+from urllib.parse import urlencode, urlsplit, urlunsplit
 
 import altair as alt
+import extra_streamlit_components as stx
 import pandas as pd
 import streamlit as st
 
@@ -35,7 +40,16 @@ if (
 MIN_TREND = 5  # partidas mínimas para dibujar una tendencia
 TEXTS = {
     "es": {
-        "player_label": "SteamID64 o account_id",
+        "player_label": "SteamID64, account_id o nombre de Steam",
+        "player_browser_title": "Busca un jugador",
+        "player_browser_hint": "Usa un account_id, SteamID64 o un nombre de Steam, por ejemplo kev1. También puedes pegar una URL /id/.",
+        "steam_sign_in": "Iniciar sesión con Steam",
+        "steam_sign_out": "Cerrar sesión",
+        "steam_signed_in": "Sesión de Steam conectada",
+        "steam_login_setup": "Configura STEAM_LOGIN_SECRET en Streamlit Secrets para habilitar el inicio de sesión. Puedes seguir buscando jugadores manualmente.",
+        "steam_login_error": "No se pudo completar el inicio de sesión con Steam: {error}",
+        "steam_login_success": "Sesión de Steam iniciada.",
+        "matches_filters": "Filtros de partidas",
         "sync_now": "Sincronizar ahora",
         "period": "Período",
         "period_all": "Todo el historial",
@@ -50,8 +64,8 @@ TEXTS = {
         "language_help": "Selecciona un idioma",
         "loading_history": "Bajando partidas...",
         "sync_success": "La API devolvió {total} partidas, {new} nuevas.",
-        "enter_player": "Ingresar un SteamID64 o account_id arriba y sincronizar.",
-        "invalid_player": "Jugador no reconocido. Usa account_id, SteamID64, [U:1:N] o una URL /profiles/ de Steam.",
+        "enter_player": "Ingresar un SteamID64, account_id o nombre de Steam arriba y sincronizar.",
+        "invalid_player": "Jugador no reconocido. Usa account_id, SteamID64, [U:1:N], un nombre vanity de Steam o una URL de perfil.",
         "no_matches": "No hay partidas guardadas del jugador {account_id} en ese período. Usa «Sincronizar ahora».",
         "matches": "Partidas",
         "win_rate": "Win rate",
@@ -122,6 +136,8 @@ TEXTS = {
         "result_win": "Victoria",
         "result_loss": "Derrota",
         "result_unknown": "Sin resultado",
+        "match_expand": "Ver detalles de {hero}",
+        "match_collapse": "Ocultar detalles de {hero}",
         "queue_missing": "Modo no disponible",
         "date_missing": "Fecha no disponible",
         "duration_missing": "Duración no disponible",
@@ -169,7 +185,6 @@ TEXTS = {
         "encounter_games": "partidas",
         "encounter_record": "Tu récord",
         "lane_title": "Fase de líneas · primeros 10 min",
-        "lane_button": "Analizar fase de líneas",
         "lane_loading": "Cargando datos de evolución de la partida...",
         "lane_error": "No se pudieron cargar los datos de fase de líneas ({error}).",
         "lane_no_data": "La API no tiene datos de evolución suficientes para comparar los primeros 10 minutos.",
@@ -195,7 +210,16 @@ TEXTS = {
         "database_error": "No se pudo abrir {path}: {error}",
     },
     "en": {
-        "player_label": "SteamID64 or account ID",
+        "player_label": "SteamID64, account ID, or Steam vanity name",
+        "player_browser_title": "Find a player",
+        "player_browser_hint": "Enter an account ID, SteamID64, or Steam vanity name such as kev1. You can also paste a /id/ profile URL.",
+        "steam_sign_in": "Sign in with Steam",
+        "steam_sign_out": "Sign out",
+        "steam_signed_in": "Steam session connected",
+        "steam_login_setup": "Set STEAM_LOGIN_SECRET in Streamlit Secrets to enable sign-in. Manual player search remains available.",
+        "steam_login_error": "Could not complete Steam sign-in: {error}",
+        "steam_login_success": "Signed in to Steam.",
+        "matches_filters": "Match filters",
         "sync_now": "Sync now",
         "period": "Period",
         "period_all": "All time",
@@ -210,8 +234,8 @@ TEXTS = {
         "language_help": "Choose a language",
         "loading_history": "Loading matches...",
         "sync_success": "The API returned {total} matches, {new} new.",
-        "enter_player": "Enter a SteamID64 or account ID above, then sync.",
-        "invalid_player": "Player not recognized. Use an account ID, SteamID64, [U:1:N], or a Steam /profiles/ URL.",
+        "enter_player": "Enter a SteamID64, account ID, or Steam vanity name above, then sync.",
+        "invalid_player": "Player not recognized. Use an account ID, SteamID64, [U:1:N], a Steam vanity name, or a profile URL.",
         "no_matches": "No saved matches for player {account_id} in this period. Select “Sync now”.",
         "matches": "Matches",
         "win_rate": "Win rate",
@@ -282,6 +306,8 @@ TEXTS = {
         "result_win": "Win",
         "result_loss": "Loss",
         "result_unknown": "No result",
+        "match_expand": "Show {hero} match details",
+        "match_collapse": "Hide {hero} match details",
         "queue_missing": "Mode unavailable",
         "date_missing": "Date unavailable",
         "duration_missing": "Duration unavailable",
@@ -329,7 +355,6 @@ TEXTS = {
         "encounter_games": "matches",
         "encounter_record": "Your record",
         "lane_title": "Laning phase · first 10 min",
-        "lane_button": "Analyze laning phase",
         "lane_loading": "Loading match progression data...",
         "lane_error": "Could not load laning-phase data ({error}).",
         "lane_no_data": "The API has no progression data to compare the first 10 minutes.",
@@ -1038,15 +1063,9 @@ def laning_analysis(players: list, account_id: int, max_seconds: int = 600) -> d
 
 def _render_laning_section(row: dict, match: dict, account_id: int, language: str) -> None:
     match_id = int(row["match_id"])
-    visible_key = f"lane-visible-{match_id}"
     error_key = f"lane-error-{match_id}"
     no_data_key = f"lane-no-data-{match_id}"
-    if st.button(tx(language, "lane_button"), key=f"lane-button-{match_id}"):
-        st.session_state[visible_key] = True
-        st.session_state.pop(error_key, None)
-        st.session_state.pop(no_data_key, None)
-    if not st.session_state.get(visible_key):
-        return
+    st.subheader(tx(language, "lane_title"))
     if st.session_state.get(no_data_key):
         st.info(tx(language, "lane_no_data"))
         return
@@ -1057,7 +1076,7 @@ def _render_laning_section(row: dict, match: dict, account_id: int, language: st
     try:
         with st.spinner(tx(language, "lane_loading")):
             results = _cached_match_progression(match_id)
-    except (dt.ApiError, ValueError) as err:
+    except (dt.ApiError, dt.SteamProfileError, ValueError) as err:
         if _is_api_not_found(err):
             st.session_state[no_data_key] = True
             st.info(tx(language, "lane_no_data"))
@@ -1725,12 +1744,28 @@ def _match_header_html(
     duration: str,
     placement: str | None,
     hero_image_url: str | None,
+    expanded: bool = False,
+    hero_name_image_url: str | None = None,
 ) -> str:
     renderer = diseno.match_header_html
     args = (result, hero_name, queue, started_at, duration, placement)
-    if _match_header_art_supported():
-        return renderer(*args, hero_image_url=hero_image_url)
-    return renderer(*args)
+    parameters = inspect.signature(renderer).parameters
+    kwargs = {}
+    if "hero_image_url" in parameters:
+        kwargs["hero_image_url"] = hero_image_url
+    if "expanded" in parameters:
+        kwargs["expanded"] = expanded
+    if "hero_name_image_url" in parameters:
+        kwargs["hero_name_image_url"] = hero_name_image_url
+    return renderer(*args, **kwargs)
+
+
+def _toggle_match_card(match_id: int) -> None:
+    key = f"match-open-{match_id}"
+    is_open = bool(st.session_state.get(key, False))
+    st.session_state[key] = not is_open
+    if is_open:
+        st.session_state.pop(f"match-detail-error-{match_id}", None)
 
 
 def _render_match_card(
@@ -1740,7 +1775,36 @@ def _render_match_card(
     names: dict,
     language: str = "es",
     hero_image_url: str | None = None,
+    hero_name_image_url: str | None = None,
 ) -> None:
+    match_id = int(row["match_id"])
+    expanded_key = f"match-open-{match_id}"
+    expanded = bool(st.session_state.get(expanded_key, False))
+    match = match if isinstance(match, dict) else {}
+    if expanded and not match:
+        error_key = f"match-detail-error-{match_id}"
+        saved_error = st.session_state.get(error_key)
+        if saved_error:
+            st.warning(saved_error)
+        else:
+            try:
+                with st.spinner(tx(language, "details_loading")):
+                    details = _cached_match_details((match_id,))
+                match = next(
+                    (
+                        item for item in details
+                        if isinstance(item, dict) and _number(item.get("match_id")) == match_id
+                    ),
+                    {},
+                )
+            except (dt.ApiError, ValueError) as err:
+                saved_error = tx(
+                    language,
+                    "details_error",
+                    error=_localized_error(err, language),
+                )
+                st.session_state[error_key] = saved_error
+                st.warning(saved_error)
     players = match.get("players") if isinstance(match.get("players"), list) else []
     analysis = match_player_analysis(players, account_id)
     subject = next((player for player in analysis if player.get("is_subject")), None)
@@ -1780,13 +1844,29 @@ def _render_match_card(
         duration_label,
         header_placement,
         hero_image_url,
+        expanded,
+        hero_name_image_url,
     )
 
-    with st.container(border=True):
-        st.markdown(
-            header_html,
-            unsafe_allow_html=True,
-        )
+    card_state = "open" if expanded else "closed"
+    with st.container(border=True, key=f"match-card-{card_state}-{match_id}"):
+        with st.container(key=f"match-summary-{match_id}"):
+            st.markdown(header_html, unsafe_allow_html=True)
+            toggle_label = tx(
+                language,
+                "match_collapse" if expanded else "match_expand",
+                hero=hero_label(row.get("hero_id"), names),
+            )
+            with st.container(key=f"match-toggle-position-{match_id}"):
+                st.button(
+                    toggle_label,
+                    key=f"match-toggle-{match_id}",
+                    on_click=_toggle_match_card,
+                    args=(match_id,),
+                )
+        if not expanded:
+            return
+
         kda = "/".join(str(int(stats.get(key) or 0)) for key in ("kills_value", "deaths_value", "assists_value"))
         net_worth = stats.get("net_worth_value")
         last_hits = stats.get("last_hits_value")
@@ -1838,136 +1918,137 @@ def _render_match_card(
                         awards[svp_account_id] = "SVP"
         st.markdown(diseno.match_insights_html(insights), unsafe_allow_html=True)
 
-        with st.expander(tx(language, "coaching"), expanded=False):
-            st.caption(tx(language, "coaching_caveat"))
-            for suggestion in coaching_signals(analysis, subject, duration, language):
-                st.markdown(f"- {suggestion}")
+        st.subheader(tx(language, "coaching"))
+        st.caption(tx(language, "coaching_caveat"))
+        for suggestion in coaching_signals(analysis, subject, duration, language):
+            st.markdown(f"- {suggestion}")
 
-        roster_expander = st.expander(
-            tx(language, "roster"),
-            expanded=False,
-            key=f"match-roster-{row.get('match_id')}",
-            on_change="rerun",
-        )
-        if roster_expander.open:
-            with roster_expander:
-                if not analysis:
-                    st.info(tx(language, "roster_missing"))
-                else:
-                    account_ids = {
-                        player_account_id
-                        for player in analysis
-                        if (player_account_id := _player_account_id(player)) is not None
-                        and player_account_id > 0
-                    }
-                    with st.spinner(tx(language, "roster_loading")):
-                        profiles, profile_error = (
-                            _cached_steam_profiles(tuple(sorted(account_ids)))
-                            if account_ids
-                            else ({}, None)
-                        )
-                        hero_visuals, visuals_error = _cached_hero_visuals_with_states()
-                    if profile_error:
-                        st.warning(tx(language, "steam_api_error", error=profile_error))
-                    unavailable_profiles = sum(
-                        profile_result[1]
-                        for profile_result in profiles.values()
+        st.subheader(tx(language, "roster"))
+        if not analysis:
+            st.info(tx(language, "roster_missing"))
+        else:
+            account_ids = {
+                player_account_id
+                for player in analysis
+                if (player_account_id := _player_account_id(player)) is not None
+                and player_account_id > 0
+            }
+            with st.spinner(tx(language, "roster_loading")):
+                profiles, profile_error = (
+                    _cached_steam_profiles(tuple(sorted(account_ids)))
+                    if account_ids
+                    else ({}, None)
+                )
+                hero_visuals, visuals_error = _cached_hero_visuals_with_states()
+            if profile_error:
+                st.warning(tx(language, "steam_api_error", error=profile_error))
+            unavailable_profiles = sum(
+                profile_result[1]
+                for profile_result in profiles.values()
+            )
+            if unavailable_profiles:
+                st.caption(tx(
+                    language,
+                    "steam_profiles_unavailable",
+                    count=unavailable_profiles,
+                ))
+            if visuals_error:
+                st.warning(tx(language, "hero_assets_error", error=visuals_error))
+
+            roster_container = st.container(key=f"match-roster-{match_id}")
+            sides = roster_container.columns(2)
+            for team_number, side in enumerate(sides):
+                team_players = [
+                    player for player in analysis if player.get("team_number") == team_number
+                ]
+                team_players.sort(
+                    key=lambda player: (
+                        player.get("placement") is None,
+                        player.get("placement") or 99,
                     )
-                    if unavailable_profiles:
-                        st.caption(tx(
-                            language,
-                            "steam_profiles_unavailable",
-                            count=unavailable_profiles,
-                        ))
-                    if visuals_error:
-                        st.warning(tx(language, "hero_assets_error", error=visuals_error))
-
-                    sides = st.columns(2)
-                    for team_number, side in enumerate(sides):
-                        team_players = [
-                            player for player in analysis if player.get("team_number") == team_number
-                        ]
-                        team_players.sort(
-                            key=lambda player: (
-                                player.get("placement") is None,
-                                player.get("placement") or 99,
-                            )
-                        )
-                        title = tx(
-                            language,
-                            "hidden_king" if team_number == 0 else "archmother",
-                        )
-                        winner_label = (
-                            tx(language, "team_won") if winner == team_number else None
-                        )
-                        side.markdown(
-                            diseno.match_team_html(title, [], winner_label),
+                )
+                title = tx(
+                    language,
+                    "hidden_king" if team_number == 0 else "archmother",
+                )
+                winner_label = (
+                    tx(language, "team_won") if winner == team_number else None
+                )
+                side.markdown(
+                    diseno.match_team_html(
+                        title,
+                        [],
+                        winner_label,
+                        team_key="hidden-king" if team_number == 0 else "archmother",
+                    ),
+                    unsafe_allow_html=True,
+                )
+                for player_index, player in enumerate(team_players):
+                    player_account_id = _player_account_id(player)
+                    profile_result = (
+                        profiles.get(player_account_id)
+                        if player_account_id is not None and player_account_id > 0
+                        else None
+                    )
+                    steam_profile = profile_result[0] if profile_result else None
+                    profile = {
+                        "name": (steam_profile or {}).get("name")
+                        or _player_display_name(player),
+                        "avatar_url": (steam_profile or {}).get("avatar_url")
+                        or _player_avatar_url(player),
+                    }
+                    if not profile["name"] and not profile["avatar_url"]:
+                        profile = None
+                    hero_id = _number(player.get("hero_id"))
+                    hero_visual = (
+                        hero_visuals.get(int(hero_id), {})
+                        if hero_id is not None
+                        else {}
+                    )
+                    player_name = (profile or {}).get("name") or (
+                        f"Player {player_account_id}" if language == "en"
+                        else f"Jugador {player_account_id}"
+                    )
+                    row_key_id = (
+                        player_account_id
+                        if player_account_id is not None
+                        else f"unknown-{player_index}"
+                    )
+                    with side.container(
+                        key=f"match-player-row-{match_id}-{row_key_id}"
+                    ):
+                        st.markdown(
+                            diseno.match_player_row_html(
+                                player,
+                                hero_label(player.get("hero_id"), names),
+                                language,
+                                profile=profile,
+                                hero_image_url=hero_visual.get("portrait_url"),
+                                player_rank=_player_rank(player),
+                                rank_badge_url=_rank_badge_url(player),
+                                award=(
+                                    awards.get(player_account_id)
+                                    if player_account_id is not None
+                                    else None
+                                ),
+                            ),
                             unsafe_allow_html=True,
                         )
-                        for player_index, player in enumerate(team_players):
-                            player_account_id = _player_account_id(player)
-                            profile_result = (
-                                profiles.get(player_account_id)
-                                if player_account_id is not None and player_account_id > 0
-                                else None
+                        if player_account_id is not None and player_account_id > 0:
+                            st.button(
+                                player_name,
+                                key=f"match-player-switch-{match_id}-{player_account_id}",
+                                on_click=_select_player_profile,
+                                args=(player_account_id, language),
                             )
-                            steam_profile = profile_result[0] if profile_result else None
-                            profile = {
-                                "name": (steam_profile or {}).get("name")
-                                or _player_display_name(player),
-                                "avatar_url": (steam_profile or {}).get("avatar_url")
-                                or _player_avatar_url(player),
-                            }
-                            if not profile["name"] and not profile["avatar_url"]:
-                                profile = None
-                            hero_id = _number(player.get("hero_id"))
-                            hero_visual = (
-                                hero_visuals.get(int(hero_id), {})
-                                if hero_id is not None
-                                else {}
-                            )
-                            player_name = (profile or {}).get("name") or (
-                                f"Player {player_account_id}" if language == "en"
-                                else f"Jugador {player_account_id}"
-                            )
-                            row_key_id = (
-                                player_account_id
-                                if player_account_id is not None
-                                else f"unknown-{player_index}"
-                            )
-                            with side.container(
-                                key=f"match-player-row-{row.get('match_id')}-{row_key_id}"
-                            ):
-                                st.markdown(
-                                    diseno.match_player_row_html(
-                                        player,
-                                        hero_label(player.get("hero_id"), names),
-                                        language,
-                                        profile=profile,
-                                        hero_image_url=hero_visual.get("portrait_url"),
-                                        player_rank=_player_rank(player),
-                                        rank_badge_url=_rank_badge_url(player),
-                                        award=(
-                                            awards.get(player_account_id)
-                                            if player_account_id is not None
-                                            else None
-                                        ),
-                                    ),
-                                    unsafe_allow_html=True,
-                                )
-                                if player_account_id is not None and player_account_id > 0:
-                                    st.button(
-                                        player_name,
-                                        key=f"match-player-switch-{row.get('match_id')}-{player_account_id}",
-                                        on_click=_select_player_profile,
-                                        args=(player_account_id, language),
-                                    )
         _render_laning_section(row, match, account_id, language)
 
 
 def _localized_error(error: Exception, language: str) -> str:
     message = str(error)
     if language != "en":
+        return message
+    if isinstance(error, dt.SteamProfileError):
         return message
     if isinstance(error, ValueError):
         return tx(language, "invalid_player")
@@ -2005,48 +2086,224 @@ def _select_player_profile(account_id: int, language: str) -> None:
     st.session_state["dashboard-tabs"] = tx(language, "trend_tab")
 
 
+STEAM_LOGIN_COOKIE = "deadlock_tracker_steam"
+STEAM_LOGIN_STATE_COOKIE = "deadlock_tracker_steam_state"
+STEAM_LOGIN_MAX_AGE = 30 * 24 * 60 * 60
+STEAM_LOGIN_STATE_MAX_AGE = 10 * 60
+
+
+def _secret_value(name: str) -> str:
+    value = os.getenv(name, "").strip()
+    if value:
+        return value
+    try:
+        return str(st.secrets.get(name, "")).strip()
+    except (FileNotFoundError, KeyError):
+        return ""
+
+
+def _steam_login_secret() -> str:
+    secret = _secret_value("STEAM_LOGIN_SECRET")
+    return secret if len(secret) >= 32 else ""
+
+
+def _steam_login_cookie_value(account_id: int, secret: str, now: int | None = None) -> str:
+    expires = (now if now is not None else int(datetime.now(timezone.utc).timestamp()))
+    expires += STEAM_LOGIN_MAX_AGE
+    payload = f"{account_id}:{expires}"
+    signature = hmac.new(secret.encode("utf-8"), payload.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{payload}:{signature}"
+
+
+def _account_id_from_steam_cookie(value: str | None, secret: str, now: int | None = None) -> int | None:
+    if not value:
+        return None
+    try:
+        raw_account_id, raw_expires, signature = value.split(":")
+        account_id = dt.to_account_id(raw_account_id)
+        expires = int(raw_expires)
+    except (ValueError, TypeError):
+        return None
+    payload = f"{raw_account_id}:{raw_expires}"
+    expected = hmac.new(secret.encode("utf-8"), payload.encode("ascii"), hashlib.sha256).hexdigest()
+    current_time = now if now is not None else int(datetime.now(timezone.utc).timestamp())
+    if expires <= current_time or not hmac.compare_digest(signature, expected):
+        return None
+    return account_id
+
+
+def _steam_openid_base_url() -> str:
+    configured_url = _secret_value("STEAM_OPENID_RETURN_URL")
+    context = getattr(st, "context", None)
+    current_url = getattr(context, "url", None)
+    raw_url = configured_url or current_url or "https://deadlocktracker.streamlit.app/"
+    parsed = urlsplit(str(raw_url))
+    if not configured_url and parsed.hostname not in (
+        "deadlocktracker.streamlit.app",
+        "localhost",
+        "127.0.0.1",
+    ):
+        parsed = urlsplit("https://deadlocktracker.streamlit.app/")
+    local_http = parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1")
+    if not parsed.netloc or (parsed.scheme != "https" and not local_http):
+        raise ValueError("Steam OpenID return URL must use HTTPS (HTTP is allowed for localhost)")
+    return urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", "", ""))
+
+
+def _steam_login_account(cookie_manager, language: str) -> int | None:
+    secret = _steam_login_secret()
+    if not secret:
+        return None
+
+    cookies = cookie_manager.get_all() or {}
+    account_id = _account_id_from_steam_cookie(
+        cookies.get(STEAM_LOGIN_COOKIE),
+        secret,
+    )
+    params = dict(st.query_params)
+    if "openid.mode" not in params:
+        return account_id
+
+    try:
+        state = cookies.get(STEAM_LOGIN_STATE_COOKIE)
+        if not state or not hmac.compare_digest(str(params.get("steam_state", "")), state):
+            raise dt.SteamProfileError("Steam sign-in state did not match the pending request")
+        base_url = _steam_openid_base_url()
+        expected_return_to = f"{base_url}?{urlencode({'steam_state': state})}"
+        account_id = dt.verify_steam_openid_response(params, expected_return_to)
+        cookie_manager.set(
+            STEAM_LOGIN_COOKIE,
+            _steam_login_cookie_value(account_id, secret),
+            key="steam-login-cookie-set",
+            expires_at=datetime.now(timezone.utc) + timedelta(seconds=STEAM_LOGIN_MAX_AGE),
+            secure=base_url.startswith("https://"),
+            same_site="lax",
+        )
+        st.session_state["player"] = str(account_id)
+        st.session_state["steam-login-account"] = account_id
+        st.session_state["steam-login-message"] = tx(language, "steam_login_success")
+    except (dt.SteamProfileError, ValueError) as error:
+        st.session_state["steam-login-message"] = tx(
+            language,
+            "steam_login_error",
+            error=_localized_error(error, language),
+        )
+        st.session_state["steam-login-error"] = True
+    finally:
+        st.session_state.pop("steam-login-state", None)
+        if STEAM_LOGIN_STATE_COOKIE in cookie_manager.cookies:
+            cookie_manager.delete(
+                STEAM_LOGIN_STATE_COOKIE,
+                key="steam-login-state-cookie-delete",
+            )
+        st.query_params.clear()
+    st.rerun()
+    return account_id
+
+
+def _steam_login_url(cookie_manager) -> str:
+    state = cookie_manager.cookies.get(STEAM_LOGIN_STATE_COOKIE)
+    if not state:
+        state = secrets.token_urlsafe(24)
+        cookie_manager.set(
+            STEAM_LOGIN_STATE_COOKIE,
+            state,
+            key="steam-login-state-cookie-set",
+            expires_at=datetime.now(timezone.utc) + timedelta(seconds=STEAM_LOGIN_STATE_MAX_AGE),
+            secure=_steam_openid_base_url().startswith("https://"),
+            same_site="lax",
+        )
+    base_url = _steam_openid_base_url()
+    parsed = urlsplit(base_url)
+    realm = urlunsplit((parsed.scheme, parsed.netloc, "/", "", ""))
+    return dt.steam_openid_login_url(
+        f"{base_url}?{urlencode({'steam_state': state})}",
+        realm,
+    )
+
+
 def render(conn) -> None:
     auto_sync_player = bool(st.session_state.pop("auto-sync-player", False))
     lugar_titulo = st.container()
-    language = "en" if st.session_state.get("language-choice", "ES") == "EN" else "es"
+    language = "en" if st.session_state.get("language-choice", "EN") == "EN" else "es"
     with lugar_titulo:
         izquierda, derecha = st.columns([3, 2], vertical_alignment="top")
         title_column, language_column = izquierda.columns([2.4, 1], vertical_alignment="top")
         title_slot = title_column.empty()
-        language_choice = language_column.selectbox(
+        language_choice = language_column.radio(
             tx(language, "language"),
-            ["ES", "EN"],
+            ["EN", "ES"],
             key="language-choice",
             help=tx(language, "language_help"),
             label_visibility="collapsed",
+            horizontal=True,
         )
         language = "en" if language_choice == "EN" else "es"
         featured_slot = derecha.empty()
-    with st.container(border=True):  # barra de controles, arriba de todo
-        c_jugador, c_sincronizar, c_periodo, c_heroes = st.columns(
-            [2.7, 1.25, 1.35, 2.3], vertical_alignment="bottom"
+    cookie_manager = None
+    login_secret = _steam_login_secret()
+    signed_in_account = None
+    if login_secret:
+        cookie_manager = stx.CookieManager(key="steam-login-cookie-manager")
+        signed_in_account = _steam_login_account(cookie_manager, language)
+        if signed_in_account is not None and not st.session_state.get("player"):
+            st.session_state["player"] = str(signed_in_account)
+
+    with st.container(border=True, key="player-browser"):
+        st.markdown(
+            f'<div class="player-browser-heading"><strong>{tx(language, "player_browser_title")}</strong>'
+            f'<span>{tx(language, "player_browser_hint")}</span></div>',
+            unsafe_allow_html=True,
         )
+        if login_secret and cookie_manager is not None:
+            login_col, signout_col = st.columns([1, 1], vertical_alignment="center")
+            if signed_in_account is None:
+                try:
+                    login_url = _steam_login_url(cookie_manager)
+                    login_col.link_button(
+                        tx(language, "steam_sign_in"),
+                        login_url,
+                        type="secondary",
+                        use_container_width=True,
+                    )
+                except ValueError as error:
+                    login_col.warning(_localized_error(error, language))
+            else:
+                login_col.caption(tx(language, "steam_signed_in"))
+                if signout_col.button(tx(language, "steam_sign_out"), key="steam-sign-out"):
+                    cookie_manager.delete(STEAM_LOGIN_COOKIE, key="steam-login-cookie-delete")
+                    st.session_state.pop("steam-login-account", None)
+                    st.session_state["player"] = ""
+                    st.rerun()
+        else:
+            login_col, setup_col = st.columns([1, 2], vertical_alignment="center")
+            login_col.button(
+                tx(language, "steam_sign_in"),
+                key="steam-login-unconfigured",
+                disabled=True,
+                help=tx(language, "steam_login_setup"),
+                use_container_width=True,
+            )
+            setup_col.caption(tx(language, "steam_login_setup"))
+        login_message = st.session_state.pop("steam-login-message", None)
+        if login_message:
+            if st.session_state.pop("steam-login-error", False):
+                st.error(login_message)
+            else:
+                st.success(login_message)
+        c_jugador, c_sincronizar = st.columns([3.5, 1.1], vertical_alignment="bottom")
         player = c_jugador.text_input(
             tx(language, "player_label"),
-            value="",
             key="player",
+            placeholder="kev1 or https://steamcommunity.com/id/kev1",
         )
         sincronizar = c_sincronizar.button(
             tx(language, "sync_now"),
             type="primary",
             disabled=not player.strip(),
+            use_container_width=True,
+            key="sync-player",
         )
-        period_days = c_periodo.selectbox(
-            tx(language, "period"),
-            [0, 7, 30, 90],
-            format_func=lambda days: tx(
-                language,
-                {0: "period_all", 7: "period_7", 30: "period_30", 90: "period_90"}[days],
-            ),
-            key="period-days",
-        )
-        period_key = {0: "period_all", 7: "period_7", 30: "period_30", 90: "period_90"}[period_days]
-        period_label = tx(language, period_key)
     avisos = st.container()  # resultado de la sincronización, justo debajo de la barra
     if sincronizar or auto_sync_player:
         try:
@@ -2058,13 +2315,16 @@ def render(conn) -> None:
 
     if not player.strip():
         title_slot.markdown(diseno.titulo_html(language=language), unsafe_allow_html=True)
-        st.info(tx(language, "enter_player"))
         return
     try:
-        account_id = dt.to_account_id(player)
+        account_id = dt.resolve_player_account_id(player)
     except ValueError:
         title_slot.markdown(diseno.titulo_html(language=language), unsafe_allow_html=True)
         st.error(tx(language, "invalid_player"))
+        return
+    except dt.SteamProfileError as error:
+        title_slot.markdown(diseno.titulo_html(language=language), unsafe_allow_html=True)
+        st.error(_localized_error(error, language))
         return
 
     try:
@@ -2075,7 +2335,8 @@ def render(conn) -> None:
     all_rows = dt.load_matches(conn, account_id)
     tracked_duration = sum(_number(row.get("duration_s")) or 0 for row in all_rows)
     hours_played = tracked_duration / 3600 if tracked_duration else None
-    rows = all_rows if period_days == 0 else dt.load_matches(conn, account_id, period_days)
+    rows = all_rows
+    period_label = tx(language, "period_all")
     if not rows:
         title_slot.markdown(
             diseno.titulo_html(
@@ -2090,14 +2351,6 @@ def render(conn) -> None:
         )
         st.info(tx(language, "no_matches", account_id=account_id))
         return
-    chosen = c_heroes.multiselect(
-        tx(language, "hero_filter"),
-        sorted({hero_label(r["hero_id"], names) for r in rows}),
-        placeholder=tx(language, "all_heroes"),
-        key="hero-filter",
-    )
-    if chosen:
-        rows = [r for r in rows if hero_label(r["hero_id"], names) in chosen]
     df = to_frame(rows, names)
     _encabezado(
         title_slot,
@@ -2131,14 +2384,18 @@ def render(conn) -> None:
         delta_color="off",
         delta_arrow="off",
     )
-    c4.metric(
-        tx(language, "streak"),
-        f"{n}{kind}" if kind else "-",
-        " ".join(s["form"]) or None,
-        delta_color="off",
-        delta_arrow="off",
-        help=tx(language, "last_ten"),
-    )
+    streak_state = "win" if kind == "W" else "loss" if kind == "L" else "neutral"
+    with c4.container(key=f"streak-metric-{streak_state}"):
+        st.metric(
+            tx(language, "streak"),
+            f"{n}{kind}" if kind else "-",
+            delta=None,
+            help=tx(language, "last_ten"),
+        )
+        st.markdown(
+            diseno.match_form_html(s["form"], language),
+            unsafe_allow_html=True,
+        )
     c5.metric(tx(language, "duration_avg"), dt.fmt_dur(s["avg_duration_s"]))
 
     tab_names = [
@@ -2314,6 +2571,7 @@ def render(conn) -> None:
                                 selected_hero,
                                 tx(language, "top_hero" if top_hero else "selected_hero"),
                                 feature_stats,
+                                selected_visuals.get("name_image_url"),
                             ),
                             unsafe_allow_html=True,
                         )
@@ -2400,10 +2658,46 @@ def render(conn) -> None:
 
     if tab_matches.open:
         with tab_matches:
+            with st.container(border=True, key="matches-filters"):
+                st.markdown(f"**{tx(language, 'matches_filters')}**")
+                filter_period, filter_heroes = st.columns([1, 2], vertical_alignment="bottom")
+                period_days = filter_period.selectbox(
+                    tx(language, "period"),
+                    [0, 7, 30, 90],
+                    format_func=lambda days: tx(
+                        language,
+                        {0: "period_all", 7: "period_7", 30: "period_30", 90: "period_90"}[days],
+                    ),
+                    key="period-days",
+                )
+                match_rows = rows if period_days == 0 else dt.load_matches(conn, account_id, period_days)
+                chosen_heroes = filter_heroes.multiselect(
+                    tx(language, "hero_filter"),
+                    sorted({hero_label(row["hero_id"], names) for row in rows}),
+                    placeholder=tx(language, "all_heroes"),
+                    key="hero-filter",
+                )
+                match_period_key = {
+                    0: "period_all",
+                    7: "period_7",
+                    30: "period_30",
+                    90: "period_90",
+                }[period_days]
+                st.caption(tx(language, match_period_key))
+            if chosen_heroes:
+                match_rows = [
+                    row
+                    for row in match_rows
+                    if hero_label(row["hero_id"], names) in chosen_heroes
+                ]
+            if not match_rows:
+                st.info(tx(language, "no_matches", account_id=account_id))
             page_size = 10
-            page_count = ceil(len(rows) / page_size)
+            page_count = ceil(len(match_rows) / page_size)
             page = 0
             if page_count > 1:
+                if st.session_state.get("match-page", 0) >= page_count:
+                    st.session_state["match-page"] = 0
                 page = st.selectbox(
                     tx(language, "page_matches"),
                     range(page_count),
@@ -2411,12 +2705,12 @@ def render(conn) -> None:
                         language,
                         "page_range",
                         start=value * page_size + 1,
-                        end=min((value + 1) * page_size, len(rows)),
+                        end=min((value + 1) * page_size, len(match_rows)),
                     ),
                     key="match-page",
                 )
             start = page * page_size
-            page_rows = rows[start : start + page_size]
+            page_rows = match_rows[start : start + page_size]
             match_ids = tuple(
                 int(row["match_id"])
                 for row in page_rows
@@ -2474,6 +2768,7 @@ def render(conn) -> None:
                     names,
                     language,
                     hero_visual.get("portrait_url") or wiki_hero_images.get(hero_name),
+                    hero_visual.get("name_image_url"),
                 )
 
     if tab_players.open:
@@ -2543,7 +2838,8 @@ def render(conn) -> None:
                 ))
             columns = st.columns(2)
             for column, key in zip(columns, ("teammates", "opponents")):
-                column.subheader(tx(language, key))
+                with column.container(key=f"players-side-heading-{key}"):
+                    st.subheader(tx(language, key))
                 players = []
                 for player in visible_by_side[key]:
                     profile, _ = profiles.get(player["account_id"], (None, True))

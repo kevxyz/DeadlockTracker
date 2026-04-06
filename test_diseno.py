@@ -71,6 +71,44 @@ def test_css_declara_las_variables_del_tema():
     assert "cdn.deadlock.wiki" not in ds.CSS
 
 
+def test_pestanas_tienen_mas_tamano_y_estados_visuales():
+    assert (
+        '[data-testid="stTabs"] [role="tablist"]{display:flex;gap:.55rem;'
+        in ds.CSS
+    )
+    assert (
+        '[data-testid="stTabs"] [role="tab"]{display:flex;align-items:center;'
+        'justify-content:center;min-height:3.6rem;'
+        'min-width:7rem;'
+        'flex:0 0 auto;'
+        'padding:.8rem 1.35rem!important;'
+        'border:1px solid rgba(239,222,191,.12);'
+        'border-radius:9px;'
+        'color:var(--crema-suave);'
+        'font-family:"Source Sans 3",system-ui,sans-serif;'
+        in ds.CSS
+    )
+    assert (
+        '[data-testid="stTabs"] [role="tab"] p{margin:0!important;'
+        'color:inherit!important;'
+        'font-size:clamp(1.3rem,1.65vw,1.5rem)!important;'
+        in ds.CSS
+    )
+    assert (
+        '[data-testid="stTabs"] [role="tab"][aria-selected="true"]'
+        '{background:linear-gradient('
+        in ds.CSS
+    )
+    assert '[data-testid="stTabs"] .react-aria-SelectionIndicator{display:none!important;}' in ds.CSS
+    assert "@media (max-width:760px)" in ds.CSS
+
+
+def test_busqueda_y_filtros_tienen_estilos_propios():
+    assert ".st-key-player-browser [data-testid=\"stVerticalBlockBorderWrapper\"]" in ds.CSS
+    assert ".player-browser-heading" in ds.CSS
+    assert ".st-key-matches-filters [data-testid=\"stVerticalBlockBorderWrapper\"]" in ds.CSS
+
+
 def test_slug_del_nombre_de_archivo():
     assert ds.slug("Lady Geist") == "lady-geist"
     assert ds.slug("Mo & Krill") == "mo-krill"
@@ -157,6 +195,21 @@ def test_hero_spotlight_can_prefer_wiki_art_and_keeps_motion_accessible():
     assert "@media (prefers-reduced-motion:reduce)" in ds.CSS
 
 
+def test_hero_spotlight_uses_wordmark_and_character_typography_effects():
+    url = "https://assets-bucket.deadlock-api.com/icons/kelvin.svg"
+    haze = ds.hero_spotlight_heading_html("Haze", "Top hero", "111 matches")
+    kelvin = ds.hero_spotlight_heading_html("Kelvin", "Top hero", "90 matches", url)
+
+    assert 'class="hero-spotlight-heading hero-spotlight-type-shadow"' in haze
+    assert 'class="hero-spotlight-wordmark">Haze</span>' in haze
+    assert 'hero-spotlight-type-ice"' in kelvin
+    assert f'class="hero-spotlight-wordmark" src="{url}" alt="Kelvin"' in kelvin
+    assert ".hero-spotlight-type-shadow .hero-spotlight-wordmark" in ds.CSS
+    assert ".hero-spotlight-type-ice .hero-spotlight-wordmark" in ds.CSS
+    assert "@keyframes hero-type-shadow" in ds.CSS and "@keyframes hero-type-ice" in ds.CSS
+    assert set(ds._acentos()).issubset(ds._TIPOGRAFIA_POR_HEROE)
+
+
 def test_fondo_de_portada_queda_atenuado_y_se_funde_al_fondo():
     assert "rgba(34,32,33,.82) 0%" in ds.CSS
     assert "rgba(34,32,33,.98) 80%" in ds.CSS
@@ -201,6 +254,7 @@ def test_match_cards_escape_labels_and_use_rank_and_compact_stats():
         "30:00",
         "MVP · API",
         hero_image_url="https://assets-bucket.deadlock-api.com/images/haze.webp",
+        hero_name_image_url="https://assets-bucket.deadlock-api.com/images/haze_name.svg",
     )
     player = ds.match_player_row_html(
         {
@@ -220,7 +274,27 @@ def test_match_cards_escape_labels_and_use_rank_and_compact_stats():
     assert "25k souls" in player and "12k DMG" in player
     assert "&lt;Hero&gt;" in player and "<Hero>" not in player
     assert 'src="https://assets-bucket.deadlock-api.com/images/haze.webp"' in header
+    assert 'src="https://assets-bucket.deadlock-api.com/images/haze_name.svg"' in header
+    assert 'class="partida-cabecera-wordmark" src="https://assets-bucket.deadlock-api.com/images/haze_name.svg"' in header
+    assert 'alt="&lt;Haze&gt;" loading="lazy" decoding="async"></h3>' in header
     assert 'alt="&lt;Haze&gt;"' in header
+    assert "partida-cabecera resultado-victoria" in header
+    assert ".partida-cabecera-heroe{display:block;width:5rem;height:5rem;flex:0 0 5rem;" in ds.CSS
+    assert ".partida-cabecera-wordmark{display:block;width:auto;height:clamp(2.1rem,3.6vw,3rem);" in ds.CSS
+    assert ".partida-resultado.victoria{background:#176c3d" in ds.CSS
+    assert ".partida-resultado.derrota{background:#a32f3b" in ds.CSS
+    assert ".partida-cabecera.resultado-victoria{background:linear-gradient(" in ds.CSS
+    assert ".partida-cabecera.resultado-derrota{background:linear-gradient(" in ds.CSS
+    assert 'aria-expanded="false"' in header
+    assert "partida-toggle-icon" not in header
+
+    expanded_header = ds.match_header_html(
+        "Loss", "Haze", "Ranked", "2026-01-01", "30:00", None, expanded=True,
+    )
+    assert 'aria-expanded="true"' in expanded_header
+    assert "partida-cabecera expandida" in expanded_header
+    assert "partida-toggle-icon" not in expanded_header
+    assert "resultado-derrota" in expanded_header
 
     unsafe_header = ds.match_header_html(
         "Win",
@@ -233,6 +307,32 @@ def test_match_cards_escape_labels_and_use_rank_and_compact_stats():
     )
     assert "attacker.test" not in unsafe_header
     assert "partida-cabecera-heroe-fallback" in unsafe_header
+
+
+def test_forma_de_partidas_usa_chips_wl_con_alta_contraste_y_texto_accesible():
+    html_ = ds.match_form_html("WLX", language="en")
+
+    assert 'aria-label="Recent match results"' in html_
+    assert 'class="racha-resultado victoria" role="listitem" aria-label="Win">W</span>' in html_
+    assert 'class="racha-resultado derrota" role="listitem" aria-label="Loss">L</span>' in html_
+    assert 'class="racha-resultado desconocido" role="listitem" aria-label="X">X</span>' in html_
+    assert ".racha-resultado.victoria{background:#234e38" in ds.CSS
+    assert ".racha-resultado.derrota{background:#702e34" in ds.CSS
+    assert ".st-key-streak-metric-win [data-testid=\"stMetricValue\"]{color:#a7e8ba;}" in ds.CSS
+    assert ".st-key-streak-metric-loss [data-testid=\"stMetricValue\"]{color:#ffaaa1;}" in ds.CSS
+    assert '[class*="st-key-match-toggle-position-"]{position:absolute!important;inset:0;' in ds.CSS
+    assert (
+        '[class*="st-key-match-toggle-position-"]>[data-testid="stElementContainer"]'
+        '{position:absolute!important;inset:0;width:100%;height:100%;}'
+    ) in ds.CSS
+    assert (
+        '[class*="st-key-match-toggle-position-"] [data-testid="stButton"] button::after'
+        '{content:"+";position:absolute;top:50%;'
+    ) in ds.CSS
+    assert (
+        '[class*="st-key-match-card-open-"] [class*="st-key-match-toggle-position-"]'
+        ' [data-testid="stButton"] button::after{content:"−";}'
+    ) in ds.CSS
 
 
 def test_player_encounter_card_shows_rank_picture_title_and_percentile():
@@ -324,6 +424,8 @@ def test_english_match_cards_use_english_results_and_ordinal_placement():
     )
     assert "partida-resultado victoria" in header and ">Win</span>" in header
     assert "4th" in player and "est." not in player
+    assert ".partida-resultado.derrota{background:#a32f3b" in ds.CSS
+    assert ".partida-resultado.victoria{background:#176c3d" in ds.CSS
 
 
 def test_match_player_rows_show_escaped_steam_and_hero_identity():
@@ -364,8 +466,26 @@ def test_match_player_rows_show_escaped_steam_and_hero_identity():
 
 
 def test_match_team_html_marks_the_winning_faction():
-    team = ds.match_team_html("The Hidden King", [], "Won")
-    assert "<h4>The Hidden King<span class=\"partida-equipo-ganador\">Won</span></h4>" in team
+    team = ds.match_team_html(
+        "The Hidden King", [], "Won", team_key="hidden-king"
+    )
+    assert 'class="partida-equipo partida-equipo-hidden-king"' in team
+    assert 'src="https://cdn.deadlock.wiki/Hidden_King_name.png"' in team
+    assert 'alt="The Hidden King"' in team
+    assert '<span class="partida-equipo-ganador">Won</span>' in team
+
+    archmother = ds.match_team_html(
+        "The Archmother", [], team_key="archmother"
+    )
+    assert 'class="partida-equipo partida-equipo-archmother"' in archmother
+    assert 'src="https://cdn.deadlock.wiki/Archmother_name.png"' in archmother
+
+    fallback = ds.match_team_html("Unknown team", [], team_key="unknown")
+    assert "<h4>Unknown team</h4>" in fallback
+    assert "partida-equipo-unknown" not in fallback
+    assert "[class*=\"st-key-match-roster-\"]" in ds.CSS
+    assert "rgba(222,159,74,.17)" in ds.CSS and "rgba(82,142,218,.17)" in ds.CSS
+    assert "font-size:.9rem;transition:background-color" in ds.CSS
 
 
 def test_match_stats_html_escapes_values():
@@ -443,6 +563,12 @@ def test_player_encounter_cards_escape_names_and_show_record():
     assert "Gold" in cards and "3–1 · 75.0%" in cards and "4 partidas" in cards
     assert "jugador-encontrado rival" in cards and "Último héroe" in cards and "Haze" in cards
     assert "avatars.steamstatic.com/player.jpg" in cards and "images/haze.webp" in cards
+    assert (
+        ".jugador-encontrado.rival{border-color:rgba(255,143,133,.48);"
+        "border-left:6px solid #ff7b73;"
+    ) in ds.CSS
+    assert ".jugador-encontrado.rival .jugador-encontrado-identidad strong{color:#ffd4d0;}" in ds.CSS
+    assert ".st-key-players-side-heading-opponents h3{color:#ffaaa3!important;" in ds.CSS
     unsafe = ds.player_encounter_html({
         "account_id": 124,
         "avatar_url": "https://attacker.example/avatar.png",

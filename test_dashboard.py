@@ -68,8 +68,10 @@ def test_match_header_adapter_handles_current_and_legacy_renderer(monkeypatch):
     header = dbd._match_header_html(
         *args,
         "https://assets-bucket.deadlock-api.com/images/haze.webp",
+        hero_name_image_url="https://assets-bucket.deadlock-api.com/images/haze_name.svg",
     )
     assert "haze.webp" in header
+    assert "haze_name.svg" in header
 
     def legacy_renderer(result, hero_name, queue, started_at, duration, placement):
         return f"{result}: {hero_name}"
@@ -638,6 +640,9 @@ def db_path(tmp_path, monkeypatch):
     path = str(tmp_path / "app.db")
     monkeypatch.setenv("DEADLOCK_DB", path)
     monkeypatch.delenv("STEAM_API_KEY", raising=False)
+    monkeypatch.delenv("STEAM_LOGIN_SECRET", raising=False)
+    monkeypatch.delenv("STEAM_OPENID_RETURN_URL", raising=False)
+    monkeypatch.setattr(dbd, "_steam_login_secret", lambda: "")
     for cached in (
         dbd._steam_profile,
         dbd._cached_steam_api_profiles,
@@ -672,8 +677,9 @@ def seed(path, history):
     conn.close()
 
 
-def run_app(player=None):
+def run_app(player=None, language="ES"):
     app = AppTest.from_file(APP, default_timeout=60)
+    app.session_state["language-choice"] = language
     if player is not None:
         app.session_state["player"] = str(player)
     return app.run()
@@ -692,6 +698,19 @@ def open_tab(at, index):
     return at.run()
 
 
+def test_signed_steam_cookie_rejects_tampering_and_expiration():
+    secret = "test-secret-value-that-is-at-least-32-characters"
+    cookie = dbd._steam_login_cookie_value(ACC, secret, now=100)
+
+    assert dbd._account_id_from_steam_cookie(cookie, secret, now=101) == ACC
+    assert dbd._account_id_from_steam_cookie(cookie + "x", secret, now=101) is None
+    assert dbd._account_id_from_steam_cookie(
+        cookie,
+        secret,
+        now=100 + dbd.STEAM_LOGIN_MAX_AGE,
+    ) is None
+
+
 def test_app_shows_kpis_for_synced_player(db_path):
     seed(db_path, HISTORY)
     at = run_app(ACC)
@@ -701,6 +720,16 @@ def test_app_shows_kpis_for_synced_player(db_path):
     }.items() <= metrics(at).items()
     assert [t.label for t in at.tabs] == ["Evolución", "Actividad", "Héroes", "Partidas", "Jugadores"]
     assert at.tabs[0].info  # con 3 partidas: "Hacen falta al menos 5 partidas"
+
+
+def test_app_defaults_to_english_with_click_only_language_control(db_path):
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    assert at.radio[0].key == "language-choice"
+    assert at.radio[0].value == "EN"
+    assert at.text_input[0].label == "SteamID64, account ID, or Steam vanity name"
+    steam_button = next(button for button in at.button if button.key == "steam-login-unconfigured")
+    assert steam_button.disabled
 
 
 def test_app_shows_steam_profile_card(db_path):
@@ -725,9 +754,8 @@ def test_app_english_toggle_translates_every_tab(db_path):
     ]
     seed(db_path, hist)
     at = run_app(ACC)
-    language_box = next(widget for widget in at.selectbox if widget.key == "language-choice")
-    assert at.selectbox[0].key == "language-choice"
-    language_box.select("EN").run()
+    language_box = next(widget for widget in at.radio if widget.key == "language-choice")
+    language_box.set_value("EN").run()
     assert not at.exception
     assert [tab.label for tab in at.tabs] == ["Trends", "Activity", "Heroes", "Matches", "Players"]
     assert {metric.label for metric in at.metric} >= {
@@ -751,8 +779,16 @@ def test_app_english_toggle_translates_every_tab(db_path):
         for button in at.tabs[2].button
     )
     open_tab(at, 3)
+    match_toggle = next(
+        button for button in at.tabs[3].button if button.key.startswith("match-toggle-")
+    )
+    at = match_toggle.click().run()
     assert any("The API supplies official placements" in caption.value for caption in at.tabs[3].caption)
-    assert any(expander.label == "Coaching · what to review" for expander in at.tabs[3].get("expander"))
+    assert any(
+        heading.value == "Coaching · what to review"
+        for heading in at.tabs[3].get("subheader")
+    )
+    assert not at.tabs[3].get("expander")
     open_tab(at, 4)
     assert any("Click a player's name" in caption.value for caption in at.tabs[4].caption)
 
@@ -779,10 +815,12 @@ def test_app_shows_visual_hero_selector_with_win_rate(db_path, monkeypatch):
         lambda _fetch: {
             1: {
                 "portrait_url": "https://assets-bucket.deadlock-api.com/images/haze.webp",
+                "name_image_url": "https://assets-bucket.deadlock-api.com/images/haze_name.svg",
                 "gloat_portrait_url": "https://assets-bucket.deadlock-api.com/images/haze_gloat.webp",
             },
             2: {
                 "portrait_url": "https://assets-bucket.deadlock-api.com/images/abrams.webp",
+                "name_image_url": "https://assets-bucket.deadlock-api.com/images/abrams_name.svg",
                 "critical_portrait_url": "https://assets-bucket.deadlock-api.com/images/abrams_critical.webp",
             },
         },
@@ -796,6 +834,7 @@ def test_app_shows_visual_hero_selector_with_win_rate(db_path, monkeypatch):
     assert "haze_gloat.webp" in art and "Arte de killstreak" not in art
     assert "selector-heroe-arte killstreak" in art
     assert "seleccionado hero-haze" in art
+    assert "haze_name.svg" in art and "hero-spotlight-type-shadow" in art
     markdown = [element.value for element in at.tabs[2].markdown]
     assert next(i for i, value in enumerate(markdown) if "hero-spotlight-visual" in value) < next(
         i for i, value in enumerate(markdown) if "selector-heroe-arte" in value
@@ -939,8 +978,14 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
         dt,
         "fetch_hero_visuals",
         lambda _fetch: {
-            1: {"portrait_url": "https://assets-bucket.deadlock-api.com/images/haze.webp"},
-            2: {"portrait_url": "https://assets-bucket.deadlock-api.com/images/abrams.webp"},
+            1: {
+                "portrait_url": "https://assets-bucket.deadlock-api.com/images/haze.webp",
+                "name_image_url": "https://assets-bucket.deadlock-api.com/images/haze_name.svg",
+            },
+            2: {
+                "portrait_url": "https://assets-bucket.deadlock-api.com/images/abrams.webp",
+                "name_image_url": "https://assets-bucket.deadlock-api.com/images/abrams_name.svg",
+            },
         },
     )
     monkeypatch.setattr(
@@ -956,39 +1001,52 @@ def test_app_renders_match_queue_mvp_and_roster(db_path, monkeypatch):
     at = run_app(ACC)
     open_tab(at, 3)
     assert not at.exception
-    match_content = "\n".join(
+    collapsed_content = "\n".join(
         markdown.value for markdown in at.tabs[3].markdown
     )
-    assert "Clasificatoria" in match_content and "MVP" in match_content
-    assert "partida-cabecera-heroe" in match_content and "images/haze.webp" in match_content
+    assert "Clasificatoria" in collapsed_content
+    assert "partida-cabecera-heroe" in collapsed_content and "images/haze.webp" in collapsed_content
+    assert "partida-cabecera-wordmark" in collapsed_content and "images/haze_name.svg" in collapsed_content
+    assert "MVP oficial: Haze" not in collapsed_content
+    match_toggle = next(
+        button for button in at.tabs[3].button if button.key == "match-toggle-900103"
+    )
+    at = match_toggle.click().run()
+    assert not at.exception
+    match_content = "\n".join(markdown.value for markdown in at.tabs[3].markdown)
     assert "MVP oficial: Haze" in match_content and "SVP estimado: Abrams" in match_content
     assert "Daño a héroes" in match_content and "20,000" in match_content
-    assert any(expander.label == "Coaching · qué revisar" for expander in at.tabs[3].get("expander"))
-    assert any(expander.label == "Desglose de jugadores" for expander in at.tabs[3].get("expander"))
-    at.session_state["match-roster-900103"] = True
-    at.run()
-    assert not at.exception
+    assert not at.tabs[3].get("expander")
     roster_content = "\n".join(markdown.value for markdown in at.tabs[3].markdown)
     assert "Hidden King" in roster_content and "Archmother" in roster_content
     assert "Ganó" in roster_content and "Equipo ganador" not in roster_content
     assert f"Steam Player {ACC}" in roster_content
     assert f"https://steamstatic.com/avatar-{ACC}.jpg" in roster_content
     assert "images/haze.webp" in roster_content and "images/abrams.webp" in roster_content
+    assert "Hidden_King_name.png" in roster_content and "Archmother_name.png" in roster_content
     assert "partida-jugador-rank" in roster_content and "Mystic II" in roster_content
     assert "es-mvp" in roster_content and ">MVP</span>" in roster_content
     assert "es-svp" in roster_content and ">SVP</span>" in roster_content
-    language_box = next(widget for widget in at.selectbox if widget.key == "language-choice")
-    at = language_box.select("EN").run()
+    toggle = next(
+        button for button in at.tabs[3].button if button.key == "match-toggle-900103"
+    )
+    at = toggle.click().run()
+    collapsed_content = "\n".join(markdown.value for markdown in at.tabs[3].markdown)
+    assert not at.exception and "MVP oficial: Haze" not in collapsed_content
+    assert "Hidden King" not in collapsed_content
+    toggle = next(
+        button for button in at.tabs[3].button if button.key == "match-toggle-900103"
+    )
+    at = toggle.click().run()
+    assert not at.exception
+    language_box = next(widget for widget in at.radio if widget.key == "language-choice")
+    at = language_box.set_value("EN").run()
     at = open_tab(at, 3)
-    at.session_state["match-roster-900103"] = True
-    at.run()
     english_roster_content = "\n".join(markdown.value for markdown in at.tabs[3].markdown)
     assert "The Hidden King" in english_roster_content
     assert "The Archmother" in english_roster_content
     assert '<span class="partida-equipo-ganador">Won</span>' in english_roster_content
     at = open_tab(at, 3)
-    at.session_state["match-roster-900103"] = True
-    at.run()
     svp_button = next(
         button
         for button in at.tabs[3].button
@@ -1120,7 +1178,7 @@ def test_clicking_encountered_player_loads_their_dashboard(db_path, monkeypatch)
     conn.close()
 
 
-def test_laning_data_is_fetched_only_after_request(db_path, monkeypatch):
+def test_laning_data_is_fetched_only_after_match_expand(db_path, monkeypatch):
     seed(db_path, HISTORY)
     calls = []
 
@@ -1156,10 +1214,10 @@ def test_laning_data_is_fetched_only_after_request(db_path, monkeypatch):
     at = run_app(ACC)
     open_tab(at, 3)
     assert not at.exception and calls == []
-    lane_button = next(
-        button for button in at.tabs[3].button if button.label == "Analizar fase de líneas"
+    match_toggle = next(
+        button for button in at.tabs[3].button if button.key.startswith("match-toggle-")
     )
-    lane_button.click().run()
+    match_toggle.click().run()
     assert not at.exception and len(calls) == 1
     assert any(metric.label == "Net worth" and metric.value == "1,000" for metric in at.tabs[3].metric)
     assert any("Muestra a los 3:00" in caption.value for caption in at.tabs[3].caption)
@@ -1182,10 +1240,10 @@ def test_laning_404_is_reported_as_missing_data_and_cached_in_session(db_path, m
 
     monkeypatch.setattr(dt, "fetch_match_details", fetch_details)
     at = open_tab(run_app(ACC), 3)
-    lane_button = next(
-        button for button in at.tabs[3].button if button.label == "Analizar fase de líneas"
+    match_toggle = next(
+        button for button in at.tabs[3].button if button.key.startswith("match-toggle-")
     )
-    at = lane_button.click().run()
+    at = match_toggle.click().run()
 
     assert not at.exception and len(calls) == 1
     assert any("La API no tiene datos de evolución" in info.value for info in at.tabs[3].info)
@@ -1201,24 +1259,50 @@ def test_app_without_player_asks_for_one(db_path):
     at = run_app()
     assert not at.exception
     assert player_box(at).value == ""
-    assert "SteamID64" in at.info[0].value
+    assert any("SteamID64" in markdown.value for markdown in at.markdown)
 
 
 def test_app_rejects_unrecognized_player(db_path):
     at = run_app()
-    player_box(at).input("gaben").run()
+    player_box(at).input("https://example.com/id/gaben").run()
     assert not at.exception and "no reconocido" in at.error[0].value
+
+
+def test_app_accepts_steam_vanity_profile_input(db_path, monkeypatch):
+    seed(db_path, HISTORY)
+    resolved = []
+
+    def resolve(value):
+        resolved.append(value)
+        return ACC
+
+    monkeypatch.setattr(dt, "resolve_player_account_id", resolve)
+    at = run_app()
+    player_box(at).input("kev1").run()
+
+    assert not at.exception
+    assert resolved == ["kev1"]
+    assert metrics(at)["Partidas"] == "3"
 
 
 def test_app_filters_by_hero_and_period(db_path):
     seed(db_path, HISTORY)
-    at = run_app(ACC)
-    at.multiselect[0].select("Haze").run()
-    assert metrics(at)["Partidas"] == "2"
-    at.multiselect[0].unselect("Haze").run()
+    at = open_tab(run_app(ACC), 3)
+    hero_filter = next(widget for widget in at.multiselect if widget.key == "hero-filter")
+    hero_filter.select("Haze").run()
+    assert metrics(at)["Partidas"] == "3"
+    match_cards = [
+        markdown.value
+        for markdown in at.tabs[3].markdown
+        if "partida-cabecera-heroe" in markdown.value
+    ]
+    assert len(match_cards) == 2
+    hero_filter = next(widget for widget in at.multiselect if widget.key == "hero-filter")
+    hero_filter.unselect("Haze").run()
     period_box = next(widget for widget in at.selectbox if widget.key == "period-days")
     period_box.select(7).run()  # los datos de prueba son viejos
-    assert not at.exception and "No hay partidas" in at.info[0].value
+    assert not at.exception and metrics(at)["Partidas"] == "3"
+    assert any("No hay partidas" in info.value for info in at.tabs[3].info)
 
 
 def test_app_sync_button_loads_matches(db_path, monkeypatch):
@@ -1229,7 +1313,7 @@ def test_app_sync_button_loads_matches(db_path, monkeypatch):
     at = run_app()
     player_box(at).input(str(ACC)).run()
     assert "No hay partidas" in at.info[0].value
-    at.button[0].click().run()
+    next(button for button in at.button if button.key == "sync-player").click().run()
     assert not at.exception
     assert "3 nuevas" in at.success[0].value
     assert metrics(at)["Partidas"] == "3"
@@ -1242,7 +1326,7 @@ def test_app_sync_error_is_shown_not_raised(db_path, monkeypatch):
     monkeypatch.setattr(dt, "http_get_json", api)
     at = run_app()
     player_box(at).input(str(ACC)).run()
-    at.button[0].click().run()
+    next(button for button in at.button if button.key == "sync-player").click().run()
     assert not at.exception and "403" in at.error[0].value
 
 
