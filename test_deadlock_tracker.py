@@ -1,6 +1,6 @@
 """Tests offline (pytest). Correr con: python -m pytest -q"""
-import json
 import io
+import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
