@@ -1136,18 +1136,30 @@ def _render_laning_section(row: dict, match: dict, account_id: int, language: st
         )
 
     signals = []
-    if medians["net_worth"] is not None and values["net_worth"] is not None:
-        if values["net_worth"] < medians["net_worth"]:
-            signals.append(tx(language, "lane_behind_economy"))
-    if medians["deaths"] is not None and values["deaths"] is not None:
-        if values["deaths"] > medians["deaths"]:
-            signals.append(tx(language, "lane_deaths_above"))
-    if medians["damage"] is not None and values["damage"] is not None:
-        if values["damage"] < medians["damage"]:
-            signals.append(tx(language, "lane_damage_below"))
-    if medians["creep_kills"] is not None and values["creep_kills"] is not None:
-        if values["creep_kills"] < medians["creep_kills"]:
-            signals.append(tx(language, "lane_farm_below"))
+    if (
+        medians["net_worth"] is not None
+        and values["net_worth"] is not None
+        and values["net_worth"] < medians["net_worth"]
+    ):
+        signals.append(tx(language, "lane_behind_economy"))
+    if (
+        medians["deaths"] is not None
+        and values["deaths"] is not None
+        and values["deaths"] > medians["deaths"]
+    ):
+        signals.append(tx(language, "lane_deaths_above"))
+    if (
+        medians["damage"] is not None
+        and values["damage"] is not None
+        and values["damage"] < medians["damage"]
+    ):
+        signals.append(tx(language, "lane_damage_below"))
+    if (
+        medians["creep_kills"] is not None
+        and values["creep_kills"] is not None
+        and values["creep_kills"] < medians["creep_kills"]
+    ):
+        signals.append(tx(language, "lane_farm_below"))
     if signals:
         for signal in signals:
             st.markdown(f"- {signal}")
