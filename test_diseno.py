@@ -517,25 +517,24 @@ def test_una_partida_usa_el_singular_y_puede_usar_retrato_remoto():
 
 def test_tarjeta_perfil_escapa_nombre_y_muestra_avatar():
     perfil = ds.perfil_jugador_html(
-        22202,
-        "todo el historial",
         {"name": "<Test Player>", "avatar_url": "https://avatars.steamstatic.com/test.jpg"},
         False,
+        playing_since="enero de 2026",
     )
-    assert "<img class=\"perfil-avatar\"" in perfil and "Steam ID 22202" in perfil
+    assert "<img class=\"perfil-avatar\"" in perfil
+    assert "Jugando desde enero de 2026" in perfil
+    assert "Steam ID" not in perfil and "todo el historial" not in perfil
     assert "&lt;Test Player&gt;" in perfil and "<Test Player>" not in perfil
 
 
 def test_tarjeta_perfil_muestra_fallback_si_steam_no_responde():
-    perfil = ds.perfil_jugador_html(22202, "últimos 7 días", None, True)
+    perfil = ds.perfil_jugador_html(None, True)
     assert "perfil-avatar-placeholder" in perfil and "Perfil privado o no disponible" in perfil
-    assert "Steam ID 22202" in perfil
+    assert "perfil-meta" not in perfil
 
 
 def test_tarjeta_perfil_muestra_horas_de_partidas_guardadas_con_aviso():
     perfil = ds.perfil_jugador_html(
-        22202,
-        "todo el historial",
         None,
         False,
         hours_played=12.5,
@@ -582,9 +581,13 @@ def test_titulo_lleva_tracker_y_detalle_opcional():
     assert "Tracker de partidas" in titulo and "Jugador 1, todo el historial" in titulo
     assert "encabezado-detalle" not in ds.titulo_html()
     assert ds.ENCABEZADO.is_file() and ds.ENCABEZADO.read_bytes()[8:12] == b"WEBP"
+    assert ds.TITULO.is_file() and ds.TITULO.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     assert '<h1 class="solo-lector">Deadlock tracker</h1>' in titulo
     assert "<img" not in titulo
     assert '[data-testid="stMain"]::before{' in ds.CSS and "mask-image:linear-gradient" in ds.CSS
+    assert ".st-key-brand-title{width:min(52vw,620px);max-width:none;margin:.55rem 0 0;}" in ds.CSS
+    assert "border-radius:0;box-shadow:none;" in ds.CSS
+    assert "@media(max-width:760px){.st-key-brand-title{width:min(90vw,440px);margin:.45rem 0 0;}}" in ds.CSS
 
 
 def test_fondo_con_degrade_y_texto_legible():

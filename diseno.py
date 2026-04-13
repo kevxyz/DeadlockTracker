@@ -25,6 +25,7 @@ from urllib.parse import urlparse
 CARPETA_HEROES = Path(__file__).resolve().parent / "assets" / "heroes"
 CARPETA_FUENTES = Path(__file__).resolve().parent / "assets" / "fonts"
 ENCABEZADO = Path(__file__).resolve().parent / "assets" / "encabezado.webp"  # la portada de Deadlock, a todo el ancho
+TITULO = Path(__file__).resolve().parent / "assets" / "title.png"
 
 # Tonos del juego (los cinco de la paleta de referencia).
 FONDO = "#222021"        # página y gráficos
@@ -160,6 +161,10 @@ _REGLAS = [
     ':focus-visible{outline:2px solid var(--crema);outline-offset:2px;}',
     # Encabezado de la página
     # La portada va en el fondo global; «Tracker de partidas» queda en el encabezado
+    '.st-key-brand-title{width:min(52vw,620px);max-width:none;margin:.55rem 0 0;}',
+    '.st-key-brand-title [data-testid="stImage"]{width:100%;margin:0;}',
+    '.st-key-brand-title [data-testid="stImage"] img{display:block;width:100%!important;height:auto!important;border-radius:0;box-shadow:none;}',
+    '@media(max-width:760px){.st-key-brand-title{width:min(90vw,440px);margin:.45rem 0 0;}}',
     '.solo-lector{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}',
     f'.marca-tracker{{margin:1rem 0 0;font-family:{FUENTE_TITULO};font-size:2.1rem;font-weight:700;line-height:1;letter-spacing:.02em;color:var(--crema);}}',
     '.encabezado-detalle{margin:1.3rem 0 0;padding-left:.9rem;border-left:3px solid var(--salvia);color:var(--crema-suave);font-size:1.05rem;font-variant-numeric:tabular-nums;max-width:40ch;}',
@@ -560,12 +565,11 @@ def _arte(
 
 
 def perfil_jugador_html(
-    account_id: int,
-    periodo: str,
     profile: dict | None,
     unavailable: bool,
     language: str = "es",
     hours_played: float | None = None,
+    playing_since: str | None = None,
 ) -> str:
     """Tarjeta compacta de perfil, con inicial y aviso si el perfil público no carga."""
     nombre = str(profile.get("name") or "") if profile else ""
@@ -590,10 +594,16 @@ def perfil_jugador_html(
         if hours_played is not None
         else ""
     )
+    playing_since_label = "Playing since" if language == "en" else "Jugando desde"
+    playing_since_html = (
+        f'<span class="perfil-meta">{playing_since_label} {_e(playing_since)}</span>'
+        if playing_since
+        else ""
+    )
     return (
         f'<section class="perfil-jugador">{avatar}<div class="perfil-datos">'
         f'<div class="perfil-nombre-row"><strong class="perfil-nombre">{_e(nombre)}</strong>{hours}</div>'
-        f'<span class="perfil-meta">Steam ID {account_id} &middot; {_e(periodo)}</span>{estado}'
+        f'{playing_since_html}{estado}'
         f'</div></section>'
     )
 
@@ -614,12 +624,11 @@ def titulo_html(
         parrafo = f'<p class="encabezado-detalle">{_e(detalle)}</p>' if detalle else ""
     else:
         marca += perfil_jugador_html(
-            account_id,
-            detalle or "",
             profile,
             unavailable,
             language,
             hours_played,
+            detalle,
         )
         parrafo = ""
     return f'<div class="encabezado-titulo">{marca}{parrafo}</div>'

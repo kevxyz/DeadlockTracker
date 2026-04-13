@@ -1580,10 +1580,30 @@ def _common_items(rows: list, account_id: int, selected_hero_id: int) -> dict[in
     return common_items_by_hero(hero_rows, metadata, _cached_shop_item_catalog(), account_id)
 
 
+def _playing_since_label(rows: list, language: str) -> str | None:
+    timestamps = [
+        int(start_time)
+        for row in rows
+        if (start_time := _number(row.get("start_time"))) is not None and start_time > 0
+    ]
+    if not timestamps:
+        return None
+    first_match = datetime.fromtimestamp(min(timestamps))
+    months = (
+        ("January", "February", "March", "April", "May", "June", "July", "August",
+         "September", "October", "November", "December")
+        if language == "en"
+        else ("enero", "febrero", "marzo", "abril", "mayo", "junio",
+              "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+    )
+    month = months[first_match.month - 1]
+    return f"{month} {first_match.year}" if language == "en" else f"{month} de {first_match.year}"
+
+
 def _encabezado(
     title_slot,
     featured_slot,
-    periodo: str,
+    playing_since: str | None,
     account_id: int,
     profile: dict | None,
     profile_unavailable: bool,
@@ -1597,7 +1617,7 @@ def _encabezado(
     top = hero_frame(rows, names)
     title_slot.markdown(
         diseno.titulo_html(
-            periodo,
+            playing_since,
             account_id,
             profile,
             profile_unavailable,
@@ -2230,6 +2250,8 @@ def render(conn) -> None:
         izquierda, derecha = st.columns([3, 2], vertical_alignment="top")
         title_column, language_column = izquierda.columns([2.4, 1], vertical_alignment="top")
         title_slot = title_column.empty()
+        with title_column.container(key="brand-title"):
+            st.image(str(diseno.TITULO), width="stretch")
         language_choice = language_column.radio(
             tx(language, "language"),
             ["EN", "ES"],
@@ -2335,12 +2357,13 @@ def render(conn) -> None:
     all_rows = dt.load_matches(conn, account_id)
     tracked_duration = sum(_number(row.get("duration_s")) or 0 for row in all_rows)
     hours_played = tracked_duration / 3600 if tracked_duration else None
+    playing_since = _playing_since_label(all_rows, language)
     rows = all_rows
     period_label = tx(language, "period_all")
     if not rows:
         title_slot.markdown(
             diseno.titulo_html(
-                period_label,
+                playing_since,
                 account_id,
                 profile,
                 profile_unavailable,
@@ -2355,7 +2378,7 @@ def render(conn) -> None:
     _encabezado(
         title_slot,
         featured_slot,
-        period_label,
+        playing_since,
         account_id,
         profile,
         profile_unavailable,
