@@ -723,6 +723,46 @@ def test_signed_steam_cookie_rejects_tampering_and_expiration():
     ) is None
 
 
+def test_steam_login_url_waits_for_browser_state_cookie(monkeypatch):
+    class CookieManager:
+        def __init__(self, cookies):
+            self.cookies = dict(cookies)
+
+        def set(self, cookie, value, **_kwargs):
+            self.cookies[cookie] = value
+
+    monkeypatch.setattr(dbd, "_steam_openid_base_url", lambda: "https://deadlocktracker.streamlit.app/")
+    monkeypatch.setattr(dt, "steam_openid_login_url", lambda return_to, _realm: return_to)
+    manager = CookieManager({})
+
+    assert dbd._steam_login_url(manager) is None
+    state = manager.cookies[dbd.STEAM_LOGIN_STATE_COOKIE]
+    confirmed_manager = CookieManager({dbd.STEAM_LOGIN_STATE_COOKIE: state})
+
+    assert dbd._steam_login_url(confirmed_manager).endswith(f"steam_state={state}")
+
+
+def test_app_disables_steam_login_until_state_cookie_is_confirmed(db_path, monkeypatch):
+    class CookieManager:
+        def __init__(self, key):
+            self.cookies = {}
+
+        def get_all(self):
+            return self.cookies
+
+        def set(self, cookie, value, **_kwargs):
+            self.cookies[cookie] = value
+
+    monkeypatch.setenv("STEAM_LOGIN_SECRET", "s" * 32)
+    monkeypatch.setattr(dbd.stx, "CookieManager", CookieManager)
+
+    at = run_app()
+
+    assert not at.exception
+    button = next(button for button in at.button if button.key == "steam-login-preparing")
+    assert button.disabled
+
+
 def test_app_shows_kpis_for_synced_player(db_path):
     seed(db_path, HISTORY)
     at = run_app(ACC)
