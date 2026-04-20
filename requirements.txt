@@ -1,3 +1,4 @@
 streamlit>=1.55  # st.tabs on_change and .open support lazy page rendering
 extra-streamlit-components  # persistent, signed Steam account cookie
 # tests: pip install pytest
+# bloquea versiones con: pip freeze > requirements.txt
