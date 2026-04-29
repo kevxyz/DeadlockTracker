@@ -22,6 +22,7 @@ from functools import cache
 from pathlib import Path
 from urllib.parse import urlparse
 
+# carpeta con los renders ya preparados de cada héroe
 CARPETA_HEROES = Path(__file__).resolve().parent / "assets" / "heroes"
 CARPETA_FUENTES = Path(__file__).resolve().parent / "assets" / "fonts"
 ENCABEZADO = (
