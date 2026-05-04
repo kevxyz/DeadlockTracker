@@ -25,20 +25,24 @@ from urllib.parse import urlparse
 CARPETA_HEROES = Path(__file__).resolve().parent / "assets" / "heroes"
 CARPETA_FUENTES = Path(__file__).resolve().parent / "assets" / "fonts"
 ENCABEZADO = Path(__file__).resolve().parent / "assets" / "encabezado.webp"  # la portada de Deadlock, a todo el ancho
+ENCABEZADO_SIN_TEXTO = (
+    Path(__file__).resolve().parent / "assets" / "encabezado-sin-deadlock.webp"
+)
 TITULO = Path(__file__).resolve().parent / "assets" / "title.png"
 
 # Tonos del juego (los cinco de la paleta de referencia).
-FONDO = "#222021"        # página y gráficos
-SUPERFICIE = "#2f4442"   # barra de controles y tarjetas
-LINEA = "#3f5d4d"        # separadores, rejilla y pistas
-SALVIA = "#72947f"       # acento de la interfaz
-CREMA = "#efdebf"        # texto principal
-CREMA_SUAVE = "#bfb8a0"  # texto secundario: crema al 75 % sobre superficie
+FONDO = "#101311"        # página y gráficos
+SUPERFICIE = "#1a2420"   # barra de controles y tarjetas
+LINEA = "#34473d"        # separadores, rejilla y pistas
+SALVIA = "#91b39a"       # acento de la interfaz
+CREMA = "#f1e5cb"        # texto principal
+CREMA_SUAVE = "#c7bea7"  # texto secundario
 
 # Fondo de página: un resplandor salvia arriba a la izquierda, como el verde de la portada, y el carbón del juego
 FONDO_PAGINA = (
-    "radial-gradient(90rem 34rem at 12% -8%,rgba(114,148,127,.28),transparent 70%),"
-    "linear-gradient(180deg,#2b3d3a 0,#222021 34rem),#222021"
+    "radial-gradient(90rem 34rem at 12% -8%,rgba(145,179,154,.22),transparent 70%),"
+    "radial-gradient(58rem 28rem at 92% 12%,rgba(61,80,72,.2),transparent 72%),"
+    "linear-gradient(180deg,#17201c 0,#101311 34rem),#101311"
 )
 
 # Colores de datos, en orden fijo. Sacados de los renders.
@@ -62,11 +66,11 @@ _FACTION_WORDMARKS = {
 
 
 @lru_cache(maxsize=None)
-def _encabezado_uri() -> str | None:
+def _encabezado_uri(ruta: Path = ENCABEZADO_SIN_TEXTO) -> str | None:
     """Portada de Deadlock como data URI (WebP), o None si el archivo no está."""
-    if not ENCABEZADO.is_file():
+    if not ruta.is_file():
         return None
-    return "data:image/webp;base64," + base64.b64encode(ENCABEZADO.read_bytes()).decode("ascii")
+    return "data:image/webp;base64," + base64.b64encode(ruta.read_bytes()).decode("ascii")
 
 
 @lru_cache(maxsize=None)
@@ -103,11 +107,10 @@ _VARIABLES = (
 )
 _PORTADA = _encabezado_uri()
 _FONDO_PORTADA = (
-    f'[data-testid="stMain"]::before{{content:"";position:absolute;z-index:-1;top:0;left:0;width:100%;height:100vw;'
-    f'pointer-events:none;background-image:linear-gradient(180deg,rgba(34,32,33,.82) 0%,rgba(34,32,33,.9) 35%,rgba(34,32,33,.98) 80%,#222021 100%),url("{_PORTADA}");'
-    'background-size:100% 100%,100% auto;background-position:center top;background-repeat:no-repeat;'
-    'mask-image:linear-gradient(to bottom,#000 0%,#000 18%,rgba(0,0,0,.75) 33%,transparent 52%);'
-    '-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 18%,rgba(0,0,0,.75) 33%,transparent 52%);}'
+    f'.stApp{{background-image:linear-gradient(180deg,rgba(16,19,17,.32) 0%,rgba(16,19,17,.58) 35%,rgba(16,19,17,.92) 80%,#101311 100%),'
+    f'url("{_PORTADA}"),{FONDO_PAGINA.rsplit(",", 1)[0]};'
+    'background-size:100% 100%,100% auto,100% 100%,100% 100%,100% 100%;'
+    'background-position:center top;background-repeat:no-repeat;}'
     if _PORTADA
     else ""
 )
@@ -115,6 +118,7 @@ _REGLAS = [
     # Página y tipografía base
     f".stApp{{background:{FONDO_PAGINA};color:var(--crema);font-family:{FUENTE_TEXTO};}}",
     '[data-testid="stMain"]{position:relative;isolation:isolate;}',
+    '[data-testid="stMainBlockContainer"]{position:relative;z-index:2;}',
     '[data-testid="stMainBlockContainer"]{max-width:1440px;padding-top:2rem;padding-bottom:6rem;}',
     '[data-testid="stHeader"]{background:transparent;}',
     # Sin el ícono de enlace que Streamlit pone al lado de cada título
@@ -386,6 +390,46 @@ _REGLAS = [
     # Pantallas angostas
     '@media (max-width:760px){.destacado{align-items:flex-start;text-align:left;}.destacado-arte{height:190px;justify-content:flex-start;}.destacado-logotipo{object-position:left center;}.destacado figcaption{justify-content:flex-start;}.destacado-info{align-items:flex-start;}.destacado-rango{justify-content:flex-start;text-align:left;}.destacado-rango span{align-items:flex-start;}}',
     '@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}',
+    # Modern visual system — layered surfaces, crisp controls and restrained occult glow
+    f'.stApp{{background:{FONDO_PAGINA};background-attachment:fixed;color:var(--crema);}}',
+    '[data-testid="stHeader"]{background:rgba(16,19,17,.76)!important;backdrop-filter:blur(18px);border-bottom:1px solid rgba(145,179,154,.14);}',
+    '[data-testid="stMainBlockContainer"]{max-width:1480px;padding-top:1.25rem;padding-bottom:5.5rem;}',
+    '[data-testid="stMain"]::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-image:linear-gradient(rgba(145,179,154,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(145,179,154,.022) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,#000,transparent 72%);}',
+    'h1,h2,h3{letter-spacing:.015em;}',
+    '[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(26,36,32,.94),rgba(16,19,17,.88));border:1px solid rgba(145,179,154,.2)!important;border-left:3px solid rgba(145,179,154,.72)!important;border-radius:14px;padding:1rem 1.15rem;box-shadow:0 .7rem 1.8rem rgba(0,0,0,.22),inset 0 1px 0 rgba(241,229,203,.04);}',
+    '[data-testid="stMetricLabel"] p{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;}',
+    f'[data-testid="stMetricValue"]{{font-size:clamp(2.1rem,3vw,2.65rem);line-height:.95;}}',
+    '[data-testid="stVerticalBlockBorderWrapper"]{background:linear-gradient(145deg,rgba(26,36,32,.94),rgba(16,19,17,.94));border:1px solid rgba(145,179,154,.22)!important;border-radius:14px;box-shadow:0 .85rem 2.2rem rgba(0,0,0,.22),inset 0 1px 0 rgba(241,229,203,.035);}',
+    '[data-testid="stTabs"] [role="tablist"]{gap:.32rem;padding:.38rem;background:rgba(16,19,17,.72);border:1px solid rgba(145,179,154,.18);border-radius:16px;box-shadow:0 .75rem 2.1rem rgba(0,0,0,.24);backdrop-filter:blur(14px);}',
+    '[data-testid="stTabs"] [role="tab"]{min-height:3.15rem;min-width:6.8rem;padding:.72rem 1.15rem!important;border:1px solid transparent;border-radius:12px;color:var(--crema-suave);font-size:.95rem;letter-spacing:.035em;transition:all .2s ease;}',
+    '[data-testid="stTabs"] [role="tab"] p{font-size:1.05rem!important;}',
+    '[data-testid="stTabs"] [role="tab"]:hover{background:rgba(145,179,154,.09);border-color:rgba(145,179,154,.18);transform:none;}',
+    '[data-testid="stTabs"] [role="tab"][aria-selected="true"]{background:linear-gradient(135deg,rgba(145,179,154,.26),rgba(145,179,154,.12));border-color:rgba(145,179,154,.42);color:var(--crema);box-shadow:inset 0 1px 0 rgba(241,229,203,.09),0 .28rem .8rem rgba(0,0,0,.18);}',
+    '[data-baseweb="input"],[data-baseweb="select"]>div{background-color:#101311!important;border-color:rgba(145,179,154,.32)!important;border-radius:10px!important;}',
+    '[data-baseweb="input"]:hover,[data-baseweb="select"]>div:hover{border-color:rgba(145,179,154,.55)!important;}',
+    '[data-testid="stBaseButton-primary"],button[kind="primary"]{background:linear-gradient(135deg,#a3c2a9,#91b39a)!important;color:#101311!important;border:1px solid rgba(241,229,203,.18)!important;border-radius:10px!important;box-shadow:0 .45rem 1.15rem rgba(145,179,154,.18);font-weight:700;}',
+    '[data-testid="stBaseButton-primary"]:hover,button[kind="primary"]:hover{background:linear-gradient(135deg,#b1d0b6,#9bbb9f)!important;transform:translateY(-1px);box-shadow:0 .65rem 1.45rem rgba(145,179,154,.24);}',
+    '[data-testid="stBaseButton-secondary"],button[kind="secondary"]{border-radius:10px!important;border-color:rgba(145,179,154,.28)!important;background:rgba(16,19,17,.52)!important;}',
+    '.st-key-player-browser [data-testid="stVerticalBlockBorderWrapper"]{background:radial-gradient(ellipse at 15% 0%,rgba(145,179,154,.19),transparent 58%),linear-gradient(145deg,rgba(26,36,32,.96),rgba(16,19,17,.96));border-color:rgba(145,179,154,.28)!important;border-radius:18px;box-shadow:0 1.1rem 3rem rgba(0,0,0,.28),inset 0 1px 0 rgba(241,229,203,.06);}',
+    '.player-browser-heading{margin:.15rem 0 1.05rem;padding-bottom:.9rem;border-bottom:1px solid rgba(145,179,154,.16);}',
+    f'.player-browser-heading strong{{font-size:1.7rem;letter-spacing:.025em;}}',
+    '.perfil-jugador{padding:.85rem 1rem;background:rgba(16,19,17,.68);border:1px solid rgba(145,179,154,.22);border-radius:14px;box-shadow:0 .55rem 1.6rem rgba(0,0,0,.22);backdrop-filter:blur(12px);}',
+    '.perfil-avatar,.perfil-avatar-placeholder{border-color:#91b39a;box-shadow:0 0 1.1rem rgba(145,179,154,.28);}',
+    '.destacado-arte{height:280px;border-bottom:1px solid rgba(145,179,154,.42);}',
+    '.destacado-arte::before{background:#91b39a;filter:blur(42px);opacity:.24;}',
+    '.destacado-arte img{filter:drop-shadow(0 .9rem 1.2rem rgba(0,0,0,.72)) drop-shadow(0 0 .85rem rgba(145,179,154,.22));}',
+    '.hero-spotlight-visual{border:1px solid rgba(145,179,154,.22);border-radius:16px;box-shadow:0 .9rem 2.3rem rgba(0,0,0,.26);}',
+    '.selector-heroe-arte{border:1px solid rgba(145,179,154,.16);border-radius:12px;background:linear-gradient(145deg,rgba(26,36,32,.7),rgba(16,19,17,.72));}',
+    '.selector-heroe-arte.seleccionado{outline:2px solid #91b39a;outline-offset:2px;box-shadow:0 0 1.2rem rgba(145,179,154,.38);}',
+    '[class*="st-key-match-card-"] [data-testid="stVerticalBlockBorderWrapper"]{border-radius:16px!important;overflow:hidden;}',
+    '.partida-cabecera{margin-bottom:0;padding:.95rem 3.8rem .95rem 1.05rem;border-bottom:1px solid rgba(145,179,154,.16);}',
+    '.partida-cabecera.resultado-victoria{background:linear-gradient(105deg,rgba(35,137,76,.42),rgba(16,19,17,.08));border-left:3px solid #70bd89;}',
+    '.partida-cabecera.resultado-derrota{background:linear-gradient(105deg,rgba(169,45,57,.42),rgba(16,19,17,.08));border-left:3px solid #e47a75;}',
+    '.partida-stats{gap:.65rem;}',
+    '.partida-stat{background:rgba(16,19,17,.58);border:1px solid rgba(145,179,154,.13);border-radius:10px;}',
+    '.jugador-encontrado{padding:1.05rem;background:linear-gradient(145deg,rgba(26,36,32,.95),rgba(16,19,17,.92));border:1px solid rgba(145,179,154,.18);border-left:3px solid #91b39a;border-radius:14px;box-shadow:0 .65rem 1.7rem rgba(0,0,0,.18);}',
+    '.jugador-encontrado.rival{border-left:3px solid #ff7b73;border-color:rgba(255,143,133,.42);}',
+    '@media (max-width:760px){[data-testid="stMainBlockContainer"]{padding-top:.8rem;padding-bottom:3.5rem;}[data-testid="stTabs"] [role="tablist"]{overflow-x:auto;}[data-testid="stTabs"] [role="tab"]{min-width:6.25rem;padding:.65rem .85rem!important;}[data-testid="stMetric"]{padding:.85rem .95rem;}[data-testid="stMetricValue"]{font-size:1.85rem;}.destacado-arte{height:210px;}}',
 ]
 CSS = _IMPORTACION + _VARIABLES + "".join(_REGLAS) + _FONDO_PORTADA
 

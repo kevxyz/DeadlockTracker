@@ -210,10 +210,11 @@ def test_hero_spotlight_uses_wordmark_and_character_typography_effects():
     assert set(ds._acentos()).issubset(ds._TIPOGRAFIA_POR_HEROE)
 
 
-def test_fondo_de_portada_queda_atenuado_y_se_funde_al_fondo():
-    assert "rgba(34,32,33,.82) 0%" in ds.CSS
-    assert "rgba(34,32,33,.98) 80%" in ds.CSS
-    assert "#222021 100%" in ds.CSS
+def test_fondo_incrusta_la_portada_sin_el_texto_deadlock():
+    assert ds.ENCABEZADO_SIN_TEXTO.is_file()
+    assert "data:image/webp;base64" in ds.CSS
+    assert '.stApp{background-image:' in ds.CSS
+    assert "rgba(16,19,17,.32) 0%" in ds.CSS
 
 
 def test_selector_heroe_y_objetos_admiten_ingles():
@@ -584,7 +585,7 @@ def test_titulo_lleva_tracker_y_detalle_opcional():
     assert ds.TITULO.is_file() and ds.TITULO.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     assert '<h1 class="solo-lector">Deadlock tracker</h1>' in titulo
     assert "<img" not in titulo
-    assert '[data-testid="stMain"]::before{' in ds.CSS and "mask-image:linear-gradient" in ds.CSS
+    assert '.stApp{background-image:' in ds.CSS
     assert ".st-key-brand-title{width:min(52vw,620px);max-width:none;margin:.55rem 0 0;}" in ds.CSS
     assert "border-radius:0;box-shadow:none;" in ds.CSS
     assert "@media(max-width:760px){.st-key-brand-title{width:min(90vw,440px);margin:.45rem 0 0;}}" in ds.CSS
