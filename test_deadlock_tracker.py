@@ -5,7 +5,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
-import pytest
+import pytest  # solo para asserts y fixtures
 
 import deadlock_tracker as dt
 
