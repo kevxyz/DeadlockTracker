@@ -2399,7 +2399,6 @@ def render(conn) -> None:
     hours_played = tracked_duration / 3600 if tracked_duration else None
     playing_since = _playing_since_label(all_rows, language)
     rows = all_rows
-    period_label = tx(language, "period_all")
     if not rows:
         title_slot.markdown(
             diseno.titulo_html(
