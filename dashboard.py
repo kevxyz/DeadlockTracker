@@ -2154,7 +2154,7 @@ def _steam_login_secret() -> str:
 
 
 def _steam_login_cookie_value(account_id: int, secret: str, now: int | None = None) -> str:
-    expires = (now if now is not None else int(datetime.now(timezone.utc).timestamp()))
+    expires = (now if now is not None else int(datetime.now(tz=timezone.utc).timestamp()))
     expires += STEAM_LOGIN_MAX_AGE
     payload = f"{account_id}:{expires}"
     signature = hmac.new(secret.encode("utf-8"), payload.encode("ascii"), hashlib.sha256).hexdigest()
@@ -2172,7 +2172,7 @@ def _account_id_from_steam_cookie(value: str | None, secret: str, now: int | Non
         return None
     payload = f"{raw_account_id}:{raw_expires}"
     expected = hmac.new(secret.encode("utf-8"), payload.encode("ascii"), hashlib.sha256).hexdigest()
-    current_time = now if now is not None else int(datetime.now(timezone.utc).timestamp())
+    current_time = now if now is not None else int(datetime.now(tz=timezone.utc).timestamp())
     if expires <= current_time or not hmac.compare_digest(signature, expected):
         return None
     return account_id
@@ -2231,7 +2231,7 @@ def _steam_login_account(cookie_manager, language: str) -> int | None:
             STEAM_LOGIN_COOKIE,
             _steam_login_cookie_value(account_id, secret),
             key="steam-login-cookie-set",
-            expires_at=datetime.now(timezone.utc) + timedelta(seconds=STEAM_LOGIN_MAX_AGE),
+            expires_at=datetime.now(tz=timezone.utc) + timedelta(seconds=STEAM_LOGIN_MAX_AGE),
             secure=base_url.startswith("https://"),
             same_site="lax",
         )
@@ -2265,7 +2265,7 @@ def _steam_login_url(cookie_manager) -> str | None:
             STEAM_LOGIN_STATE_COOKIE,
             state,
             key="steam-login-state-cookie-set",
-            expires_at=datetime.now(timezone.utc) + timedelta(seconds=STEAM_LOGIN_STATE_MAX_AGE),
+            expires_at=datetime.now(tz=timezone.utc) + timedelta(seconds=STEAM_LOGIN_STATE_MAX_AGE),
             secure=_steam_openid_base_url().startswith("https://"),
             same_site="lax",
         )
