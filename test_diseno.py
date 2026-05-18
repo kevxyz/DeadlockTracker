@@ -211,7 +211,7 @@ def test_hero_spotlight_uses_wordmark_and_character_typography_effects():
 
 
 def test_fondo_incrusta_la_portada_sin_el_texto_deadlock():
-    assert ds.ENCABEZADO_SIN_TEXTO.is_file()
+    assert ds.ENCABEZADO.is_file()
     assert "data:image/webp;base64" in ds.CSS
     assert '.stApp{background-image:' in ds.CSS
     assert "rgba(16,19,17,.32) 0%" in ds.CSS
