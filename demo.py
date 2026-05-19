@@ -1,4 +1,4 @@
-"""Demo: genera partidas inventadas en demo.db y abre el dashboard sobre ellas.
+"""Demo: inventa partidas en demo.db y abre el dashboard con ellas.
 
     python demo.py
 
@@ -66,7 +66,7 @@ def make_demo(path: str, matches: int = 170, seed: int = 11, now: int | None = N
 
 
 def main() -> int:
-    """Genera la demo y lanza el dashboard de Streamlit sobre ella."""
+    """Arma la demo y abre el dashboard de Streamlit sobre ella."""
     if importlib.util.find_spec("streamlit") is None:
         print("Falta streamlit: pip install -r requirements.txt", file=sys.stderr)
         return 1
