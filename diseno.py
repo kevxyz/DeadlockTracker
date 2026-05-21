@@ -1,14 +1,13 @@
-"""Diseño del dashboard: paleta, tipografía, CSS y piezas en HTML.
+"""Diseño del dashboard: paleta, tipografía, CSS y piezas HTML.
 
-No importa Streamlit ni Altair: solo arma strings y lee los renders ya preparados
+No usa Streamlit ni Altair: solo arma strings y lee los renders listos
 (assets/heroes), así que se puede probar sin instalar nada más.
 
-Paleta de datos: pasa todas las comprobaciones de scripts/validate_palette.js en
-modo oscuro, sobre los dos fondos (#222021 y #2f4442): banda de luminosidad,
-croma, separación para daltonismo, visión normal y contraste 3:1. Hoy el dashboard
-solo usa la ranura 1 (cian, en las líneas); las otras dos quedan para gráficos
-con varias series.
-Los estados (bueno y malo) son fijos y siempre van con texto, nunca solo con color.
+Paleta de datos: pasa las comprobaciones de scripts/validate_palette.js en modo oscuro,
+sobre los dos fondos (#222021 y #2f4442): luminosidad, croma, daltonismo, visión normal
+y contraste 3:1. El dashboard usa la ranura 1 (cian, en las líneas); las otras dos son
+para gráficos con varias series.
+Los estados (bueno y malo) siempre van con texto, no solo con color.
 """
 from __future__ import annotations
 
@@ -22,7 +21,7 @@ from functools import cache
 from pathlib import Path
 from urllib.parse import urlparse
 
-# carpeta con los renders ya preparados de cada héroe
+# carpeta con los renders listos de cada héroe
 CARPETA_HEROES = Path(__file__).resolve().parent / "assets" / "heroes"
 CARPETA_FUENTES = Path(__file__).resolve().parent / "assets" / "fonts"
 ENCABEZADO = (
