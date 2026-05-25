@@ -1,4 +1,4 @@
-"""Tests offline (pytest). Correr con: python -m pytest -q"""
+"""Tests offline de deadlock_tracker. python -m pytest -q"""
 import io
 import json
 import threading
