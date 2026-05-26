@@ -1,4 +1,4 @@
-"""Tests del dashboard (requieren streamlit). Correr con: python -m pytest -q"""
+"""Tests del dashboard. Necesitan streamlit: python -m pytest -q"""
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
