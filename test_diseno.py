@@ -1,4 +1,4 @@
-"""Tests del diseño y del preparado de renders. No necesitan Streamlit: python -m pytest -q"""
+"""Tests de diseno y renders. No necesitan Streamlit: python -m pytest -q"""
 import ast
 import importlib.util
 import json

@@ -11,7 +11,7 @@ Para cada una el script:
   2. recorta al personaje y guarda assets/heroes/<slug>.webp con transparencia,
   3. calcula un color de acento y lo anota en assets/heroes/acentos.json.
 
-Usa Pillow y numpy, que ya vienen con Streamlit.
+Usa Pillow y numpy (ya vienen con Streamlit).
 """
 from __future__ import annotations
 
