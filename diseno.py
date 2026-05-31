@@ -429,6 +429,32 @@ _REGLAS = [
     '.jugador-encontrado{padding:1.05rem;background:linear-gradient(145deg,rgba(26,36,32,.95),rgba(16,19,17,.92));border:1px solid rgba(145,179,154,.18);border-left:3px solid #91b39a;border-radius:14px;box-shadow:0 .65rem 1.7rem rgba(0,0,0,.18);}',
     '.jugador-encontrado.rival{border-left:3px solid #ff7b73;border-color:rgba(255,143,133,.42);}',
     '@media (max-width:760px){[data-testid="stMainBlockContainer"]{padding-top:.8rem;padding-bottom:3.5rem;}[data-testid="stTabs"] [role="tablist"]{overflow-x:auto;}[data-testid="stTabs"] [role="tab"]{min-width:6.25rem;padding:.65rem .85rem!important;}[data-testid="stMetric"]{padding:.85rem .95rem;}[data-testid="stMetricValue"]{font-size:1.85rem;}.destacado-arte{height:210px;}}',
+    # Rank tab — diseño profesional, halo animado y fila de progresion
+    '.rank-halo{position:absolute;inset:-1.5rem;border-radius:50%;filter:blur(2rem);opacity:.35;animation:rankHaloPulse 4s ease-in-out infinite;pointer-events:none;z-index:0;}',
+    '@keyframes rankHaloPulse{0%,100%{transform:scale(.95);opacity:.35;}50%{transform:scale(1.15);opacity:.55;}}',
+    '.rank-contenedor{position:relative;display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2rem 1.5rem;background:linear-gradient(145deg,rgba(26,36,32,.78),rgba(16,19,17,.78));border:1px solid rgba(145,179,154,.18);border-radius:20px;box-shadow:0 1rem 2.5rem rgba(0,0,0,.3),inset 0 1px 0 rgba(241,229,203,.04);z-index:1;animation:rankFadeIn .6s ease both;}',
+    '@keyframes rankFadeIn{from{opacity:0;transform:translateY(1rem);}to{opacity:1;transform:translateY(0);}}',
+    '.rank-imagen-grande{width:26rem;height:26rem;object-fit:contain;filter:drop-shadow(0 .5rem 1rem rgba(0,0,0,.5));z-index:2;transition:transform .3s ease,filter .3s ease;}',
+    '.rank-imagen-grande:hover{transform:scale(1.03);filter:drop-shadow(0 .8rem 1.5rem var(--rank-halo-color,rgba(145,179,154,.4)));}',
+    '.rank-imagen-fallback{width:26rem;height:26rem;display:grid;place-items:center;border:1px solid var(--linea);border-radius:50%;background:var(--fondo);color:var(--crema);font-family:Valve Pulp,Source Sans 3,sans-serif;font-weight:800;font-size:6rem;z-index:2;}',
+    '.rank-nombre-grande{font-family:Valve Pulp,Source Sans 3,sans-serif;font-size:clamp(3rem,5vw,5rem);line-height:1.05;color:var(--crema);text-shadow:0 .2rem .4rem rgba(0,0,0,.5);z-index:2;letter-spacing:.02em;}',
+    '.rank-percentil{color:var(--crema-suave);font-size:1.15rem;text-shadow:0 .1rem .2rem rgba(0,0,0,.3);z-index:2;}',
+    '.rank-fila-progresion{display:flex;align-items:center;gap:.9rem;width:100%;max-width:46rem;padding:0 1rem;z-index:2;}',
+    '.rank-progresion-paso{display:flex;flex-direction:column;align-items:center;gap:.45rem;flex:1;position:relative;}',
+    '.rank-progresion-paso.activo{background:rgba(239,222,191,.08);border-radius:8px;}',
+    '.rank-progresion-badge{width:5.5rem;height:5.5rem;border-radius:50%;object-fit:contain;filter:drop-shadow(0 .4rem .7rem rgba(0,0,0,.45));border:2px solid rgba(239,222,191,.18);background:var(--fondo);transition:transform .25s ease,border-color .25s ease;}',
+    '.rank-progresion-badge:hover{transform:translateY(-4px) scale(1.05);border-color:var(--rank-halo-color,rgba(145,179,154,.5));}',
+    '.rank-progresion-badge.activo{border-color:var(--rank-halo-color,rgba(145,179,154,.7));box-shadow:0 0 1rem var(--rank-halo-color,rgba(145,179,154,.35));}',
+    '.rank-progresion-badge-fallback{width:5.5rem;height:5.5rem;border-radius:50%;border:2px solid rgba(239,222,191,.18);background:var(--fondo);display:grid;place-items:center;color:var(--crema);font-family:Valve Pulp,Source Sans 3,sans-serif;font-weight:800;font-size:2rem;transition:transform .25s ease,border-color .25s ease;}',
+    '.rank-progresion-badge-fallback:hover{transform:translateY(-4px) scale(1.05);border-color:var(--rank-halo-color,rgba(145,179,154,.5));}',
+    '.rank-progresion-badge-fallback.activo{border-color:var(--rank-halo-color,rgba(145,179,154,.7));box-shadow:0 0 1rem var(--rank-halo-color,rgba(145,179,154,.35));}',
+    '.rank-progresion-texto{color:var(--crema-suave);font-size:.78rem;text-align:center;line-height:1.2;white-space:normal;}',
+    '.rank-progresion-texto.activo{color:var(--crema);font-weight:700;}',
+    '.rank-info{color:var(--crema-suave);font-size:.9rem;margin-top:.5rem;text-shadow:0 .1rem .2rem rgba(0,0,0,.3);z-index:2;}',
+    '.rank-vacio{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;background:rgba(16,19,17,.6);border:1px dashed rgba(145,179,154,.25);border-radius:20px;color:var(--crema-suave);text-align:center;animation:rankFadeIn .6s ease both;}',
+    '.rank-vacio strong{color:var(--crema);font-size:1.4rem;margin-bottom:.5rem;}',
+    '.rank-vacio span{font-size:1rem;line-height:1.5;}',
+    '@media (max-width:760px){.rank-contenedor{padding:1.5rem 1rem;}.rank-imagen-grande,.rank-imagen-fallback{width:18rem;height:18rem;}.rank-nombre-grande{font-size:2.6rem;}.rank-fila-progresion{gap:.5rem;padding:0 .5rem;}.rank-progresion-badge,.rank-progresion-badge-fallback{width:4rem;height:4rem;font-size:1.5rem;}}',
 ]
 CSS = _IMPORTACION + _VARIABLES + "".join(_REGLAS) + _FONDO_PORTADA
 
@@ -1109,3 +1135,108 @@ def player_encounter_html(player: dict, language: str = "es") -> str:
 def player_encounters_html(players: list[dict], language: str = "es") -> str:
     cards = "".join(player_encounter_html(player, language) for player in players)
     return f'<section class="jugadores-encontrados">{cards}</section>'
+
+def _rank_halo_color(display_rank: int | None) -> str:
+    """Color de halo animado segun el tier del rango."""
+    if display_rank is None:
+        return "rgba(145,179,154,.55)"
+    if display_rank == 0:
+        return "rgba(160,160,170,.55)"
+    tier, _subrank = divmod(display_rank, 10)
+    colores_tier = {
+        1: "rgba(255,180,90,.55)",
+        2: "rgba(255,215,100,.55)",
+        3: "rgba(160,220,160,.55)",
+        4: "rgba(100,200,255,.55)",
+        5: "rgba(180,160,255,.55)",
+        6: "rgba(255,120,180,.55)",
+        7: "rgba(255,90,90,.55)",
+        8: "rgba(150,200,255,.55)",
+        9: "rgba(200,150,255,.55)",
+        10: "rgba(255,255,200,.55)",
+        11: "rgba(255,255,255,.75)",
+    }
+    return colores_tier.get(tier, "rgba(145,179,154,.55)")
+
+
+def rank_tab_html(rank_data: dict | None, language: str = "es") -> str:
+    """HTML del tab de Rango: imagen enorme del rango actual con halo animado,
+    nombre grande, percentil y fila de progresion anterior -> actual -> siguiente.
+    Estilo profesional, cohesivo con el diseno del resto del dashboard."""
+    rank_unknown = "Rango no disponible" if language == "es" else "Rank unavailable"
+    rank_sin_datos = "Aun no se ha registrado un rango para este jugador." if language == "es" else "No rank has been recorded for this player yet."
+    rank_anterior_txt = "Anterior" if language == "es" else "Previous"
+    rank_actual_txt = "Actual" if language == "es" else "Current"
+    rank_siguiente_txt = "Siguiente" if language == "es" else "Next"
+    rank_partida_txt = "Desde la partida" if language == "es" else "From match"
+    rank_percentil_txt = "Top {percentile:.1f}%" if language == "es" else "Top {percentile:.1f}%"
+
+    if not rank_data:
+        return (
+            '<section class="rank-vacio">'
+            f'<strong>{_e(rank_unknown)}</strong><br>'
+            f'<span>{_e(rank_sin_datos)}</span>'
+            '</section>'
+        )
+
+    rank = rank_data.get("rank") or (rank_unknown)
+    badge_url = rank_data.get("rank_badge_url")
+    percentile = rank_data.get("rank_percentile")
+    match_id = rank_data.get("match_id")
+    neighbors = rank_data.get("neighbors") or {}
+    display_rank = rank_data.get("display_rank")
+
+    halo_color = _rank_halo_color(display_rank)
+
+    percentile_text = ""
+    if isinstance(percentile, (int, float)) and 0 <= percentile <= 100:
+        percentile_text = rank_percentil_txt.format(percentile=percentile)
+
+    match_info = ""
+    if match_id is not None:
+        match_info = f'<span>{_e(rank_partida_txt)} #{_e(match_id)}</span>'
+
+    if badge_url and _url_asset_segura(badge_url):
+        badge_html = f'<img class="rank-imagen-grande" src="{_e(badge_url)}" alt="{_e(rank)}" loading="lazy" decoding="async">'
+    else:
+        initial = next((c for c in str(rank) if c.isalnum()), "?").upper()
+        badge_html = f'<span class="rank-imagen-fallback" aria-label="{_e(rank)}">{_e(initial)}</span>'
+
+    pasos = []
+    for clave, es_actual in (
+        ("anterior", False),
+        ("actual", True),
+        ("siguiente", False),
+    ):
+        vecino = neighbors.get(clave) or {}
+        label = vecino.get("label") or (rank if es_actual else "—")
+        url = vecino.get("badge_url")
+        if es_actual:
+            img_src = badge_url if (badge_url and _url_asset_segura(badge_url)) else None
+        else:
+            img_src = url if _url_asset_segura(url) else None
+        if img_src:
+            img_html = f'<img class="rank-progresion-badge{" activo" if es_actual else ""}" src="{_e(img_src)}" alt="{_e(label)}" loading="lazy" decoding="async">'
+        else:
+            initial = next((c for c in str(label) if c.isalnum()), "?").upper()
+            img_html = f'<span class="rank-progresion-badge-fallback{" activo" if es_actual else ""}" aria-label="{_e(label)}">{_e(initial)}</span>'
+        pasos.append(
+            '<div class="rank-progresion-paso">'
+            f'{img_html}'
+            f'<div class="rank-progresion-texto{" activo" if es_actual else ""}">{_e(label)}</div>'
+            '</div>'
+        )
+    fila_progresion = '<div class="rank-fila-progresion">' + "".join(pasos) + '</div>'
+
+    percentile_html = f'<div class="rank-percentil">{percentile_text}</div>' if percentile_text else ''
+
+    return (
+        f'<div class="rank-halo" style="--rank-halo-color:{halo_color};"></div>'
+        '<section class="rank-contenedor">'
+        f'{badge_html}'
+        f'<div class="rank-nombre-grande">{_e(rank)}</div>'
+        f'{percentile_html}'
+        f'{fila_progresion}'
+        f'<div class="rank-info">{match_info}</div>'
+        '</section>'
+    )
