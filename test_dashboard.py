@@ -463,7 +463,125 @@ def test_latest_player_rank_uses_latest_available_roster():
         "rank_badge_url": "https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp",
         "rank_percentile": None,
         "match_id": 2,
+        "display_rank": 52,
     }
+
+
+# ============================================================
+# Tests para _rank_neighbors y _rank_badge_url_from_rank
+# ============================================================
+from dashboard import _rank_neighbors, _rank_badge_url_from_rank
+
+
+def test_rank_neighbors_obscurus_sin_anterior():
+    """Obscurus (0) no tiene anterior, siguiente es Initiate I."""
+    vecinos = _rank_neighbors(0)
+    assert vecinos["anterior"] is None
+    assert vecinos["actual"]["label"] == "Obscurus"
+    assert vecinos["siguiente"]["label"] == "Initiate I"
+
+
+def test_rank_neighbors_initiate_i():
+    """Initiate I (11): anterior es Obscurus (0), siguiente es Initiate II."""
+    vecinos = _rank_neighbors(11)
+    assert vecinos["anterior"]["label"] == "Obscurus"
+    assert vecinos["actual"]["label"] == "Initiate I"
+    assert vecinos["siguiente"]["label"] == "Initiate II"
+
+
+def test_rank_neighbors_mystic_ii():
+    """Mystic II (52): anterior Mystic I (51), siguiente Mystic III (53)."""
+    vecinos = _rank_neighbors(52)
+    assert vecinos["anterior"]["label"] == "Mystic I"
+    assert vecinos["actual"]["label"] == "Mystic II"
+    assert vecinos["siguiente"]["label"] == "Mystic III"
+
+
+def test_rank_neighbors_eternus_vi_sin_siguiente():
+    """Eternus VI (116) es el maximo, no tiene siguiente."""
+    vecinos = _rank_neighbors(116)
+    assert vecinos["anterior"]["label"] == "Eternus V"
+    assert vecinos["actual"]["label"] == "Eternus VI"
+    assert vecinos["siguiente"] is None
+
+
+def test_rank_neighbors_none():
+    """Sin rango: todo None."""
+    vecinos = _rank_neighbors(None)
+    assert vecinos == {"anterior": None, "actual": None, "siguiente": None}
+
+
+def test_rank_badge_url_from_rank_obscurus():
+    assert _rank_badge_url_from_rank(0) == "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank00_lg.webp"
+
+
+def test_rank_badge_url_from_rank_under_10_none():
+    """Rangos 1-9 no tienen badge."""
+    assert _rank_badge_url_from_rank(5) is None
+
+
+def test_rank_badge_url_from_rank_tier_1_subrank_1():
+    assert _rank_badge_url_from_rank(11) == "https://api.deadlock-api.com/v1/assets/ranks/1/1/image?format=webp"
+
+
+def test_rank_badge_url_from_rank_tier_11_subrank_6():
+    assert _rank_badge_url_from_rank(116) == "https://api.deadlock-api.com/v1/assets/ranks/11/6/image?format=webp"
+
+
+def test_rank_badge_url_from_rank_invalid_tier():
+    """Tier 12 no existe."""
+    assert _rank_badge_url_from_rank(120) is None
+
+
+# ============================================================
+# Tests para latest_player_rank con display_rank
+# ============================================================
+def test_latest_player_rank_incluye_display_rank():
+    rows = [{"match_id": 2}, {"match_id": 1}]
+    matches = [
+        {"match_id": 1, "players": [{"account_id": ACC, "player_rank_initial_display_rank": 42}]},
+        {"match_id": 2, "players": [{"account_id": ACC, "player_rank_initial_display_rank": 52}]},
+    ]
+    resultado = dbd.latest_player_rank(rows, matches, ACC)
+    assert resultado["display_rank"] == 52
+    assert resultado["rank"] == "Mystic II"
+    assert resultado["match_id"] == 2
+
+
+# ============================================================
+# Tests de integracion: tab Rango existe y tiene contenido
+# ============================================================
+def test_tab_rank_esta_presente(db_path):
+    seed(db_path, HISTORY)
+    at = run_app(ACC)
+    assert not at.exception
+    tab_labels = [t.label for t in at.tabs]
+    assert "Rango" in tab_labels
+
+
+def test_tab_rank_texto_vacio_sin_rango(db_path, monkeypatch):
+    """Si no hay rango, el tab muestra estado vacio."""
+    import dashboard as dbd_mod
+
+    def falso_latest(rows, matches, account_id):
+        return None
+
+    monkeypatch.setattr(dbd_mod, "latest_player_rank", falso_latest)
+    try:
+        seed(db_path, HISTORY)
+        at = run_app(ACC)
+        assert not at.exception
+        # Abrir el tab de Rango (índice 5) para renderizar su contenido
+        at = open_tab(at, 5)
+        assert not at.exception
+        rank_tab = at.tabs[5]
+        hay_vacio = any(
+            "Rango no disponible" in m.value
+            for m in rank_tab.markdown
+        )
+        assert hay_vacio
+    finally:
+        monkeypatch.undo()
 
 
 def test_steam_profile_failure_is_not_cached(monkeypatch):
@@ -795,7 +913,7 @@ def test_app_shows_kpis_for_synced_player(db_path):
     assert {
         "Partidas": "3", "Win rate": "66.7%", "KDA": "2.71", "Racha actual": "1W", "Duración prom.": "30:00",
     }.items() <= metrics(at).items()
-    assert [t.label for t in at.tabs] == ["Evolución", "Actividad", "Héroes", "Partidas", "Jugadores"]
+    assert [t.label for t in at.tabs] == ["Evolución", "Actividad", "Héroes", "Partidas", "Jugadores", "Rango"]
     assert at.tabs[0].info  # con 3 partidas: "Hacen falta al menos 5 partidas"
 
 
@@ -848,7 +966,7 @@ def test_app_english_toggle_translates_every_tab(db_path):
     language_box = next(widget for widget in at.radio if widget.key == "language-choice")
     language_box.set_value("EN").run()
     assert not at.exception
-    assert [tab.label for tab in at.tabs] == ["Trends", "Activity", "Heroes", "Matches", "Players"]
+    assert [tab.label for tab in at.tabs] == ["Trends", "Activity", "Heroes", "Matches", "Players", "Rank"]
     assert {metric.label for metric in at.metric} >= {
         "Matches", "Win rate", "KDA", "Current streak", "Avg. duration",
     }
@@ -889,7 +1007,7 @@ def test_app_draws_all_charts_with_enough_matches(db_path):
     seed(db_path, hist)
     at = run_app(ACC)
     assert not at.exception
-    assert [len(t.get("vega_lite_chart")) for t in at.tabs] == [2, 0, 0, 0, 0]
+    assert [len(t.get("vega_lite_chart")) for t in at.tabs] == [2, 0, 0, 0, 0, 0]
     open_tab(at, 1)
     assert len(at.tabs[1].get("vega_lite_chart")) == 2
     open_tab(at, 2)
