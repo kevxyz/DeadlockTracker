@@ -571,6 +571,109 @@ def fetch_match_details(
     return data
 
 
+def fetch_match_rosters(match_ids: list, fetch) -> list:
+    """Metadatos (jugadores + KDA) de varias partidas, sin filtrar por jugador."""
+    ids = []
+    for match_id in match_ids or []:
+        if isinstance(match_id, bool):
+            continue
+        try:
+            value = int(match_id)
+        except (TypeError, ValueError):
+            continue
+        if value > 0:
+            ids.append(value)
+    ids = list(dict.fromkeys(ids))
+    if not ids:
+        return []
+    out: list = []
+    for start in range(0, len(ids), 20):
+        batch = ids[start:start + 20]
+        data = fetch(
+            "/v1/matches/metadata",
+            {
+                "match_ids": ",".join(str(match_id) for match_id in batch),
+                "include_player_info": "true",
+                "include_player_kda": "true",
+                "include_player_final_stats": "false",
+                "limit": str(len(batch)),
+            },
+        )
+        if isinstance(data, list):
+            out.extend(item for item in data if isinstance(item, dict))
+    return out
+
+
+def fetch_player_rank(account_id: int, fetch) -> dict:
+    """Rango del jugador al final de su ultima partida clasificatoria."""
+    data = fetch(f"/v1/players/{int(account_id)}/rank")
+    if not isinstance(data, dict):
+        raise ApiError("formato inesperado en players/rank")
+    return data
+
+
+def fetch_rank_catalog(fetch) -> list:
+    data = fetch("/v1/assets/ranks")
+    if not isinstance(data, list):
+        raise ApiError("formato inesperado en assets/ranks")
+    return data
+
+
+def fetch_ranked_seasons(fetch) -> list:
+    data = fetch("/v1/assets/ranked-seasons")
+    if not isinstance(data, list):
+        raise ApiError("formato inesperado en assets/ranked-seasons")
+    return data
+
+
+def fetch_steam_profile_batch(account_ids: list, fetch) -> list:
+    """Perfiles publicos de Steam en lote (nombre y avatares) desde la API."""
+    ids = []
+    for account_id in account_ids or []:
+        if isinstance(account_id, bool):
+            continue
+        try:
+            value = int(account_id)
+        except (TypeError, ValueError):
+            continue
+        if value > 0:
+            ids.append(value)
+    ids = list(dict.fromkeys(ids))
+    out: list = []
+    for start in range(0, len(ids), 500):
+        batch = ids[start:start + 500]
+        data = fetch("/v1/players/steam", {"account_ids": ",".join(str(a) for a in batch)})
+        if isinstance(data, list):
+            out.extend(item for item in data if isinstance(item, dict))
+    return out
+
+
+def search_steam_profiles(query: str, fetch, limit: int = 8) -> list:
+    """Busca perfiles de Steam por nombre (o cuenta) para el asistente inicial."""
+    text = str(query or "").strip()[:64]
+    if not text:
+        return []
+    data = fetch("/v1/players/steam-search", {"search_query": text, "limit": str(int(limit))})
+    if not isinstance(data, list):
+        raise ApiError("formato inesperado en players/steam-search")
+    out = []
+    for profile in data:
+        if not isinstance(profile, dict):
+            continue
+        account_id = profile.get("account_id")
+        if isinstance(account_id, bool) or not isinstance(account_id, int):
+            continue
+        avatar = str(profile.get("avatarmedium") or profile.get("avatar") or "")
+        if _validate_steam_avatar_url(avatar) is None:
+            avatar = ""
+        out.append({
+            "account_id": account_id,
+            "name": str(profile.get("personaname") or "")[:64],
+            "avatar": avatar,
+        })
+    return out
+
+
 def fetch_item_catalog(fetch) -> dict:
     data = fetch("/v1/assets/items", {"language": "english"})
     if not isinstance(data, list):
