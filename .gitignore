@@ -13,6 +13,7 @@ venv/
 .mypy_cache/
 *.log
 _*.py
+!__init__.py
 results.txt
 test_output.txt
 test_results.txt
