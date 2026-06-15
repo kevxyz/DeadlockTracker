@@ -6,11 +6,11 @@ import pandas as pd
 import pytest
 
 pytest.importorskip("streamlit")
-from streamlit.testing.v1 import AppTest  # noqa: E402
+from streamlit.testing.v1 import AppTest
 
-import dashboard as dbd  # noqa: E402
-import deadlock_tracker as dt  # noqa: E402
-from test_deadlock_tracker import ACC, HEROES, HISTORY, entry, fake_fetch  # noqa: E402
+import dashboard as dbd
+import deadlock_tracker as dt
+from test_deadlock_tracker import ACC, HEROES, HISTORY, entry, fake_fetch
 
 UTC = timezone.utc
 NAMES = {1: "Haze", 2: "Abrams"}
