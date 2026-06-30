@@ -624,3 +624,314 @@ class AppVM(QObject):
         if code == self._language:
             return
         self._language = code
+        self._settings.set("language", code)
+        self._settings.sync()
+        i18n.set_language(code)
+        self.languageChanged.emit()
+        self.identityChanged.emit()
+        self.statusChanged.emit()
+        self.updateChanged.emit()
+        if self._translator_hook is not None:
+            self._translator_hook(code)
+
+    @Slot(str)
+    def setTheme(self, code: str) -> None:
+        code = str(code or "").strip().lower()
+        code = THEME_ALIASES.get(code, code)
+        if code not in THEME_IDS:
+            code = DEFAULT_THEME
+        if code == self._theme:
+            return
+        self._theme = code
+        self._settings.set("theme", code)
+        self._sync_settings()
+        self.themeChanged.emit()
+
+    @Slot(bool)
+    def setTrayAvailable(self, value: bool) -> None:
+        value = bool(value)
+        if value != self._tray_available:
+            self._tray_available = value
+            self.systemChanged.emit()
+
+    @Slot(bool)
+    def setCloseToTray(self, value: bool) -> None:
+        value = bool(value)
+        if value == self._close_to_tray:
+            return
+        self._close_to_tray = value
+        self._settings.set("close_to_tray", value)
+        self._sync_settings()
+        self.systemChanged.emit()
+
+    @Slot(bool)
+    def setNotifyNewMatches(self, value: bool) -> None:
+        value = bool(value)
+        if value == self._notify_new:
+            return
+        self._notify_new = value
+        self._settings.set("notify_new", value)
+        self._sync_settings()
+        self.systemChanged.emit()
+
+    @Slot(bool)
+    def setAutostart(self, value: bool) -> None:
+        value = bool(value)
+        if not autostart.supported():
+            self.toastRequested.emit(
+                tr("El inicio automático solo está disponible en Windows.",
+                   "Autostart is only available on Windows."), "info",
+            )
+            return
+        self._autostart = autostart.set_enabled(value)
+        self._settings.set("autostart", self._autostart)
+        self._sync_settings()
+        self.systemChanged.emit()
+        self.toastRequested.emit(
+            tr("La app se abrirá con Windows.", "The app will start with Windows.") if self._autostart
+            else tr("La app ya no se abrirá con Windows.", "The app will no longer start with Windows."),
+            "ok",
+        )
+
+    @Slot()
+    def checkForUpdate(self) -> None:
+        if self._update_status == "checking":
+            return
+        self._update_status = "checking"
+        self.updateChanged.emit()
+        self._runner.submit(
+            updates.check_update,
+            APP_VERSION,
+            updates.update_url(self._settings.get_str("update_url", "")),
+            on_done=self._update_done,
+            on_error=self._update_failed,
+        )
+
+    @Slot()
+    def openUpdateUrl(self) -> None:
+        if self._update_url:
+            QDesktopServices.openUrl(QUrl(self._update_url))
+
+    @Slot()
+    def onWindowActive(self) -> None:
+        """La ventana vuelve al frente: sincroniza en segundo plano si los datos estan viejos."""
+        if not self._watch_enabled or self._syncing or self._player is None:
+            return
+        stale = int(time.time()) - self._last_sync
+        if stale >= max(MIN_WATCH, min(self._watch_interval, 300)):
+            self._auto_sync()
+
+    @Slot()
+    def startBackground(self) -> None:
+        """Arranque normal: comprobacion de actualizaciones y sincronizacion inicial."""
+        if self._settings.get_bool("auto_update_check", True):
+            QTimer.singleShot(2500, self.checkForUpdate)
+        if self._player is not None:
+            stale = int(time.time()) - self._last_sync
+            if self._last_sync == 0 or stale >= 300:
+                QTimer.singleShot(1200, self._auto_sync)
+
+    @Slot(int, int, int, int, bool)
+    def saveWindow(self, x: int, y: int, w: int, h: int, maximized: bool) -> None:
+        self._settings.set("win_x", int(x))
+        self._settings.set("win_y", int(y))
+        self._settings.set("win_w", int(w))
+        self._settings.set("win_h", int(h))
+        self._settings.set("win_max", bool(maximized))
+        self._sync_settings()
+
+    @Slot()
+    def shutdown(self) -> None:
+        self._watch_timer.stop()
+        self._status_timer.stop()
+        self._sync_settings()
+
+    # ------------------------------------------------------------- internos
+    def _sync_settings(self) -> None:
+        try:
+            self._settings.sync()
+        except Exception as err:  # noqa: BLE001
+            log.warning("no se pudieron guardar ajustes: %s", err)
+
+    def _set_syncing(self, value: bool) -> None:
+        self._syncing = value
+        self.syncingChanged.emit()
+        self.statusChanged.emit()
+
+    def _auto_sync(self) -> None:
+        if self._syncing or self._player is None:
+            return
+        self._quiet_sync = True
+        self.syncNow()
+
+    def _update_done(self, result: Any) -> None:
+        data = result if isinstance(result, dict) else {}
+        self._update_latest = str(data.get("latest") or "")
+        self._update_url = str(data.get("url") or "")
+        self._update_notes = str(data.get("notes") or "")
+        if data.get("available"):
+            self._update_status = "available"
+            self.toastRequested.emit(
+                tr(f"Nueva versión {self._update_latest} disponible.",
+                   f"New version {self._update_latest} is available."), "info",
+            )
+        elif data.get("error") and not data.get("latest"):
+            self._update_status = "error"
+        else:
+            self._update_status = "uptodate"
+        self.updateChanged.emit()
+
+    def _update_failed(self, _err: Any) -> None:
+        self._update_status = "error"
+        self.updateChanged.emit()
+
+    def _player_changed(self, account_id: int) -> None:
+        self._set_syncing(False)
+        self._assign_player(int(account_id), own=True)
+        self.toastRequested.emit(tr("Jugador actualizado. Sincronizando…", "Player updated. Syncing…"), "info")
+        self.syncNow()
+
+    def _assign_player(self, account_id: int, own: bool = False) -> None:
+        was_other = self.viewingOther
+        changed = False
+        if own and account_id != self._own_player:
+            self._own_player = account_id
+            self._settings.set("player", account_id)
+            self._sync_settings()
+            changed = True
+        if account_id != self._player or changed:
+            if account_id != self._player:
+                self._player = account_id
+                self._player_name = ""
+                self._player_avatar = ""
+                self._rank = {}
+                self._fetch_profile()
+                self._fetch_rank()
+                self.rankChanged.emit()
+                self.profileChanged.emit()
+                changed = True
+            self.playerChanged.emit()
+            self.identityChanged.emit()
+        if own:
+            self.searchChanged.emit()
+        if changed or was_other != self.viewingOther:
+            self.viewingChanged.emit()
+        if self._watch_enabled:
+            self._watch_timer.start(self._watch_interval * 1000)
+        self._bump_data()
+
+    def _bump_data(self) -> None:
+        self._revision += 1
+        self.dataRevisionChanged.emit()
+        self.dataChanged.emit()
+
+    def _sync_done(self, result: dict) -> None:
+        self._set_syncing(False)
+        if self._offline:
+            self._offline = False
+            self.offlineChanged.emit()
+        self._last_sync = int(time.time())
+        self._settings.set("last_sync", self._last_sync)
+        self._sync_settings()
+        self.statusChanged.emit()
+        if int(result.get("account_id", 0)) != self._player:
+            self._assign_player(int(result["account_id"]), own=self._own_player == 0)
+        else:
+            self._bump_data()
+        quiet = self._sync_quiet
+        self._sync_quiet = False
+        new, total = int(result.get("new", 0)), int(result.get("total", 0))
+        if new:
+            msg = tr(
+                f"Sincronización completa: {new} partida{'s' if new != 1 else ''} nueva{'s' if new != 1 else ''} · {total} guardadas.",
+                f"Sync complete: {new} new match{'es' if new != 1 else ''} · {total} saved.",
+            )
+            self.newMatchesFound.emit(new, total)
+            self.toastRequested.emit(msg, "ok")
+        elif not quiet:
+            msg = tr(f"Sin partidas nuevas · {total} guardadas.", f"No new matches · {total} saved.")
+            self.toastRequested.emit(msg, "ok")
+        log.info("sync ok: %s", result)
+
+    def _sync_failed(self, err: Any) -> None:
+        self._set_syncing(False)
+        quiet = self._sync_quiet
+        self._sync_quiet = False
+        kind = getattr(err, "kind", "error")
+        message = getattr(err, "message", str(err))
+        if kind == "offline":
+            if not self._offline:
+                self._offline = True
+                self.offlineChanged.emit()
+            if not quiet:
+                self.toastRequested.emit(tr(f"Sin conexión: {message}", f"Offline: {message}"), "error")
+        elif not quiet:
+            self.toastRequested.emit(tr(f"Error: {message}", f"Error: {message}"), "error")
+        log.warning("tarea fallida (%s): %s", kind, message)
+
+    def _search_done(self, data: Any) -> None:
+        self._searching = False
+        results = data if isinstance(data, list) else []
+        self._search_results = [item for item in results if isinstance(item, dict)]
+        self._search_error = ""
+        self.searchChanged.emit()
+
+    def _search_failed(self, err: Any) -> None:
+        self._searching = False
+        self._search_results = []
+        self._search_error = getattr(err, "message", str(err))
+        self.searchChanged.emit()
+
+    def _fetch_profile(self) -> None:
+        if self._player is None:
+            return
+        player = int(self._player)
+        self._runner.submit(
+            sync_service.load_profile,
+            player,
+            on_done=lambda data, p=player: self._profile_done(p, data),
+            on_error=lambda _err: None,
+        )
+
+    def _fetch_rank(self) -> None:
+        if self._player is None:
+            return
+        player = int(self._player)
+        self._runner.submit(
+            sync_service.load_rank,
+            player,
+            on_done=lambda data, p=player: self._rank_done(p, data),
+            on_error=lambda _err: None,
+        )
+
+    def _rank_done(self, player: int, data: Any) -> None:
+        if player != self._player:
+            return
+        rank = data if isinstance(data, dict) else {}
+        if rank != self._rank:
+            self._rank = rank
+            self.rankChanged.emit()
+
+    def _profile_done(self, player: int, data: Any) -> None:
+        if player != self._player or not isinstance(data, dict):
+            return
+        changed = False
+        name = str(data.get("name") or "")
+        if name and name != self._player_name:
+            self._player_name = name
+            changed = True
+        avatar_path = data.get("avatar_path") or ""
+        if avatar_path and os.path.isfile(str(avatar_path)):
+            avatar = Path(str(avatar_path)).resolve().as_uri()
+        else:
+            avatar = str(data.get("avatar_url") or "")
+        if avatar != self._player_avatar:
+            self._player_avatar = avatar
+            changed = True
+        if changed:
+            self.profileChanged.emit()
+            self.identityChanged.emit()
+
+    def _watch_tick(self) -> None:
+        if not self._syncing and self._player is not None:
+            self.syncNow()
