@@ -1,0 +1,1 @@
+"""Interfaz QML del escritorio."""
