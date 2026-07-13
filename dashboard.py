@@ -1299,9 +1299,12 @@ def coaching_signals(
     suggestions = []
 
     deaths = [p["deaths_value"] for p in team if p.get("deaths_value") is not None]
-    if len(deaths) >= 3 and subject.get("deaths_value") is not None:
-        if subject["deaths_value"] > median(deaths):
-            suggestions.append(tx(language, "coach_deaths"))
+    if (
+        len(deaths) >= 3
+        and subject.get("deaths_value") is not None
+        and subject["deaths_value"] > median(deaths)
+    ):
+        suggestions.append(tx(language, "coach_deaths"))
 
     duration = _number(duration_s)
     if duration is not None and duration > 0:
@@ -1311,14 +1314,20 @@ def coaching_signals(
             if p.get("last_hits_value") is not None
         ]
         own_last_hits = subject.get("last_hits_value")
-        if len(farm_rates) >= 3 and own_last_hits is not None:
-            if own_last_hits / (duration / 60) < median(farm_rates):
-                suggestions.append(tx(language, "coach_farm"))
+        if (
+            len(farm_rates) >= 3
+            and own_last_hits is not None
+            and own_last_hits / (duration / 60) < median(farm_rates)
+        ):
+            suggestions.append(tx(language, "coach_farm"))
 
     damage = [p["damage_value"] for p in team if p.get("damage_value") is not None]
-    if len(damage) >= 3 and subject.get("damage_value") is not None:
-        if subject["damage_value"] < median(damage):
-            suggestions.append(tx(language, "coach_damage"))
+    if (
+        len(damage) >= 3
+        and subject.get("damage_value") is not None
+        and subject["damage_value"] < median(damage)
+    ):
+        suggestions.append(tx(language, "coach_damage"))
     return suggestions or [tx(language, "coach_no_signals")]
 
 
