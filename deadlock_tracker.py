@@ -855,7 +855,7 @@ def fmt_pct(x) -> str:
 def fmt_dur(seconds) -> str:
     if seconds is None:
         return "-"
-    m, s = divmod(int(round(seconds)), 60)
+    m, s = divmod(round(seconds), 60)
     return f"{m}:{s:02d}"
 
 
