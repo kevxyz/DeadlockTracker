@@ -17,7 +17,7 @@ from pathlib import Path
 
 import deadlock_tracker as dt
 
-DEMO_PLAYER = 22202
+DEMO_PLAYER = 22202  # cuenta de Steam usada solo para datos de demo
 HEROES = ["Abrams", "Bebop", "Haze", "Infernus", "Lady Geist", "Seven", "Vindicta", "Wraith"]
 
 
