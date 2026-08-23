@@ -323,3 +323,328 @@ Item {
                                     font.weight: Font.DemiBold
                                     font.pixelSize: Theme.fsKicker
                                     font.letterSpacing: 2.2
+                                    elide: Text.ElideRight
+                                }
+                                Rectangle {
+                                    x: 0; y: 22
+                                    width: 20; height: 2
+                                    color: modelData.color
+                                    opacity: 0.9
+                                }
+                                Text {
+                                    x: -1; y: 26
+                                    width: parent.width + 2
+                                    text: modelData.value
+                                    color: modelData.color
+                                    font.family: Theme.fNum
+                                    font.weight: Font.Bold
+                                    font.pixelSize: 54
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    x: 0; y: 88
+                                    width: parent.width
+                                    text: modelData.sub
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+                        // filete vertical entre las dos cifras
+                        Rectangle {
+                            x: keyStats.colW + 14
+                            y: 8
+                            width: 1
+                            height: parent.height - 20
+                            color: Theme.alpha(Theme.text, 0.12)
+                        }
+                    }
+                    }
+                }
+
+                // ================= rango actual + 4 KPI compactos
+                DLEntrance {
+                    id: kpiIn
+                    width: parent.width
+                    height: 116
+                    order: 1
+                Row {
+                    width: parent.width
+                    height: 116
+                    spacing: 14
+
+                    DLRankCard {
+                        id: rankCard
+                        width: Math.round((parent.width - 14) * 0.52)
+                        height: 116
+                    }
+
+                    DLCard {
+                        id: kpiCard
+                        width: parent.width - rankCard.width - 14
+                        height: 116
+                        pad: 0
+                        radius: 16
+
+                        Item {
+                            anchors.fill: parent
+                            anchors.leftMargin: 16
+                            anchors.rightMargin: 10
+                            anchors.topMargin: 4
+                            anchors.bottomMargin: 4
+
+                            Grid {
+                                id: kpiGrid
+                                anchors.fill: parent
+                                columns: 2
+                                Repeater {
+                                    model: screen.minorKpis()
+                                    DLEntrance {
+                                        width: kpiGrid.width / 2
+                                        height: kpiGrid.height / 2
+                                        order: index
+                                        rise: false
+                                        DLStat {
+                                            anchors.fill: parent
+                                            compact: true
+                                            label: modelData.label
+                                            value: modelData.value
+                                            number: modelData.number
+                                            decimals: modelData.decimals || 0
+                                            suffix: modelData.suffix || ""
+                                            sub: modelData.sub
+                                            icon: modelData.icon
+                                            accent: modelData.accent
+                                            animate: Dashboard.animateKpi
+                                        }
+                                    }
+                                }
+                            }
+                            // filetes separadores (vertical y horizontal)
+                            Rectangle {
+                                x: Math.round(parent.width / 2)
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 1; height: parent.height - 22
+                                color: Theme.alpha(Theme.text, 0.09)
+                            }
+                            Rectangle {
+                                y: Math.round(parent.height / 2)
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: parent.width - 8; height: 1
+                                color: Theme.alpha(Theme.text, 0.09)
+                            }
+                        }
+                    }
+                }
+                }
+
+                // ================= ultimas 20 + mejores heroes
+                DLEntrance {
+                    id: bottomIn
+                    width: parent.width
+                    height: 356
+                    order: 2
+                Row {
+                    width: parent.width
+                    height: 356
+                    spacing: 14
+
+                    DLPanel {
+                        width: Math.round((parent.width - 14) * 0.58)
+                        height: 356
+                        title: qsTr("Últimas 20 partidas")
+                        subtitle: qsTr("clic en un resultado para ver el detalle")
+
+                        Column {
+                            width: parent.width
+                            spacing: 8
+
+                                                            Row {
+                                    id: strip
+                                    width: parent.width
+                                    height: 34
+                                    spacing: 5
+                                    property string hoverName: ""
+                                    Repeater {
+                                        model: screen.d.last20 || []
+                                        Item {
+                                            width: (strip.width - 19 * 5) / 20
+                                            height: 34
+                                            readonly property bool hot: cellMouse.containsMouse
+                                            scale: hot ? 1.12 : 1.0
+                                            z: hot ? 2 : 0
+                                            Behavior on scale {
+                                                enabled: Theme.motion
+                                                NumberAnimation { duration: Theme.durFast; easing.type: Easing.OutCubic }
+                                            }
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                radius: 4
+                                                color: modelData.known
+                                                    ? Theme.alpha(modelData.won ? Theme.win : Theme.loss, hot ? 0.46 : 0.16)
+                                                    : Theme.bg3
+                                                Behavior on color {
+                                                    enabled: Theme.motion
+                                                    ColorAnimation { duration: Theme.durFast }
+                                                }
+                                            }
+                                        Rectangle {
+                                            width: parent.width; height: 2
+                                            radius: 1
+                                            color: modelData.known
+                                                ? (modelData.won ? Theme.win : Theme.lossLight)
+                                                : Theme.brassDim
+                                            opacity: hot ? 1.0 : 0.75
+                                        }
+                                        Text {
+                                            anchors.centerIn: parent
+                                            anchors.verticalCenterOffset: 1
+                                            text: modelData.result
+                                            color: modelData.won ? Theme.winLight : Theme.lossLight
+                                            font.family: Theme.fNum
+                                            font.weight: Font.Bold
+                                            font.pixelSize: 20
+                                        }
+                                        MouseArea {
+                                            id: cellMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: App.openMatch(modelData.matchId)
+                                            onEntered: strip.hoverName = modelData.heroName + " · " + (modelData.won ? qsTr("Victoria") : qsTr("Derrota"))
+                                            onExited: strip.hoverName = ""
+                                        }
+                                    }
+                                }
+                            }
+                            Text {
+                                width: parent.width
+                                height: 18
+                                text: strip.hoverName !== "" ? strip.hoverName : qsTr("Los 20 resultados más recientes, del más nuevo al más antiguo")
+                                color: strip.hoverName !== "" ? Theme.highlight : Theme.textMute
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                                elide: Text.ElideRight
+                            }
+                            DLSparkline {
+                                width: parent.width
+                                height: 176
+                                points: screen.d.sparkline || []
+                                lineColor: Theme.accent
+                                suffix: "%"
+                                decimals: 1
+                                fixedMin: 0
+                                fixedMax: 100
+                                labelStart: qsTr("Inicio")
+                                labelEnd: qsTr("Ahora")
+                            }
+                        }
+                    }
+
+                    DLPanel {
+                        width: parent.width - Math.round((parent.width - 14) * 0.58) - 14
+                        height: 356
+                        title: qsTr("Mejores héroes")
+                        subtitle: qsTr("por partidas jugadas")
+
+                        Column {
+                            width: parent.width
+                            spacing: 0
+                            Repeater {
+                                model: (screen.d.topHeroes || []).slice(0, 5)
+                                DLEntrance {
+                                    width: parent.width
+                                    height: 46
+                                    order: index + 3
+                                    rise: false
+                                    Item {
+                                        anchors.fill: parent
+                                        Rectangle {
+                                            anchors.bottom: parent.bottom
+                                            width: parent.width; height: 1
+                                            color: Theme.alpha(Theme.text, 0.07)
+                                        }
+                                        Text {
+                                            x: 0
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: ("0" + (index + 1)).slice(-2)
+                                            color: index === 0 ? Theme.gold : Theme.textMute
+                                            font.family: Theme.fNum
+                                            font.weight: Font.Bold
+                                            font.pixelSize: 16
+                                            font.letterSpacing: 0.8
+                                        }
+                                        DLHeroPlate {
+                                            x: 28
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            size: 36
+                                            art: modelData.art
+                                            heroName: modelData.name
+                                            accent: modelData.accent
+                                        }
+                                        Column {
+                                            anchors.left: parent.left
+                                            anchors.leftMargin: 74
+                                            anchors.right: wrText.left
+                                            anchors.rightMargin: 10
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 0
+                                            Text {
+                                                width: parent.width
+                                                text: modelData.name
+                                                color: Theme.text
+                                                font.family: Theme.fBody
+                                                font.weight: Font.DemiBold
+                                                font.pixelSize: 16
+                                                elide: Text.ElideRight
+                                            }
+                                            Text {
+                                                text: modelData.games + (modelData.games === 1 ? qsTr(" partida") : qsTr(" partidas"))
+                                                color: Theme.textDim
+                                                font.family: Theme.fBody
+                                                font.pixelSize: 13
+                                            }
+                                        }
+                                        Text {
+                                            id: wrText
+                                            anchors.right: kdaText.left
+                                            anchors.rightMargin: 14
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 78
+                                            horizontalAlignment: Text.AlignRight
+                                            text: modelData.winRateText
+                                            color: modelData.winRate >= 0.5 ? Theme.winLight : (modelData.winRate < 0 ? Theme.textDim : Theme.lossLight)
+                                            font.family: Theme.fNum
+                                            font.weight: Font.Bold
+                                            font.pixelSize: 24
+                                        }
+                                        Text {
+                                            id: kdaText
+                                            anchors.right: parent.right
+                                            anchors.rightMargin: 6
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 68
+                                            horizontalAlignment: Text.AlignRight
+                                            text: modelData.kdaText + " KDA"
+                                            color: Theme.textDim
+                                            font.family: Theme.fNum
+                                            font.pixelSize: 16
+                                        }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: App.openHeroHistory(modelData.heroId)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                }
+            }
+        }
+    }
+}
