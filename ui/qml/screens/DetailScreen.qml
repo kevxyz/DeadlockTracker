@@ -370,3 +370,375 @@ Item {
                             color: Theme.text
                             font.family: Theme.fNum
                             font.weight: Font.Bold
+                            font.pixelSize: 24
+                        }
+                    }
+                    Column {
+                        spacing: 0
+                        Text {
+                            text: qsTr("DURACIÓN")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.weight: Font.DemiBold
+                            font.pixelSize: 13
+                            font.letterSpacing: 1.6
+                        }
+                        Text {
+                            text: screen.d.durationText || "—"
+                            color: Theme.text
+                            font.family: Theme.fNum
+                            font.weight: Font.Bold
+                            font.pixelSize: 24
+                        }
+                    }
+                }
+            }
+            }
+
+            // ---------------- timeline de souls
+            DLEntrance {
+                id: timelineIn
+                width: parent.width
+                height: 258
+                order: 1
+            DLPanel {
+                width: parent.width
+                height: 258
+                title: qsTr("Souls a lo largo de la partida")
+                subtitle: screen.d.durationText || ""
+                icon: "soul"
+
+                DLSparkline {
+                    visible: screen.d.hasTimeline === true
+                    anchors.fill: parent
+                    points: screen.timelinePoints()
+                    lineColor: Theme.souls
+                    fixedMin: 0
+                    decimals: 0
+                    labelStart: "0:00"
+                    labelEnd: screen.compactClock(screen.d.durationS || 0)
+                }
+                Text {
+                    visible: !screen.d.hasTimeline
+                    anchors.centerIn: parent
+                    width: parent.width * 0.8
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: qsTr("La API no devolvió la línea de tiempo de esta partida. Prueba a reintentar más tarde.")
+                    color: Theme.textDim
+                    font.family: Theme.fBody
+                    font.pixelSize: Theme.fsBody
+                }
+            }
+            }
+
+            // ---------------- dano + estadisticas
+            DLEntrance {
+                id: damageIn
+                width: parent.width
+                height: 262
+                order: 2
+            Row {
+                width: parent.width
+                height: 262
+                spacing: 14
+
+                DLPanel {
+                    width: Math.round((parent.width - 14) * 0.5)
+                    height: 262
+                    title: qsTr("Daño")
+                    subtitle: qsTr("al final de la partida")
+                    icon: "burst"
+
+                    Column {
+                        width: parent.width
+                        spacing: 8
+                        Repeater {
+                            model: screen.d.damage || []
+                            Item {
+                                width: parent.width
+                                height: 26
+                                Text {
+                                    x: 0
+                                    width: 136
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.label
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                                Rectangle {
+                                    id: track
+                                    x: 144
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width - 144 - 78
+                                    height: 12
+                                    color: Theme.alpha(Theme.bg0, 0.7)
+                                    border.color: Theme.alpha(Theme.brass, 0.25)
+                                    border.width: 1
+                                    property bool entered: false
+                                    Component.onCompleted: Qt.callLater(function() { track.entered = true })
+                                    Rectangle {
+                                        width: Math.max(2, (track.width - 2) * (modelData.ratio || 0)) * (track.entered ? 1 : 0)
+                                        height: parent.height - 2
+                                        y: 1
+                                        color: index === 0 ? Theme.teamKing : Theme.mix(Theme.brass, Theme.accent, 0.5)
+                                        opacity: index === 0 ? 0.95 : 0.75
+                                        Behavior on width {
+                                            enabled: Theme.motion
+                                            NumberAnimation { duration: Theme.durReveal; easing.type: Easing.OutCubic }
+                                        }
+                                    }
+                                }
+                                Text {
+                                    x: parent.width - 70
+                                    width: 70
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    horizontalAlignment: Text.AlignRight
+                                    text: modelData.text
+                                    color: Theme.text
+                                    font.family: Theme.fNum
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 19
+                                }
+                            }
+                        }
+                    }
+                }
+
+                DLPanel {
+                    width: parent.width - Math.round((parent.width - 14) * 0.5) - 14
+                    height: 262
+                    title: qsTr("Estadísticas")
+                    subtitle: qsTr("finales")
+                    icon: "shield"
+
+                    Grid {
+                        id: extraGrid
+                        width: parent.width
+                        columns: 2
+                        columnSpacing: 12
+                        rowSpacing: 6
+                        Repeater {
+                            model: screen.d.extras || []
+                            Item {
+                                width: (extraGrid.width - 12) / 2
+                                height: 34
+                                Column {
+                                    width: parent.width
+                                    spacing: 0
+                                    Text {
+                                        width: parent.width
+                                        text: String(modelData.label).toUpperCase()
+                                        color: Theme.textDim
+                                        font.family: Theme.fBody
+                                        font.weight: Font.DemiBold
+                                        font.pixelSize: 13
+                                        font.letterSpacing: 0.6
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        text: modelData.text || "—"
+                                        color: Theme.text
+                                        font.family: Theme.fNum
+                                        font.weight: Font.DemiBold
+                                        font.pixelSize: 21
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            }
+
+            // ---------------- build (objetos por categoria, con iconos actuales)
+            DLEntrance {
+                id: buildIn
+                width: parent.width
+                height: screen.buildPanelHeight
+                order: 3
+            DLPanel {
+                width: parent.width
+                height: screen.buildPanelHeight
+                title: qsTr("Objetos")
+                subtitle: screen.d.build && screen.d.build.count > 0
+                    ? (screen.d.build.count + (screen.d.build.count === 1 ? qsTr(" objeto") : qsTr(" objetos"))) : ""
+                icon: "diamond"
+
+                Row {
+                    id: buildRow
+                    width: parent.width
+                    height: parent.height
+                    spacing: 20
+
+                    Repeater {
+                        model: screen.buildSlots
+                        Item {
+                            id: slotItem
+                            readonly property string slotKey: modelData.key
+                            width: (buildRow.width - Math.max(0, screen.buildSlots.length - 1) * 20) / Math.max(1, screen.buildSlots.length)
+                            height: buildRow.height
+
+                            Row {
+                                id: slotHead
+                                spacing: 8
+                                DLIcon {
+                                    name: screen.slotIcon(modelData.key)
+                                    size: 16
+                                    tint: screen.slotColor(modelData.key)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Text {
+                                    text: screen.slotTitle(modelData.key).toUpperCase()
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 14
+                                    font.letterSpacing: 1.6
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Text {
+                                    text: modelData.totalText
+                                    color: screen.slotColor(modelData.key)
+                                    font.family: Theme.fNum
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 17
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                            }
+                            Rectangle {
+                                id: slotRule
+                                anchors.top: slotHead.bottom
+                                anchors.topMargin: 6
+                                width: parent.width
+                                height: 1
+                                color: Theme.alpha(screen.slotColor(modelData.key), 0.45)
+                            }
+                            Column {
+                                id: itemsCol
+                                anchors.top: slotRule.bottom
+                                anchors.topMargin: 8
+                                width: parent.width
+                                spacing: 4
+                                Repeater {
+                                    model: modelData.items
+                                    Item {
+                                        width: parent.width
+                                        height: 32
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            color: itemMouse.containsMouse ? Theme.alpha(Theme.bg3, 0.7) : "transparent"
+                                        }
+                                        // icono actual del objeto (cache local; si falta, el diamante)
+                                        Item {
+                                            id: iconBox
+                                            x: 2
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 30; height: 30
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                color: Theme.panelDeep
+                                                border.color: Theme.alpha(screen.slotColor(slotItem.slotKey), 0.5)
+                                                border.width: 1
+                                            }
+                                            Image {
+                                                id: itemIcon
+                                                anchors.fill: parent
+                                                anchors.margins: 1
+                                                source: modelData.icon || ""
+                                                sourceSize.width: 60
+                                                sourceSize.height: 60
+                                                fillMode: Image.PreserveAspectFit
+                                                asynchronous: true
+                                                cache: true
+                                                smooth: true
+                                                visible: status === Image.Ready
+                                            }
+                                            DLIcon {
+                                                visible: itemIcon.status !== Image.Ready
+                                                anchors.centerIn: parent
+                                                name: "diamond"
+                                                size: 13
+                                                tint: screen.slotColor(slotItem.slotKey)
+                                            }
+                                        }
+                                        Column {
+                                            anchors.left: iconBox.right
+                                            anchors.leftMargin: 10
+                                            anchors.right: itemMeta.left
+                                            anchors.rightMargin: 8
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 0
+                                            Text {
+                                                width: parent.width
+                                                text: modelData.name
+                                                color: Theme.text
+                                                font.family: Theme.fBody
+                                                font.weight: Font.Medium
+                                                font.pixelSize: 14
+                                                elide: Text.ElideRight
+                                            }
+                                        }
+                                        Text {
+                                            id: itemMeta
+                                            anchors.right: parent.right
+                                            anchors.rightMargin: 4
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: modelData.timeText + "  ·  " + modelData.costText
+                                            color: Theme.textDim
+                                            font.family: Theme.fNum
+                                            font.pixelSize: 14
+                                        }
+                                        MouseArea {
+                                            id: itemMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        visible: screen.buildSlots.length === 0
+                        width: parent.width
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: screen.d.build && screen.d.build.count > 0
+                            ? qsTr("Esta partida no tiene objetos en el catálogo local.")
+                            : qsTr("La API no devolvió las compras de esta partida. Se reintentará al volver a abrirla.")
+                        color: Theme.textDim
+                        font.family: Theme.fBody
+                        font.pixelSize: Theme.fsBody
+                    }
+                }
+            }
+            }
+
+            // ---------------- comparar jugadores
+            DLEntrance {
+                id: compareIn
+                width: parent.width
+                height: 240
+                order: 4
+            DLPanel {
+                visible: screen.compareMode
+                width: parent.width
+                height: 240
+                title: qsTr("Comparar jugadores")
+                subtitle: screen.comparePlayer
+                    ? (qsTr("Tú frente a ") + (screen.comparePlayer.playerName || ("#" + screen.comparePlayer.accountId)))
+                    : qsTr("Elige un jugador en cualquiera de los equipos")
+                icon: "users"
+
+                Item {
+                    anchors.fill: parent
+                    readonly property var me: screen.myPlayer()
+                    readonly property var other: screen.comparePlayer
+
+                    Item {
+                        id: cmpMe
