@@ -742,3 +742,374 @@ Item {
 
                     Item {
                         id: cmpMe
+                        x: 0; y: 0
+                        width: (parent.width - 14) / 2
+                        height: parent.height
+                        Rectangle {
+                            anchors.fill: parent
+                            color: Theme.alpha(Theme.accent, 0.10)
+                            border.color: Theme.alpha(Theme.accent, 0.4)
+                            border.width: 1
+                        }
+                        Text {
+                            x: 14; y: 8
+                            width: parent.width - 28
+                            text: cmpMe.parent.me ? (cmpMe.parent.me.playerName || qsTr("Tú")) : qsTr("Tú")
+                            color: Theme.highlight
+                            font.family: Theme.fBody
+                            font.weight: Font.DemiBold
+                            font.pixelSize: 16
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            x: 14; y: 32
+                            width: parent.width - 28
+                            text: cmpMe.parent.me
+                                ? ((cmpMe.parent.me.heroName || "") + "  ·  " + cmpMe.parent.me.kdaText + " KDA  ·  " + cmpMe.parent.me.soulsText + " souls")
+                                : qsTr("Sin datos")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 14
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    Item {
+                        id: cmpOther
+                        x: (parent.width - 14) / 2 + 14
+                        y: 0
+                        width: (parent.width - 14) / 2
+                        height: parent.height
+                        Rectangle {
+                            anchors.fill: parent
+                            color: Theme.alpha(Theme.gold, 0.08)
+                            border.color: Theme.alpha(Theme.gold, 0.4)
+                            border.width: 1
+                        }
+                        Text {
+                            x: 14; y: 8
+                            width: parent.width - 28
+                            text: cmpOther.parent.other
+                                ? (cmpOther.parent.other.playerName || ("#" + cmpOther.parent.other.accountId))
+                                : qsTr("Ningún jugador seleccionado")
+                            color: Theme.highlight
+                            font.family: Theme.fBody
+                            font.weight: Font.DemiBold
+                            font.pixelSize: 16
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            x: 14; y: 32
+                            width: parent.width - 28
+                            text: cmpOther.parent.other
+                                ? ((cmpOther.parent.other.heroName || "") + "  ·  " + cmpOther.parent.other.kdaText + " KDA  ·  " + cmpOther.parent.other.soulsText + " souls")
+                                : qsTr("Usa el modo Comparar y pulsa una fila del equipo")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 14
+                            elide: Text.ElideRight
+                        }
+                        DLButton {
+                            x: 14; y: 60
+                            compact: true
+                            icon: "user"
+                            text: qsTr("Ver perfil")
+                            visible: cmpOther.parent.other ? cmpOther.parent.other.accountId > 0 : false
+                            enabled: visible && cmpOther.parent.other ? cmpOther.parent.other.accountId !== App.player : false
+                            onClicked: {
+                                var acc = cmpOther.parent.other.accountId
+                                screen.compareMode = false
+                                screen.comparePlayer = null
+                                App.openPlayer(acc)
+                            }
+                        }
+                    }
+                }
+            }
+            }
+
+            // ---------------- Hidden King vs Archmother (degradado por equipo)
+            DLEntrance {
+                id: teamsIn
+                width: parent.width
+                height: 74 + 20 + 380
+                order: 5
+            DLPanel {
+                width: parent.width
+                height: 74 + 20 + 380
+                title: screen.d.winningTeam !== ""
+                    ? (screen.teams.length >= 2 ? screen.teams[0].title + " vs " + screen.teams[1].title : "")
+                    : qsTr("Equipos")
+                subtitle: screen.d.hasTeams
+                    ? (screen.d.amberKills + " — " + screen.d.sapphireKills + " " + qsTr("bajas"))
+                    : ""
+                icon: "swords"
+
+                Row {
+                    id: teamsRow
+                    width: parent.width
+                    height: 380
+                    spacing: 16
+
+                    Repeater {
+                        model: screen.teams
+                        Rectangle {
+                            id: teamCol
+                            readonly property color tint: modelData.color || Theme.accent
+                            readonly property string key: modelData.key || ""
+                            readonly property var teamPlayers: modelData.players || []
+                            readonly property string title: modelData.title || ""
+                            readonly property int kills: modelData.kills || 0
+                            readonly property bool teamWon: modelData.won === true
+                            width: (teamsRow.width - 16) / 2
+                            height: teamsRow.height
+                            color: "transparent"
+
+                            // fondo en degradado del color del equipo (como la version web)
+                            Rectangle {
+                                anchors.fill: parent
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: Theme.alpha(teamCol.tint, 0.28) }
+                                    GradientStop { position: 0.55; color: Theme.alpha(teamCol.tint, 0.08) }
+                                    GradientStop { position: 1.0; color: Theme.alpha(Theme.bg0, 0.0) }
+                                }
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: Theme.alpha(teamCol.tint, 0.14) }
+                                    GradientStop { position: 0.35; color: "transparent" }
+                                    GradientStop { position: 1.0; color: Theme.alpha(Theme.bg0, 0.55) }
+                                }
+                            }
+                            // silueta del patron del equipo (Hidden King / Archmother)
+                            DLAnimatedImage {
+                                source: teamCol.key === "hidden-king"
+                                    ? Theme.assetRoot + "teams/hidden-king.png"
+                                    : Theme.assetRoot + "teams/archmother.png"
+                                anchors.right: parent.right
+                                anchors.rightMargin: 16
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 4
+                                height: parent.height * 0.96
+                                width: height
+                                fillMode: Image.PreserveAspectFit
+                                hAlign: Image.AlignRight
+                                vAlign: Image.AlignBottom
+                                opacity: teamCol.key === "hidden-king" ? 0.46 : 0.42
+                                breathe: true
+                                floatMotion: true
+                            }
+                            Rectangle {
+                                anchors.left: parent.left; anchors.top: parent.top
+                                width: 3; height: parent.height
+                                color: teamCol.tint
+                                opacity: 0.85
+                            }
+                            Rectangle {
+                                anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
+                                width: 1
+                                color: Theme.alpha(teamCol.tint, 0.22)
+                            }
+
+                            Item {
+                                id: teamHead
+                                x: 16; y: 10
+                                width: parent.width - 28
+                                height: 42
+                                Rectangle {
+                                    x: 0
+                                    width: 11; height: 11; rotation: 45
+                                    color: teamCol.tint
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Text {
+                                    id: teamName
+                                    x: 22
+                                    text: teamCol.title.toUpperCase()
+                                    color: Theme.mix(teamCol.tint, Theme.highlight, 0.35)
+                                    font.family: Theme.fDisplay
+                                    font.pixelSize: 27
+                                    font.letterSpacing: 1.8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Text {
+                                    x: teamName.x + teamName.width + 12
+                                    text: String(teamCol.kills)
+                                    color: Theme.text
+                                    font.family: Theme.fNum
+                                    font.weight: Font.Bold
+                                    font.pixelSize: 28
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Rectangle {
+                                    visible: teamCol.teamWon
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: winLabel.width + 16
+                                    height: 26
+                                    color: Theme.alpha(Theme.win, 0.2)
+                                    border.color: Theme.alpha(Theme.win, 0.7)
+                                    border.width: 1
+                                    Text {
+                                        id: winLabel
+                                        anchors.centerIn: parent
+                                        text: qsTr("VICTORIA").toUpperCase()
+                                        color: Theme.winLight
+                                        font.family: Theme.fBody
+                                        font.weight: Font.Bold
+                                        font.pixelSize: 14
+                                        font.letterSpacing: 1.6
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                anchors.top: teamHead.bottom
+                                anchors.topMargin: 8
+                                x: 16
+                                width: parent.width - 28
+                                height: 1
+                                color: Theme.alpha(teamCol.tint, 0.55)
+                            }
+
+                            Repeater {
+                                model: teamCol.teamPlayers
+                                Item {
+                                    id: member
+                                    x: 16
+                                    y: 62 + index * 53
+                                    width: teamCol.width - 28
+                                    height: 53
+                                    readonly property bool hot: memberMouse.containsMouse
+                                    readonly property bool clickable: (modelData.accountId > 0 && modelData.accountId !== App.player) || screen.compareMode
+                                    readonly property bool compared: screen.comparePlayer ? screen.comparePlayer.accountId === modelData.accountId : false
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        color: modelData.isPlayer
+                                            ? Theme.alpha(Theme.accent, 0.16)
+                                            : (member.compared ? Theme.alpha(Theme.gold, 0.20)
+                                            : (member.hot && member.clickable ? Theme.alpha(Theme.highlight, 0.07) : "transparent"))
+                                        border.color: member.compared ? Theme.gold
+                                            : Theme.alpha(Theme.text, member.hot && member.clickable ? 0.22 : 0.06)
+                                        border.width: member.compared ? 2 : 1
+                                        Behavior on color {
+                                            enabled: Theme.motion
+                                            ColorAnimation { duration: Theme.durFast }
+                                        }
+                                        Behavior on border.color {
+                                            enabled: Theme.motion
+                                            ColorAnimation { duration: Theme.durFast }
+                                        }
+                                    }
+                                    Rectangle {
+                                        visible: modelData.isPlayer
+                                        width: 3; height: parent.height
+                                        color: Theme.highlight
+                                    }
+                                    // avatar de Steam (recortado en circulo)
+                                    DLAvatar {
+                                        x: 12
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        size: 34
+                                        source: modelData.avatar || ""
+                                        ringColor: modelData.isPlayer ? Theme.highlight : teamCol.tint
+                                        ringWidth: 1.6
+                                    }
+                                    DLHeroPlate {
+                                        x: 56
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        size: 40
+                                        showTick: false
+                                        art: modelData.art || ""
+                                        heroName: modelData.heroName || "?"
+                                        accent: modelData.accent || Theme.accent
+                                    }
+                                    // icono de heroe (wiki) como sello sobre la placa
+                                    Image {
+                                        x: 82
+                                        y: 27
+                                        width: 18; height: 18
+                                        source: modelData.icon || ""
+                                        visible: modelData.icon !== undefined && modelData.icon !== "" && status === Image.Ready
+                                        sourceSize.width: 36
+                                        sourceSize.height: 36
+                                        fillMode: Image.PreserveAspectFit
+                                        asynchronous: true
+                                        cache: true
+                                        smooth: true
+                                    }
+                                    Column {
+                                        x: 108
+                                        width: parent.width - 108 - 176
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 0
+                                        Text {
+                                            width: parent.width
+                                            text: modelData.playerName || ("#" + modelData.accountId)
+                                            color: modelData.isPlayer ? Theme.highlight : (member.hot && member.clickable ? Theme.highlight : Theme.text)
+                                            font.family: Theme.fBody
+                                            font.weight: Font.DemiBold
+                                            font.pixelSize: 16
+                                            elide: Text.ElideRight
+                                        }
+                                        Text {
+                                            width: parent.width
+                                            text: (modelData.heroName || "") + (modelData.isPlayer ? "  ·  " + qsTr("Tú") : "")
+                                            color: Theme.textDim
+                                            font.family: Theme.fBody
+                                            font.pixelSize: 14
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+                                    Text {
+                                        anchors.right: soulsText.left
+                                        anchors.rightMargin: 12
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: modelData.kdaText || (modelData.kills + " / " + modelData.deaths + " / " + modelData.assists)
+                                        color: Theme.textDim
+                                        font.family: Theme.fNum
+                                        font.pixelSize: 18
+                                    }
+                                    Text {
+                                        id: soulsText
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 8
+                                        width: 70
+                                        horizontalAlignment: Text.AlignRight
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: modelData.soulsText || "—"
+                                        color: Theme.souls
+                                        font.family: Theme.fNum
+                                        font.weight: Font.Medium
+                                        font.pixelSize: 19
+                                    }
+                                    MouseArea {
+                                        id: memberMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: member.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onClicked: screen.openMember(modelData)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Text {
+                    visible: !screen.d.hasTeams
+                    anchors.centerIn: parent
+                    width: parent.width * 0.8
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: qsTr("La API no devolvió la lista de jugadores de esta partida.")
+                    color: Theme.textDim
+                    font.family: Theme.fBody
+                    font.pixelSize: Theme.fsBody
+                }
+            }
+            }
+        }
+    }
+}
