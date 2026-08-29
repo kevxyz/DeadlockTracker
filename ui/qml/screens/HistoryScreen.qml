@@ -258,3 +258,262 @@ Item {
                 required property string modeKey
                 required property string dateText
                 required property string timeText
+                required property int kills
+                required property int deaths
+                required property int assists
+                required property string kdaText
+                required property string soulsText
+                required property string durationText
+                required property int abandoned
+
+                width: list.width
+                height: Theme.compact ? 104 : 120
+                readonly property bool hovered: rowMouse.containsMouse
+                readonly property color resultTint: row.won === 1 ? Theme.win : (row.won === 0 ? Theme.loss : Theme.textDim)
+                readonly property color resultBright: row.won === 1 ? Theme.winLight : (row.won === 0 ? Theme.lossLight : Theme.textDim)
+                readonly property color modeTint: row.modeKey === "ranked" ? Theme.gold
+                    : (row.modeKey === "normal" ? Theme.accent
+                    : (row.modeKey === "brawl" ? Theme.spirit : Theme.textDim))
+
+                // fondo: degradado grande del resultado (verde victoria / rojo derrota)
+                Rectangle {
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: Theme.alpha(row.resultTint, row.hovered ? 0.36 : 0.26) }
+                        GradientStop { position: 0.42; color: Theme.alpha(row.resultTint, row.hovered ? 0.17 : 0.11) }
+                        GradientStop { position: 1.0; color: Theme.alpha(row.resultTint, row.hovered ? 0.06 : 0.025) }
+                    }
+                }
+                // filete inferior
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width; height: 1
+                    color: Theme.alpha(Theme.text, row.hovered ? 0.16 : 0.07)
+                }
+                // barra de resultado a la izquierda
+                Rectangle {
+                    width: row.hovered ? 7 : 4
+                    height: parent.height
+                    color: row.resultTint
+                    opacity: row.hovered ? 1.0 : 0.8
+                    Behavior on width {
+                        enabled: Theme.motion
+                        NumberAnimation { duration: Theme.durFast; easing.type: Easing.OutCubic }
+                    }
+                }
+                // foco de teclado
+                Rectangle {
+                    anchors.fill: parent
+                    color: "transparent"
+                    border.color: Theme.highlight
+                    border.width: 2
+                    visible: list.activeFocus && row.index === list.currentIndex
+                    z: 5
+                }
+                Accessible.role: Accessible.ListItem
+                Accessible.name: row.heroName + " · " + row.resultText + " · " + row.dateText
+                Accessible.onPressAction: App.openMatch(row.matchId)
+
+                // retrato grande del heroe, fundido hacia la derecha
+                DLAnimatedImage {
+                    id: heroArt
+                    x: 92
+                    anchors.top: parent.top
+                    anchors.topMargin: Theme.compact ? -12 : -18
+                    height: Theme.compact ? 130 : 150
+                    width: height
+                    source: row.art
+                    sourceSizeH: 300
+                    sourceSizeW: 300
+                    fillMode: Image.PreserveAspectFit
+                    hAlign: Image.AlignLeft
+                    vAlign: Image.AlignTop
+                    hovered: row.hovered
+                    zoomOnHover: true
+                    hoverScale: 1.04
+                    opacity: row.hovered ? 0.78 : 0.62
+                    visible: row.art !== ""
+                    Behavior on opacity {
+                        enabled: Theme.motion
+                        NumberAnimation { duration: Theme.durFast }
+                    }
+                }
+                Rectangle {
+                    visible: heroArt.visible
+                    x: 92
+                    anchors.top: parent.top
+                    anchors.topMargin: -1
+                    width: 150; height: 150
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: Theme.alpha(Theme.bg0, 0.0) }
+                        GradientStop { position: 0.62; color: Theme.alpha(Theme.bg0, 0.0) }
+                        GradientStop { position: 0.86; color: Theme.alpha(Theme.bg0, 0.55) }
+                        GradientStop { position: 1.0; color: Theme.alpha(Theme.bg0, 0.92) }
+                    }
+                }
+
+                // bloque de resultado grande con degradado
+                Rectangle {
+                    x: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 62; height: 86
+                    scale: row.hovered ? 1.045 : 1.0
+                    Behavior on scale {
+                        enabled: Theme.motion
+                        NumberAnimation { duration: Theme.durFast; easing.type: Easing.OutCubic }
+                    }
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Theme.alpha(row.resultTint, row.hovered ? 0.62 : 0.5) }
+                        GradientStop { position: 0.55; color: Theme.alpha(row.resultTint, 0.22) }
+                        GradientStop { position: 1.0; color: Theme.alpha(row.resultTint, 0.06) }
+                    }
+                    Rectangle {
+                        width: parent.width; height: 2
+                        color: row.resultBright
+                        opacity: 0.9
+                    }
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width; height: 1
+                        color: Theme.alpha(row.resultTint, 0.7)
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: 2
+                        text: row.resultText
+                        color: "#FFFFFF"
+                        font.family: Theme.fNum
+                        font.weight: Font.Bold
+                        font.pixelSize: 46
+                        style: Text.Outline
+                        styleColor: Theme.alpha(row.resultTint, 0.85)
+                    }
+                }
+
+                // ------------------------- identidad de la partida
+                Item {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 268
+                    anchors.right: metrics.left
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 86
+
+                    Text {
+                        id: heroLine
+                        width: parent.width
+                        y: 0
+                        text: row.heroName + (row.abandoned === 1 ? "  ·  " + qsTr("abandonó") : "")
+                        color: Theme.highlight
+                        font.family: Theme.fDisplay
+                        font.pixelSize: 28
+                        font.letterSpacing: 1.2
+                        elide: Text.ElideRight
+                    }
+                    Rectangle {
+                        id: heroRule
+                        y: 38
+                        width: 48; height: 2
+                        color: row.accent
+                        opacity: 0.9
+                    }
+                    Row {
+                        y: 50
+                        spacing: 12
+
+                        // modo de partida: Ranked / Normal / otro
+                        Rectangle {
+                            height: 26
+                            width: modeText.width + 20
+                            color: Theme.alpha(row.modeTint, 0.16)
+                            border.color: Theme.alpha(row.modeTint, 0.75)
+                            border.width: 1
+                            Text {
+                                id: modeText
+                                anchors.centerIn: parent
+                                text: String(row.modeLabel || "").toUpperCase()
+                                color: Theme.mix(row.modeTint, Theme.highlight, 0.45)
+                                font.family: Theme.fBody
+                                font.weight: Font.Bold
+                                font.pixelSize: 13
+                                font.letterSpacing: 1.4
+                            }
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: row.dateText + "  ·  " + row.timeText
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 14
+                        }
+                    }
+                }
+
+                Row {
+                    id: metrics
+                    anchors.right: parent.right
+                    anchors.rightMargin: 42
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+                    Text {
+                        width: 100
+                        horizontalAlignment: Text.AlignRight
+                        text: row.kills + " / " + row.deaths + " / " + row.assists
+                        color: Theme.text
+                        font.family: Theme.fNum
+                        font.weight: Font.Medium
+                        font.pixelSize: 21
+                    }
+                    Text {
+                        width: 70
+                        horizontalAlignment: Text.AlignRight
+                        text: row.kdaText
+                        color: row.resultBright
+                        font.family: Theme.fNum
+                        font.weight: Font.Bold
+                        font.pixelSize: 25
+                    }
+                    Text {
+                        width: 90
+                        horizontalAlignment: Text.AlignRight
+                        text: row.soulsText
+                        color: Theme.souls
+                        font.family: Theme.fNum
+                        font.weight: Font.Medium
+                        font.pixelSize: 20
+                    }
+                    Text {
+                        width: 74
+                        horizontalAlignment: Text.AlignRight
+                        text: row.durationText
+                        color: Theme.textDim
+                        font.family: Theme.fNum
+                        font.pixelSize: 18
+                    }
+                }
+                DLIcon {
+                    name: "chevron-right"
+                    size: 16
+                    tint: row.hovered ? Theme.accent : Theme.textMute
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                MouseArea {
+                    id: rowMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    z: -1
+                    onClicked: {
+                        list.forceActiveFocus()
+                        list.currentIndex = row.index
+                        App.openMatch(row.matchId)
+                    }
+                }
+            }
+        }
+    }
+}
