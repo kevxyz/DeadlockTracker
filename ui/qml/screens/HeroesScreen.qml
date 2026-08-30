@@ -337,3 +337,341 @@ Item {
         anchors.topMargin: 8
         anchors.left: parent.left
         anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: Theme.pagePad
+        anchors.rightMargin: Theme.pagePad
+        anchors.bottomMargin: 12
+
+        readonly property var h: Heroes.detail && Heroes.detail.games !== undefined ? Heroes.detail : ({})
+        readonly property bool ready: h.games !== undefined
+        readonly property bool loading: Heroes.detailLoading && !ready
+        readonly property var recent: h.recent || []
+        onReadyChanged: if (ready) heroReveal.replay()
+
+        Item {
+            id: detailBar
+            width: parent.width
+            height: 34
+
+            DLButton {
+                id: backHeroBtn
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                compact: true
+                icon: "chevron-left"
+                text: qsTr("Volver a héroes")
+                onClicked: Heroes.closeHero()
+            }
+            DLButton {
+                anchors.left: backHeroBtn.right
+                anchors.leftMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                compact: true
+                icon: "history"
+                text: qsTr("Filtrar historial con este héroe")
+                enabled: heroDetail.ready && heroDetail.h.heroId !== undefined
+                onClicked: {
+                    if (!heroDetail.ready) return
+                    var id = heroDetail.h.heroId
+                    Heroes.closeHero()
+                    App.openHeroHistory(id)
+                }
+            }
+        }
+
+        DLStateView {
+            anchors.top: detailBar.bottom
+            anchors.topMargin: 10
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            visible: heroDetail.loading
+            state: "loading"
+        }
+
+        DLEntrance {
+            id: heroReveal
+            anchors.top: detailBar.bottom
+            anchors.topMargin: 10
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            visible: heroDetail.ready
+        DLPanel {
+            anchors.fill: parent
+            title: heroDetail.ready ? String(heroDetail.h.name || "") : qsTr("Héroe")
+            subtitle: heroDetail.ready
+                ? (heroDetail.h.games + (heroDetail.h.games === 1 ? qsTr(" partida") : qsTr(" partidas"))
+                   + "  ·  " + heroDetail.h.winRateText + " " + qsTr("victorias")
+                   + "  ·  " + heroDetail.h.kdaText + " KDA")
+                : (Heroes.detailLoading ? qsTr("Cargando ficha…") : qsTr("Elige un héroe en la rejilla"))
+            icon: "heroes"
+
+            // ---------- columna izquierda: retrato + racha
+            Item {
+                id: heroLeft
+                x: 0; y: 0
+                width: 236
+                height: parent.height
+
+                readonly property var pose: {
+                    if (!heroDetail.ready) return ""
+                    var h = heroDetail.h
+                    var preferred = h.winRate >= 0.5 ? h.gloat : h.critical
+                    return preferred || h.gloat || h.critical || ""
+                }
+                HoverHandler { id: poseHover }
+                // halo del acento detras de la pose
+                Rectangle {
+                    visible: Theme.effects && heroPose.ready
+                    x: 28; y: 22
+                    width: 180; height: 180
+                    radius: width / 2
+                    color: Theme.alpha(heroDetail.h.accent || Theme.accent, 0.12)
+                    SequentialAnimation on scale {
+                        running: Theme.effects && Theme.motion && heroPose.ready && heroDetail.visible
+                        loops: Animation.Infinite
+                        NumberAnimation { from: 0.92; to: 1.08; duration: 2200; easing.type: Easing.InOutSine }
+                        NumberAnimation { from: 1.08; to: 0.92; duration: 2200; easing.type: Easing.InOutSine }
+                    }
+                    SequentialAnimation on opacity {
+                        running: Theme.effects && Theme.motion && heroPose.ready && heroDetail.visible
+                        loops: Animation.Infinite
+                        NumberAnimation { from: 0.55; to: 1.0; duration: 2200; easing.type: Easing.InOutSine }
+                        NumberAnimation { from: 1.0; to: 0.55; duration: 2200; easing.type: Easing.InOutSine }
+                    }
+                }
+                DLAnimatedImage {
+                    id: heroPose
+                    visible: heroLeft.pose !== ""
+                    x: 18
+                    y: 0
+                    width: 200
+                    height: 232
+                    source: heroLeft.pose
+                    sourceSizeW: 400
+                    sourceSizeH: 464
+                    fillMode: Image.PreserveAspectFit
+                    hAlign: Image.AlignHCenter
+                    vAlign: Image.AlignBottom
+                    hovered: poseHover.hovered
+                    zoomOnHover: true
+                    hoverScale: 1.055
+                    floatMotion: true
+                }
+                DLHeroPlate {
+                    id: heroBig
+                    visible: !heroPose.ready
+                    x: 10
+                    y: 2
+                    size: 190
+                    showTick: false
+                    art: heroDetail.h.art || ""
+                    heroName: heroDetail.h.name || "?"
+                    accent: heroDetail.h.accent || Theme.accent
+                }
+                Text {
+                    x: 0
+                    y: 240
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: heroDetail.ready ? (heroDetail.h.wins + " " + qsTr("V") + "  ·  " + heroDetail.h.losses + " " + qsTr("D")) : ""
+                    color: Theme.text
+                    font.family: Theme.fNum
+                    font.weight: Font.Bold
+                    font.pixelSize: 22
+                }
+                Text {
+                    x: 0
+                    y: 270
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: heroDetail.ready ? (qsTr("Racha actual: ") + heroDetail.h.streakText) : ""
+                    color: Theme.textDim
+                    font.family: Theme.fBody
+                    font.pixelSize: 14
+                    elide: Text.ElideRight
+                }
+            }
+
+            // ---------- columna derecha: metricas + ultimas partidas
+            Item {
+                id: heroRight
+                x: 260
+                y: 0
+                width: parent.width - x
+                height: parent.height
+
+                Row {
+                    id: heroStats
+                    x: 0; y: 0
+                    width: parent.width
+                    height: 62
+                    spacing: 10
+                    Repeater {
+                        model: heroDetail.ready ? [
+                            { label: qsTr("Winrate"), value: heroDetail.h.winRateText },
+                            { label: qsTr("K / D / A"), value: heroDetail.h.avgKillsText + " / " + heroDetail.h.avgDeathsText + " / " + heroDetail.h.avgAssistsText },
+                            { label: qsTr("Souls / min"), value: heroDetail.h.soulsMinText },
+                            { label: qsTr("KDA"), value: heroDetail.h.kdaText }
+                        ] : []
+                        Item {
+                            width: (heroStats.width - 30) / 4
+                            height: heroStats.height
+                            Text {
+                                x: 0; y: 0
+                                width: parent.width
+                                text: modelData.label
+                                color: Theme.textMute
+                                font.family: Theme.fBody
+                                font.weight: Font.DemiBold
+                                font.pixelSize: 13
+                                font.letterSpacing: 1.2
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                x: 0; y: 18
+                                width: parent.width
+                                text: modelData.value
+                                color: Theme.highlight
+                                font.family: Theme.fNum
+                                font.weight: Font.Bold
+                                font.pixelSize: 26
+                                elide: Text.ElideRight
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: heroRule
+                    x: 0; y: 68
+                    width: parent.width
+                    height: 1
+                    color: Theme.alpha(Theme.brass, 0.3)
+                }
+
+                Text {
+                    id: recentTitle
+                    x: 0; y: 78
+                    text: qsTr("Últimas partidas con este héroe").toUpperCase()
+                    color: Theme.textDim
+                    font.family: Theme.fBody
+                    font.weight: Font.DemiBold
+                    font.pixelSize: 13
+                    font.letterSpacing: 1.4
+                }
+
+                Column {
+                    x: 0; y: 102
+                    width: parent.width
+                    spacing: 0
+                    Repeater {
+                        model: heroDetail.ready ? heroDetail.recent.slice(0, 8) : []
+                        Item {
+                            id: row
+                            width: parent.width
+                            height: 27
+                            readonly property bool hot: rowMouse.containsMouse
+                            Rectangle {
+                                anchors.fill: parent
+                                color: row.hot ? Theme.alpha(Theme.accentDeep, 0.28) : "transparent"
+                                Behavior on color {
+                                    enabled: Theme.motion
+                                    ColorAnimation { duration: Theme.durFast }
+                                }
+                            }
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: parent.width; height: 1
+                                color: Theme.alpha(Theme.text, 0.06)
+                            }
+                            Text {
+                                x: 0
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 28
+                                text: modelData.resultText
+                                color: modelData.won === 1 ? Theme.winLight : (modelData.won === 0 ? Theme.lossLight : Theme.textDim)
+                                font.family: Theme.fNum
+                                font.weight: Font.Bold
+                                font.pixelSize: 18
+                            }
+                            Text {
+                                x: 36
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 96
+                                text: modelData.dateText + " " + modelData.timeText
+                                color: Theme.textDim
+                                font.family: Theme.fNum
+                                font.pixelSize: 14
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                x: 132
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 92
+                                text: modelData.kills + " / " + modelData.deaths + " / " + modelData.assists
+                                color: Theme.text
+                                font.family: Theme.fNum
+                                font.pixelSize: 16
+                            }
+                            Text {
+                                x: 230
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 62
+                                horizontalAlignment: Text.AlignRight
+                                text: modelData.kdaText
+                                color: modelData.won === 1 ? Theme.winLight : (modelData.won === 0 ? Theme.lossLight : Theme.textDim)
+                                font.family: Theme.fNum
+                                font.weight: Font.Bold
+                                font.pixelSize: 17
+                            }
+                            Text {
+                                x: 302
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 78
+                                horizontalAlignment: Text.AlignRight
+                                text: modelData.soulsText
+                                color: Theme.souls
+                                font.family: Theme.fNum
+                                font.pixelSize: 15
+                            }
+                            Text {
+                                x: 390
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 56
+                                horizontalAlignment: Text.AlignRight
+                                text: modelData.durationText
+                                color: Theme.textDim
+                                font.family: Theme.fNum
+                                font.pixelSize: 14
+                            }
+                            MouseArea {
+                                id: rowMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var id = modelData.matchId
+                                    Heroes.closeHero()
+                                    App.openMatch(id)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    visible: heroDetail.ready && heroDetail.recent.length === 0
+                    x: 0; y: 108
+                    width: parent.width
+                    text: qsTr("Sin partidas recientes con este héroe.")
+                    color: Theme.textDim
+                    font.family: Theme.fBody
+                    font.pixelSize: Theme.fsBody
+                }
+            }
+        }
+        }
+    }
+}
