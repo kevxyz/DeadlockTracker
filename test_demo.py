@@ -2,7 +2,7 @@
 import deadlock_tracker as dt
 import demo
 
-NOW = 1_800_000_000
+NOW = 1_800_000_000  # fecha fija: la demo debe ser determinista
 
 
 def load(path):
