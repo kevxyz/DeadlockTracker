@@ -382,3 +382,387 @@ Item {
                         Item {
                             width: parent.width
                             height: 1
+                            Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 1; color: Theme.alpha(Theme.text, 0.08) }
+                        }
+                        Row {
+                            width: parent.width
+                            height: 46
+                            spacing: 12
+                            DLIcon {
+                                name: "globe"
+                                size: 18
+                                tint: Theme.accent
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 30 - 168 - 42
+                                spacing: 1
+                                Text {
+                                    text: qsTr("Idioma")
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 15
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: qsTr("Interfaz en inglés o español")
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                            }
+                            Item { width: 1; height: 1 }
+                            DLSelect {
+                                width: 168
+                                anchors.verticalCenter: parent.verticalCenter
+                                options: [{ code: "en", label: "English" }, { code: "es", label: "Español" }]
+                                currentIndex: App.language === "es" ? 1 : 0
+                                onActivated: function(index) { App.setLanguage(options[index].code) }
+                            }
+                        }
+                    }
+                }
+            }
+            }
+
+            // ============================================== fila 2: datos + acerca de
+            DLEntrance {
+                width: parent.width
+                height: 250
+                order: 2
+            Row {
+                width: parent.width
+                height: 250
+                spacing: 14
+
+                DLPanel {
+                    width: Math.round((parent.width - 14) * 0.54)
+                    height: 250
+                    title: qsTr("Datos")
+                    icon: "folder"
+
+                    Column {
+                        width: parent.width
+                        spacing: 8
+
+                        Text {
+                            width: parent.width
+                            text: qsTr("Base de datos: ") + App.dbPathText
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 13
+                            elide: Text.ElideMiddle
+                        }
+                        Row {
+                            width: parent.width
+                            height: 34
+                            spacing: 10
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: qsTr("Caché de API: ") + Settings.cacheText
+                                color: Theme.text
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                            }
+                            DLButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                icon: "trash"
+                                text: qsTr("Borrar caché")
+                                onClicked: Settings.clearCache()
+                            }
+                        }
+                        Row {
+                            width: parent.width
+                            height: 34
+                            spacing: 10
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 118
+                                text: qsTr("Carpeta de exportación: ") + Settings.exportsPath
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                                elide: Text.ElideMiddle
+                            }
+                            DLButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                icon: "folder"
+                                text: qsTr("Abrir")
+                                onClicked: Settings.openExportsFolder()
+                            }
+                        }
+                        Row {
+                            spacing: 10
+                            DLButton {
+                                compact: true
+                                icon: "download"
+                                text: qsTr("Exportar CSV")
+                                enabled: !Settings.busy
+                                onClicked: Settings.exportCsv()
+                            }
+                            DLButton {
+                                compact: true
+                                icon: "download"
+                                text: qsTr("Exportar JSON")
+                                enabled: !Settings.busy
+                                onClicked: Settings.exportJson()
+                            }
+                            DLLoading {
+                                visible: Settings.busy
+                                anchors.verticalCenter: parent.verticalCenter
+                                running: Settings.busy
+                                label: qsTr("Exportando…")
+                                markSize: 18
+                                fontSize: 13
+                            }
+                        }
+                    }
+                }
+
+                DLPanel {
+                    width: parent.width - Math.round((parent.width - 14) * 0.54) - 14
+                    height: 250
+                    title: qsTr("Acerca de")
+                    icon: "info"
+
+                    Column {
+                        width: parent.width
+                        spacing: 7
+                        Text {
+                            text: "Deadlock Tracker  v" + App.appVersion
+                            color: Theme.text
+                            font.family: Theme.fDisplay
+                            font.pixelSize: 16
+                            font.letterSpacing: 1.2
+                        }
+                        DLOrnament { width: 130; height: 10; tint: Theme.brass }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: qsTr("Datos de la API comunitaria deadlock-api.com, guardados en una base SQLite local.")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 13
+                            lineHeight: 1.2
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: qsTr("Proyecto fan, no afiliado a Valve. Deadlock y sus personajes son propiedad de Valve Corporation.")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 13
+                            lineHeight: 1.2
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: qsTr("Retratos de héroes: renders comunitarios incluidos en el proyecto. Tipografías: Marcellus SC y Barlow (SIL Open Font License).")
+                            color: Theme.textMute
+                            font.family: Theme.fBody
+                            font.pixelSize: 13
+                            lineHeight: 1.2
+                        }
+                    }
+                }
+            }
+            }
+
+            // ============================================== fila 3: sistema + actualizaciones y diagnostico
+            DLEntrance {
+                width: parent.width
+                height: 238
+                order: 3
+            Row {
+                width: parent.width
+                height: 238
+                spacing: 14
+
+                DLPanel {
+                    width: Math.round((parent.width - 14) * 0.54)
+                    height: 238
+                    title: qsTr("Ventana y sistema")
+                    icon: "globe"
+
+                    Column {
+                        width: parent.width
+                        spacing: 8
+
+                        Row {
+                            width: parent.width
+                            height: 40
+                            spacing: 12
+                            DLSwitch {
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: App.closeToTray
+                                enabled: App.trayAvailable
+                                opacity: App.trayAvailable ? 1 : 0.45
+                                onToggled: (value) => App.setCloseToTray(value)
+                            }
+                            Column {
+                                width: parent.width - 58
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 1
+                                Text {
+                                    text: qsTr("Cerrar a la bandeja")
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 15
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: App.trayAvailable
+                                        ? qsTr("Al cerrar, la app sigue en la bandeja del sistema")
+                                        : qsTr("Bandeja del sistema no disponible en esta sesión")
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+                        Row {
+                            width: parent.width
+                            height: 40
+                            spacing: 12
+                            DLSwitch {
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: App.notifyNewMatches
+                                enabled: App.trayAvailable
+                                opacity: App.trayAvailable ? 1 : 0.45
+                                onToggled: (value) => App.setNotifyNewMatches(value)
+                            }
+                            Column {
+                                width: parent.width - 58
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 1
+                                Text {
+                                    text: qsTr("Avisar de partidas nuevas")
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 15
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: qsTr("Notificación de Windows cuando llegan partidas nuevas")
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+                        Row {
+                            width: parent.width
+                            height: 40
+                            spacing: 12
+                            DLSwitch {
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: App.autostartEnabled
+                                onToggled: (value) => App.setAutostart(value)
+                            }
+                            Column {
+                                width: parent.width - 58
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 1
+                                Text {
+                                    text: qsTr("Iniciar con Windows")
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 15
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: qsTr("Abre Deadlock Tracker al iniciar sesión")
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+                    }
+                }
+
+                DLPanel {
+                    width: parent.width - Math.round((parent.width - 14) * 0.54) - 14
+                    height: 238
+                    title: qsTr("Actualizaciones y diagnóstico")
+                    icon: "download"
+
+                    Column {
+                        width: parent.width
+                        spacing: 8
+
+                        Text {
+                            width: parent.width
+                            text: App.updateMessage
+                            color: App.updateAvailable ? Theme.winLight : Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 14
+                            elide: Text.ElideRight
+                        }
+                        Row {
+                            width: parent.width
+                            height: 34
+                            spacing: 10
+                            DLButton {
+                                compact: true
+                                icon: "refresh"
+                                text: qsTr("Buscar actualización")
+                                enabled: !App.updateChecking
+                                busy: App.updateChecking
+                                onClicked: App.checkForUpdate()
+                            }
+                            DLButton {
+                                compact: true
+                                visible: App.updateAvailable
+                                kind: "primary"
+                                icon: "download"
+                                text: qsTr("Descargar")
+                                onClicked: App.openUpdateUrl()
+                            }
+                        }
+                        Row {
+                            width: parent.width
+                            height: 34
+                            spacing: 10
+                            DLButton {
+                                compact: true
+                                icon: "info"
+                                text: qsTr("Copiar diagnóstico")
+                                onClicked: Settings.copyDiagnostics()
+                            }
+                            DLButton {
+                                compact: true
+                                icon: "folder"
+                                text: qsTr("Abrir logs")
+                                onClicked: Settings.openLogsFolder()
+                            }
+                        }
+                        Row {
+                            width: parent.width
+                            height: 34
+                            spacing: 10
+                            DLButton {
+                                compact: true
+                                icon: "trash"
+                                text: qsTr("Limpiar caché antigua")
+                                onClicked: Settings.pruneCache()
+                            }
+                        }
+                    }
+                }
+            }
+            }
+        }
+    }
+}
