@@ -39,6 +39,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
+# endpoint comunitario de Deadlock (no afiliado a Valve)
 API_BASE = "https://api.deadlock-api.com"
 STEAM64_OFFSET = 76561197960265728  # SteamID64 = account_id + offset
 ITEM_IMAGE_SOURCE_VERSION = 2
