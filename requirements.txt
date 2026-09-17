@@ -1,4 +1,9 @@
+# --- App de escritorio (QML) ---
+PySide6>=6.10  # UI 100% QML/Qt Quick; se instalo 6.12.1 (compatible con Python 3.14)
+# --- Dashboard web (Streamlit) ---
 streamlit>=1.55  # st.tabs on_change and .open support lazy page rendering
 extra-streamlit-components  # persistent, signed Steam account cookie
-# tests: pip install pytest
+# --- Empaquetado y tests ---
+pyinstaller  # empaquetado .exe (onedir, ver "Deadlock Tracker.spec")
+# tests: pip install pytest pytest-qt
 # bloquea versiones con: pip freeze > requirements.txt
