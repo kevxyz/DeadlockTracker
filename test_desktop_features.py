@@ -354,3 +354,359 @@ def test_exportar_resumen_e_imagen(qtbot, app_vm, tmp_path, synth_db):
         "dateText": "01/01/2026 · 20:00", "durationText": "30:00",
         "kills": 8, "deaths": 2, "assists": 10, "kdaText": "9.00", "netWorthText": "40.000",
         "teams": [{"title": "Hidden King", "kills": 30}, {"title": "Archmother", "kills": 20}],
+    })
+    assert "Victoria" in summary and "Haze" in summary and "9.00" in summary
+    assert "Hidden King 30 vs Archmother 20" in summary
+    assert export_service.match_summary({}) == ""
+
+    vm = DetailVM(app_vm)
+    vm._data = {"matchId": 123456}
+    vm._match_id = 123456
+    toasts = []
+    app_vm.toastRequested.connect(lambda msg, kind: toasts.append((msg, kind)))
+
+    # PNG de prueba con QImage (sin GUI real)
+    from PySide6.QtGui import QColor, QImage
+
+    src = tmp_path / "src.png"
+    img = QImage(64, 48, QImage.Format.Format_ARGB32)
+    img.fill(QColor("#123456"))
+    assert img.save(str(src))
+    saved = export_service.save_png(str(src), tmp_path / "out" / "shot.png")
+    assert saved and Path(saved).is_file()
+    assert export_service.save_png(str(tmp_path / "missing.png"), tmp_path / "out" / "x.png") == ""
+
+    vm.saveImage(str(src))
+    assert toasts and toasts[-1][1] == "ok"
+    exported = list((tmp_path / "exports").glob("match_123456_*.png"))
+    assert exported, list((tmp_path / "exports").glob("*"))
+
+    vm.copySummary()
+    assert toasts[-1][1] == "ok"
+
+
+def test_diagnostico_incluye_datos_y_log(app_vm, tmp_path):
+    from services import diagnostics
+
+    diagnostics.install_excepthook()
+    text = diagnostics.collect(app_vm)
+    assert "Deadlock Tracker" in text
+    assert "Python:" in text and "SO:" in text
+    assert str(app_vm.dbPathText) in text
+    assert "Jugador:" in text
+    assert "Ultimas" in text or "Últimas" in text
+
+
+def test_settings_vm_copiar_diagnostico(app_vm, monkeypatch):
+    from viewmodels import settings_vm as sv
+
+    copied = {}
+
+    class FakeClipboard:
+        def setText(self, value):
+            copied["text"] = value
+
+    class FakeGuiApp:
+        @staticmethod
+        def clipboard():
+            return FakeClipboard()
+
+    monkeypatch.setattr(sv, "QGuiApplication", FakeGuiApp)
+    toasts = []
+    app_vm.toastRequested.connect(lambda msg, kind: toasts.append((msg, kind)))
+    vm = sv.SettingsVM(app_vm)
+    vm.copyDiagnostics()
+    assert "Deadlock Tracker" in copied.get("text", "")
+    assert toasts and toasts[-1][1] == "ok"
+
+
+# ---------------------------------------------------------------- ventana y sync segundo plano
+def test_ventana_fuera_de_pantalla_se_centra(qtbot, tmp_path):
+    from services.settings import AppSettings
+    from viewmodels.app_vm import AppVM
+
+    assert AppVM._clamp_geometry(-1, -1, 1200, 800)[:2] == (-1, -1)
+    settings = AppSettings(tmp_path / "off.ini")
+    settings.set("win_x", 80000)
+    settings.set("win_y", 70000)
+    settings.set("win_w", 1200)
+    settings.set("win_h", 800)
+    settings.sync()
+    vm = AppVM(db_path=tmp_path / "nodb.db", settings=settings)
+    try:
+        assert 0 <= vm.windowX < 8000
+        assert 0 <= vm.windowY < 8000
+        assert vm.windowWidth >= 1100 and vm.windowHeight >= 720
+    finally:
+        vm.shutdown()
+
+    from PySide6.QtGui import QGuiApplication
+
+    g = QGuiApplication.primaryScreen().availableGeometry()
+    saved = AppVM._clamp_geometry(g.x() + 10, g.y() + 10, 1200, 800)
+    assert saved[:2] == (g.x() + 10, g.y() + 10)
+
+
+def test_sync_en_segundo_plano_no_molesta_sin_partidas_nuevas(qtbot, app_vm):
+    toasts, found = [], []
+    app_vm.toastRequested.connect(lambda msg, kind: toasts.append((msg, kind)))
+    app_vm.newMatchesFound.connect(lambda new, total: found.append((new, total)))
+    app_vm._sync_quiet = True
+    app_vm._sync_done({"account_id": app_vm.player, "new": 0, "total": 480})
+    assert toasts == [] and found == []
+    app_vm._sync_quiet = True
+    app_vm._sync_done({"account_id": app_vm.player, "new": 2, "total": 482})
+    assert found == [(2, 482)]
+    assert toasts and toasts[-1][1] == "ok"
+
+
+# ---------------------------------------------------------------- diseno v2 y arte de la wiki
+def test_hero_visual_incluye_arte_de_la_wiki():
+    from data import game
+
+    visual = game.hero_visual("Abrams")
+    assert set(visual) >= {"key", "accent", "art", "icon", "gloat", "critical"}
+    for kind in ("icon", "gloat", "critical"):
+        assert visual[kind].startswith("file://") and visual[kind].endswith(".webp"), kind
+    assert game.hero_visual("Heroe Inexistente")["gloat"] == ""
+    acentos = json.loads((game.ART_DIR / "acentos.json").read_text(encoding="utf-8"))
+    gloat = sum(1 for k in acentos if (game.ART_DIR / "gloat" / f"{k}.webp").is_file())
+    critical = sum(1 for k in acentos if (game.ART_DIR / "critical" / f"{k}.webp").is_file())
+    assert gloat >= 40 and critical >= 40
+
+
+def test_iconos_de_categorias_de_objetos():
+    from services.paths import ASSETS_DIR
+
+    for name in ("weapon", "vitality", "spirit", "diamond"):
+        assert (ASSETS_DIR / "icons" / f"{name}.svg").is_file(), name
+
+
+def test_app_vm_barra_colapsada_y_vista_compacta(app_vm):
+    assert app_vm.sidebarCollapsed is False and app_vm.compactMode is False
+    app_vm.toggleSidebar()
+    assert app_vm.sidebarCollapsed is True
+    assert app_vm.settings().get_bool("sidebar_collapsed") is True
+    app_vm.toggleSidebar()
+    assert app_vm.sidebarCollapsed is False
+    app_vm.setCompactMode(True)
+    assert app_vm.compactMode is True
+    assert app_vm.settings().get_bool("compact") is True
+    app_vm.setCompactMode(False)
+    assert app_vm.compactMode is False
+
+
+def test_qml_usa_superficies_suaves_y_tokens_de_diseno():
+    from services.paths import QML_DIR
+
+    for rel in ("components/DLCard.qml", "components/DLPanel.qml", "components/DLButton.qml",
+                "components/DLTextField.qml", "components/DLSelect.qml", "components/DLRankCard.qml"):
+        text = (QML_DIR / rel).read_text(encoding="utf-8")
+        assert "DLSurface" in text and "DLFrame" not in text, rel
+    theme = (QML_DIR / "theme" / "Theme.qml").read_text(encoding="utf-8")
+    assert "property bool compact" in theme and "radiusLg" in theme and "sidebarMiniW" in theme
+    sidebar = (QML_DIR / "components" / "DLSidebar.qml").read_text(encoding="utf-8")
+    assert "property bool collapsed" in sidebar and "sidebarMiniW" in sidebar
+
+
+def test_componentes_de_animacion_y_carga():
+    from services.paths import QML_DIR
+
+    comps = QML_DIR / "components"
+    animated = (comps / "DLAnimatedImage.qml").read_text(encoding="utf-8")
+    assert "onSourceChanged" in animated and "floatMotion" in animated and "breathe" in animated
+    assert "Behavior on opacity" in animated and "Theme.motion" in animated and "Theme.effects" in animated
+    loading = (comps / "DLLoading.qml").read_text(encoding="utf-8")
+    assert "RotationAnimator" in loading and "Theme.motion" in loading and "Accessible.ProgressBar" in loading
+    boot = (comps / "DLLoadScreen.qml").read_text(encoding="utf-8")
+    assert "XAnimator" in boot and "Theme.motion" in boot and "DEADLOCK" in boot
+    entrance = (comps / "DLEntrance.qml").read_text(encoding="utf-8")
+    assert "function replay()" in entrance and "Theme.motion" in entrance
+
+
+def test_animaciones_en_todas_las_pantallas():
+    from services.paths import QML_DIR
+
+    screens = QML_DIR / "screens"
+    expectations = {
+        "DashboardScreen.qml": ["DLEntrance", "DLAnimatedImage", "replay()"],
+        "HistoryScreen.qml": ["OpacityAnimator", "DLAnimatedImage", "Behavior on width"],
+        "HeroesScreen.qml": ["DLEntrance", "DLAnimatedImage", "Behavior on width"],
+        "TrendsScreen.qml": ["DLEntrance", "replay()"],
+        "DetailScreen.qml": ["DLEntrance", "DLAnimatedImage", "replay()", "Behavior on width"],
+        "SettingsScreen.qml": ["DLEntrance", "DLLoading"],
+    }
+    for name, markers in expectations.items():
+        text = (screens / name).read_text(encoding="utf-8")
+        assert "Theme.motion" in text, name
+        for marker in markers:
+            assert marker in text, (name, marker)
+    onboarding = (QML_DIR / "components" / "DLOnboarding.qml").read_text(encoding="utf-8")
+    assert "SequentialAnimation on opacity" in onboarding and "Theme.motion" in onboarding
+
+
+def test_pantallas_de_carga_y_fallbacks_de_arte():
+    from services.paths import QML_DIR
+
+    state = (QML_DIR / "components" / "DLStateView.qml").read_text(encoding="utf-8")
+    assert "DLLoading" in state and 'qsTr("Cargando…")' in state
+    main = (QML_DIR / "Main.qml").read_text(encoding="utf-8")
+    assert "DLLoadScreen" in main and "bootTimer" in main and "root.booted" in main
+    heroes = (QML_DIR / "screens" / "HeroesScreen.qml").read_text(encoding="utf-8")
+    assert 'DLStateView' in heroes and 'state: "loading"' in heroes and "heroReveal.replay()" in heroes
+    detail = (QML_DIR / "screens" / "DetailScreen.qml").read_text(encoding="utf-8")
+    assert detail.count("DLHeroPlate") >= 2 and "!detailArt.ready" in detail
+    dashboard = (QML_DIR / "screens" / "DashboardScreen.qml").read_text(encoding="utf-8")
+    assert "DLHeroPlate" in dashboard and "!bannerArt.ready" in dashboard
+    plate = (QML_DIR / "components" / "DLHeroPlate.qml").read_text(encoding="utf-8")
+    assert "initials" in plate and "!root.hasArt" in plate
+
+
+def test_heroes_vm_expone_estado_de_carga_de_ficha(app_vm):
+    from viewmodels.heroes_vm import HeroesVM
+
+    class FakeRunner:
+        def __init__(self):
+            self.calls = []
+
+        def submit(self, fn, *args, on_done=None, on_error=None, **kwargs):
+            self.calls.append((fn, args, on_done, on_error))
+
+    runner = FakeRunner()
+    vm = HeroesVM(app_vm, runner=runner)
+    vm.openHero(7)
+    assert vm.detailLoading is True and vm.detail == {} and vm.detailOpen is True
+    _, _, on_done, _ = runner.calls[-1]
+    on_done({"heroId": 7, "games": 1, "recent": []})
+    assert vm.detailLoading is False and vm.detailOpen is True and vm.detail["heroId"] == 7
+    vm.closeHero()
+    assert vm.detailOpen is False and vm.detail == {}
+
+
+def test_detail_vm_expone_estado_de_carga(qtbot, app_vm):
+    from viewmodels.detail_vm import DetailVM
+
+    class FakeRunner:
+        def __init__(self):
+            self.calls = []
+
+        def submit(self, fn, *args, on_done=None, on_error=None, **kwargs):
+            self.calls.append((fn, args, on_done, on_error))
+
+    runner = FakeRunner()
+    vm = DetailVM(app_vm, runner=runner)
+    vm.loadFor(123456)
+    assert vm.state == "loading" and vm.data == {}
+    _, _, on_done, _ = runner.calls[-1]
+    on_done({"matchId": 123456, "heroName": "Haze"})
+    assert vm.state == "ready" and vm.data["heroName"] == "Haze"
+    vm.loadFor(123457)
+    _, _, _, on_error = runner.calls[-1]
+    class Err:
+        kind = "offline"
+        message = "sin red"
+    on_error(Err())
+    assert vm.state == "offline" and vm.data == {}
+
+
+# ---------------------------------------------------------------- temas visuales
+def test_temas_deadlock_catalogo_completo():
+    import re
+
+    from services.paths import ASSETS_DIR, QML_DIR
+
+    js = (QML_DIR / "theme" / "themes.js").read_text(encoding="utf-8")
+    ids = ("grey-talon", "rem", "infernus", "haze", "wraith", "seven",
+           "yamato", "kelvin", "dynamo", "ivy", "lady-geist", "holliday")
+    for tid in ids:
+        assert f'id: "{tid}"' in js, tid
+    assert js.count('emblem: "') >= len(ids) and js.count('effect: "') >= len(ids)
+    assert js.count('hero: "') >= len(ids)
+    for key in ("bg0", "bg1", "bg2", "bg3", "bgHover", "panel", "panelDeep", "accent",
+                "accentDeep", "accentSoft", "gold", "highlight", "brass", "brassDim",
+                "text", "textDim", "textMute"):
+        assert js.count(f"{key}:") >= len(ids), key
+    # cada tema tiene retrato real de su heroe y un efecto animado propio
+    heroes = re.findall(r'hero: "([a-z-]+)"', js)[:len(ids)]
+    effects = re.findall(r'effect: "([a-z-]+)"', js)[:len(ids)]
+    assert len(heroes) == len(ids) and len(effects) == len(ids)
+    assert len(set(effects)) >= 10
+    for hero in heroes:
+        assert (ASSETS_DIR / "heroes" / f"{hero}.webp").is_file(), hero
+        assert (ASSETS_DIR / "themes" / "heroes" / f"{hero}.webp").is_file(), hero
+    fx = (QML_DIR / "components" / "DLBackdropFx.qml").read_text(encoding="utf-8")
+    for effect in set(effects):
+        assert f'Theme.effect === "{effect}"' in fx, effect
+    for icon in ("helper", "pillow", "moon", "candle", "zzz", "stars", "snow", "leaf",
+                 "palette", "arrow"):
+        assert (ASSETS_DIR / "icons" / f"{icon}.svg").is_file(), icon
+    rem = js[js.index('id: "rem"'):js.index('id: "infernus"')]
+    for icon in ("helper", "pillow", "moon", "candle", "zzz"):
+        assert icon in rem, icon
+
+
+def test_tema_seleccionable_en_ajustes_y_fondo(qtbot):
+    from PySide6.QtCore import QSize
+
+    from services.paths import QML_DIR
+    from ui.icons import DLIconProvider
+
+    theme = (QML_DIR / "theme" / "Theme.qml").read_text(encoding="utf-8")
+    assert "function applyTheme" in theme and "property string themeId" in theme
+    assert "function iconFor" in theme and "themeList()" in theme
+    assert "heroKey" in theme and "heroArt" in theme and "effect" in theme
+    main = (QML_DIR / "Main.qml").read_text(encoding="utf-8")
+    assert "Theme.applyTheme(App.theme)" in main and "onThemeChanged" in main
+    backdrop = (QML_DIR / "components" / "DLBackdrop.qml").read_text(encoding="utf-8")
+    assert "RadialGradient" in backdrop and "Theme.heroArt" in backdrop
+    assert "DLBackdropFx" in backdrop and "vignette.png" not in backdrop
+    assert "Theme.motion" in backdrop and "Theme.effects" in backdrop
+    fx = (QML_DIR / "components" / "DLBackdropFx.qml").read_text(encoding="utf-8")
+    assert "Theme.effect" in fx and "Theme.motion" in fx and "Running:" not in fx
+    card = (QML_DIR / "components" / "DLThemeCard.qml").read_text(encoding="utf-8")
+    assert "Accessible.Button" in card and "picked" in card and "Theme.motion" in card
+    assert "heroSource" in card and "Image" in card and "PreserveAspectCrop" in card
+    settings = (QML_DIR / "screens" / "SettingsScreen.qml").read_text(encoding="utf-8")
+    assert "DLThemeCard" in settings and "App.setTheme" in settings and "themeCards" in settings
+    assert 'themes/heroes/" + t.hero' in settings
+    icon = (QML_DIR / "components" / "DLIcon.qml").read_text(encoding="utf-8")
+    assert "Theme.iconFor" in icon
+    sidebar = (QML_DIR / "components" / "DLSidebar.qml").read_text(encoding="utf-8")
+    assert "Theme.emblem" in sidebar
+    # el proveedor de iconos rasteriza al tamano pedido (emblemas grandes nitidos)
+    provider = DLIconProvider()
+    big = provider.requestPixmap("snow/ffffff", QSize(72, 72), QSize(512, 512))
+    assert big.width() == 512 and big.height() == 512
+    small = provider.requestPixmap("snow/ffffff", QSize(72, 72), QSize(18, 18))
+    assert small.width() == 18
+
+
+def test_app_vm_tema_se_guarda_y_valida(app_vm):
+    from viewmodels.app_vm import THEME_IDS
+
+    assert len(THEME_IDS) >= 10 and "rem" in THEME_IDS
+    assert app_vm.theme == "grey-talon"
+    seen = []
+    app_vm.themeChanged.connect(lambda: seen.append(app_vm.theme))
+    app_vm.setTheme("rem")
+    assert app_vm.theme == "rem" and app_vm.settings().get_str("theme") == "rem"
+    assert seen == ["rem"]
+    app_vm.setTheme("verdigris")
+    assert app_vm.theme == "grey-talon"
+    app_vm.setTheme("no-existe")
+    assert app_vm.theme == "grey-talon" and seen == ["rem", "grey-talon"]
+
+
+def test_traducciones_ingles_completas():
+    import xml.etree.ElementTree as ET
+
+    ts = Path(__file__).resolve().parent / "ui" / "translations" / "deadlock_en.ts"
+    root = ET.parse(ts).getroot()
+    unfinished = [
+        m.findtext("source")
+        for ctx in root.findall("context")
+        for m in ctx.findall("message")
+        if (m.find("translation") is not None and m.find("translation").get("type") == "unfinished")
+        or not (m.findtext("translation") or "").strip()
+    ]
+    assert unfinished == []
