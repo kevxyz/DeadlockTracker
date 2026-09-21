@@ -29,7 +29,7 @@ import pandas as pd
 import streamlit as st
 
 import deadlock_tracker as dt
-import diseno
+import diseno  # paleta y piezas HTML del dashboard
 
 if (
     getattr(dt, "ITEM_IMAGE_SOURCE_VERSION", 0) < 2
