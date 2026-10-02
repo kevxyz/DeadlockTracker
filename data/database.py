@@ -5,6 +5,8 @@ con filtros para la pantalla de historial.
 """
 from __future__ import annotations
 
+import json
+import re
 import sqlite3
 import time
 from dataclasses import dataclass, replace
@@ -56,9 +58,41 @@ _PLAYER_TABLES = (
         delta INTEGER,
         PRIMARY KEY (account_id, match_id)
     )""",
+    """CREATE TABLE IF NOT EXISTS match_notes (
+        account_id INTEGER NOT NULL,
+        match_id INTEGER NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        tags TEXT NOT NULL DEFAULT '',
+        updated_at INTEGER,
+        PRIMARY KEY (account_id, match_id)
+    )""",
+    """CREATE TABLE IF NOT EXISTS saved_filters (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        account_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        created_at INTEGER,
+        UNIQUE (account_id, name)
+    )""",
+    """CREATE TABLE IF NOT EXISTS followed_players (
+        account_id INTEGER NOT NULL,
+        friend_id INTEGER NOT NULL,
+        name TEXT NOT NULL DEFAULT '',
+        created_at INTEGER,
+        PRIMARY KEY (account_id, friend_id)
+    )""",
+    """CREATE TABLE IF NOT EXISTS match_items (
+        account_id INTEGER NOT NULL,
+        match_id INTEGER NOT NULL,
+        item_id INTEGER NOT NULL,
+        name TEXT NOT NULL DEFAULT '',
+        cost INTEGER, slot TEXT,
+        won INTEGER,
+        PRIMARY KEY (account_id, match_id, item_id)
+    )""",
 )
 
-RANK_TABLE = _PLAYER_TABLES[-1]
+RANK_TABLE = _PLAYER_TABLES[2]
 
 
 def ensure_rank_table(conn: sqlite3.Connection) -> None:
@@ -79,14 +113,48 @@ class MatchFilter:
     days: int | None = None
     search: str = ""
     sort: str = "date_desc"
+    tag: str = ""
 
     def normalized(self) -> "MatchFilter":
+        tag = re.sub(r"[^a-z0-9áéíóúñü _-]", "", (self.tag or "").strip().lower())[:24]
         return replace(
             self,
             result=self.result if self.result in ("all", "win", "loss") else "all",
             sort=self.sort if self.sort in SORTS else "date_desc",
             search=(self.search or "").strip()[:64],
+            tag=tag,
         )
+
+    def to_dict(self) -> dict:
+        n = self.normalized()
+        return {
+            "hero_id": n.hero_id, "result": n.result,
+            "mode": list(n.mode) if n.mode else None,
+            "days": n.days, "search": n.search, "sort": n.sort, "tag": n.tag,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "MatchFilter":
+        data = data if isinstance(data, dict) else {}
+        mode = data.get("mode")
+        try:
+            mode_t = (int(mode[0]), int(mode[1])) if isinstance(mode, (list, tuple)) and len(mode) == 2 else None
+        except (TypeError, ValueError):
+            mode_t = None
+        hero = data.get("hero_id")
+        try:
+            hero_id = int(hero) if hero is not None else None
+        except (TypeError, ValueError):
+            hero_id = None
+        return cls(
+            hero_id=hero_id,
+            result=str(data.get("result") or "all"),
+            mode=mode_t,
+            days=data.get("days") if isinstance(data.get("days"), int) else None,
+            search=str(data.get("search") or ""),
+            sort=str(data.get("sort") or "date_desc"),
+            tag=str(data.get("tag") or ""),
+        ).normalized()
 
 
 def connect(db_path: Any = None) -> sqlite3.Connection:
@@ -133,6 +201,12 @@ def _where(account_id: int, f: MatchFilter, now: float | None) -> tuple[str, lis
             "WHERE mp.match_id = m.match_id AND LOWER(COALESCE(p.name, '')) LIKE ? ESCAPE '\\'))"
         )
         args.extend([like, like, like])
+    if f.tag:
+        clauses.append(
+            "EXISTS (SELECT 1 FROM match_notes mn WHERE mn.account_id = m.account_id "
+            "AND mn.match_id = m.match_id AND ',' || mn.tags || ',' LIKE ?)"
+        )
+        args.append(f"%,{f.tag},%")
     return " AND ".join(clauses), args
 
 
@@ -310,3 +384,188 @@ def save_player_profiles(conn: sqlite3.Connection, profiles: dict[int, dict]) ->
             "updated_at=excluded.updated_at",
             rows,
         )
+
+
+# ------------------------------------------------------- notas, filtros, amigos, objetos
+def normalize_tags(tags: Any) -> list[str]:
+    """Etiquetas limpias: minusculas, sin comas, unicas, maximo 8 de 24 caracteres."""
+    if isinstance(tags, str):
+        raw = tags.split(",")
+    elif isinstance(tags, (list, tuple, set)):
+        raw = [str(t) for t in tags]
+    else:
+        raw = []
+    out: list[str] = []
+    for item in raw:
+        clean = re.sub(r"[^a-z0-9áéíóúñü _-]", "", str(item).strip().lower())
+        clean = " ".join(clean.split())[:24]
+        if clean and clean not in out:
+            out.append(clean)
+        if len(out) >= 8:
+            break
+    return out
+
+
+def get_match_note(conn: sqlite3.Connection, account_id: int, match_id: int) -> dict:
+    """Nota y etiquetas de una partida (listas vacias si no hay)."""
+    row = conn.execute(
+        "SELECT note, tags FROM match_notes WHERE account_id = ? AND match_id = ?",
+        (int(account_id), int(match_id)),
+    ).fetchone()
+    if row is None:
+        return {"note": "", "tags": []}
+    tags = [t for t in str(row["tags"] or "").split(",") if t]
+    return {"note": str(row["note"] or ""), "tags": tags}
+
+
+def save_match_note(conn: sqlite3.Connection, account_id: int, match_id: int, note: str, tags: Any) -> dict:
+    """Guarda nota (max 500) y etiquetas; si todo esta vacio, borra la fila."""
+    clean_note = str(note or "").strip()[:500]
+    clean_tags = normalize_tags(tags)
+    if not clean_note and not clean_tags:
+        with conn:
+            conn.execute(
+                "DELETE FROM match_notes WHERE account_id = ? AND match_id = ?",
+                (int(account_id), int(match_id)),
+            )
+        return {"note": "", "tags": []}
+    with conn:
+        conn.execute(
+            "INSERT INTO match_notes(account_id, match_id, note, tags, updated_at) VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(account_id, match_id) DO UPDATE SET note=excluded.note, tags=excluded.tags, "
+            "updated_at=excluded.updated_at",
+            (int(account_id), int(match_id), clean_note, ",".join(clean_tags), int(time.time())),
+        )
+    return {"note": clean_note, "tags": clean_tags}
+
+
+def match_tags(conn: sqlite3.Connection, account_id: int) -> list[tuple[str, int]]:
+    """Etiquetas usadas por el jugador con su numero de partidas."""
+    counts: dict[str, int] = {}
+    for row in conn.execute("SELECT tags FROM match_notes WHERE account_id = ?", (int(account_id),)):
+        for tag in str(row["tags"] or "").split(","):
+            if tag:
+                counts[tag] = counts.get(tag, 0) + 1
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
+def list_saved_filters(conn: sqlite3.Connection, account_id: int) -> list[dict]:
+    rows = conn.execute(
+        "SELECT id, name, payload FROM saved_filters WHERE account_id = ? ORDER BY name COLLATE NOCASE",
+        (int(account_id),),
+    )
+    out = []
+    for r in rows:
+        try:
+            payload = json.loads(r["payload"])
+        except (TypeError, ValueError):
+            payload = {}
+        out.append({"id": int(r["id"]), "name": str(r["name"]), "filter": MatchFilter.from_dict(payload).to_dict()})
+    return out
+
+
+def save_filter(conn: sqlite3.Connection, account_id: int, name: str, payload: dict) -> dict:
+    """Guarda (o reemplaza por nombre) un filtro del historial."""
+    clean = " ".join(str(name or "").split())[:40]
+    if not clean:
+        raise ValueError("filter name is required")
+    data = MatchFilter.from_dict(payload).to_dict()
+    with conn:
+        conn.execute(
+            "INSERT INTO saved_filters(account_id, name, payload, created_at) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(account_id, name) DO UPDATE SET payload=excluded.payload, created_at=excluded.created_at",
+            (int(account_id), clean, json.dumps(data, ensure_ascii=False), int(time.time())),
+        )
+    row = conn.execute(
+        "SELECT id FROM saved_filters WHERE account_id = ? AND name = ?", (int(account_id), clean)
+    ).fetchone()
+    return {"id": int(row["id"]), "name": clean, "filter": data}
+
+
+def delete_saved_filter(conn: sqlite3.Connection, account_id: int, filter_id: int) -> bool:
+    with conn:
+        cur = conn.execute(
+            "DELETE FROM saved_filters WHERE account_id = ? AND id = ?",
+            (int(account_id), int(filter_id)),
+        )
+    return cur.rowcount > 0
+
+
+def list_friends(conn: sqlite3.Connection, account_id: int) -> list[dict]:
+    rows = conn.execute(
+        "SELECT f.friend_id, f.name, f.created_at FROM followed_players f "
+        "WHERE f.account_id = ? ORDER BY f.created_at ASC, f.friend_id ASC",
+        (int(account_id),),
+    )
+    out = []
+    for r in rows:
+        profile = player_profiles(conn, [int(r["friend_id"])]).get(int(r["friend_id"])) or {}
+        name = profile.get("name") or r["name"] or f"#{int(r['friend_id'])}"
+        out.append({
+            "id": int(r["friend_id"]), "name": str(name),
+            "avatar": str(profile.get("avatar_url") or ""),
+            "addedAt": int(r["created_at"] or 0),
+        })
+    return out
+
+
+def add_friend(conn: sqlite3.Connection, account_id: int, friend_id: int, name: str = "") -> dict:
+    friend_id = int(friend_id)
+    if friend_id <= 0 or friend_id == int(account_id):
+        raise ValueError("invalid friend id")
+    clean = str(name or "").strip()[:64]
+    with conn:
+        conn.execute(
+            "INSERT INTO followed_players(account_id, friend_id, name, created_at) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(account_id, friend_id) DO UPDATE SET name=CASE WHEN excluded.name <> '' "
+            "THEN excluded.name ELSE followed_players.name END",
+            (int(account_id), friend_id, clean, int(time.time())),
+        )
+    return {"id": friend_id, "name": clean or f"#{friend_id}"}
+
+
+def remove_friend(conn: sqlite3.Connection, account_id: int, friend_id: int) -> bool:
+    with conn:
+        cur = conn.execute(
+            "DELETE FROM followed_players WHERE account_id = ? AND friend_id = ?",
+            (int(account_id), int(friend_id)),
+        )
+    return cur.rowcount > 0
+
+
+def save_match_items(conn: sqlite3.Connection, account_id: int, match_id: int, won: Any, items: list[dict]) -> int:
+    """Guarda los objetos comprados en una partida (upsert por objeto)."""
+    won_flag = 1 if won else (0 if won is not None else -1)
+    rows = []
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            item_id = int(item.get("itemId") if item.get("itemId") is not None else item.get("item_id"))
+        except (TypeError, ValueError):
+            continue
+        rows.append((
+            int(account_id), int(match_id), item_id, str(item.get("name") or "")[:64],
+            int(item.get("cost") or 0), str(item.get("slot") or ""), won_flag,
+        ))
+    if not rows:
+        return 0
+    with conn:
+        conn.executemany(
+            "INSERT INTO match_items(account_id, match_id, item_id, name, cost, slot, won) VALUES (?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(account_id, match_id, item_id) DO UPDATE SET name=excluded.name, cost=excluded.cost, "
+            "slot=excluded.slot, won=excluded.won",
+            rows,
+        )
+    return len(rows)
+
+
+def item_rows(conn: sqlite3.Connection, account_id: int) -> list[dict]:
+    try:
+        rows = conn.execute(
+            "SELECT match_id, item_id, name, cost, slot, won FROM match_items WHERE account_id = ?",
+            (int(account_id),),
+        )
+        return [dict(r) for r in rows]
+    except sqlite3.Error:
+        return []
