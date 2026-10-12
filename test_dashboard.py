@@ -8,7 +8,7 @@ import pytest
 pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest
 
-import dashboard as dbd
+import dashboard as dbd  # modulo bajo prueba
 import deadlock_tracker as dt
 from test_deadlock_tracker import ACC, HEROES, HISTORY, entry, fake_fetch
 
