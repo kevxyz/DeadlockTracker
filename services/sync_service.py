@@ -744,6 +744,7 @@ def load_detail(db_path: str, account_id: int, match_id: int) -> dict:
     key = f"match-{int(match_id)}-{current_language()}-v2"
     cached = cache.get(key, DETAIL_TTL)
     if isinstance(cached, dict) and cached.get("matchId") == int(match_id):
+        _store_detail_items(db_path, account_id, match_id, cached)
         return cached
     conn = database.connect(db_path)
     try:
@@ -788,4 +789,30 @@ def load_detail(db_path: str, account_id: int, match_id: int) -> dict:
         conn.close()
     payload = build_detail_payload(row, detail_match, meta_match, catalog, names, profiles)
     cache.put(key, payload)
+    _store_detail_items(db_path, account_id, match_id, payload)
     return payload
+
+
+def _store_detail_items(db_path: str, account_id: int, match_id: int, payload: dict) -> None:
+    """Guarda los objetos del build en match_items para las estadisticas por objeto."""
+    build = payload.get("build") if isinstance(payload, dict) else None
+    slots = build.get("slots") if isinstance(build, dict) else None
+    if not isinstance(slots, list) or not slots:
+        return
+    items = []
+    for slot in slots:
+        if not isinstance(slot, dict):
+            continue
+        for item in slot.get("items") or []:
+            if isinstance(item, dict):
+                items.append({**item, "slot": slot.get("key") or ""})
+    if not items:
+        return
+    try:
+        conn = database.connect(db_path)
+        try:
+            database.save_match_items(conn, int(account_id), int(match_id), payload.get("won"), items)
+        finally:
+            conn.close()
+    except Exception as err:  # noqa: BLE001 - las estadisticas no bloquean el detalle
+        log.info("no se guardaron los objetos de la partida %s: %s", match_id, err)
