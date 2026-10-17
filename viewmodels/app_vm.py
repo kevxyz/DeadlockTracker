@@ -12,7 +12,7 @@ from PySide6.QtGui import QDesktopServices
 
 import deadlock_tracker as dt
 from data import database
-from services import APP_VERSION, autostart, i18n, sync_service, updates
+from services import APP_VERSION, autostart, custom_theme, i18n, sync_service, updates
 from services.i18n import tr
 from services.paths import find_db
 from services.settings import AppSettings
@@ -20,7 +20,7 @@ from services.tasks import Runner, TaskError
 
 log = logging.getLogger("deadlock.app")
 
-NAV_COUNT = 5
+NAV_COUNT = 6
 MIN_WATCH = 60
 MAX_WATCH = 3600
 THEME_IDS = (
@@ -58,6 +58,9 @@ class AppVM(QObject):
     newMatchesFound = Signal(int, int)
     updateChanged = Signal()
     systemChanged = Signal()
+    goalsChanged = Signal()
+    privacyChanged = Signal()
+    miniChanged = Signal()
 
     def __init__(
         self,
@@ -91,8 +94,9 @@ class AppVM(QObject):
         self._watch_interval = min(MAX_WATCH, max(MIN_WATCH, self._settings.get_int("watch_interval", 600)))
         self._language = self._settings.get_str("language", i18n.DEFAULT_LANGUAGE) or i18n.DEFAULT_LANGUAGE
         i18n.set_language(self._language)
+        self._custom_theme = custom_theme.load_custom_theme()
         theme = THEME_ALIASES.get(self._settings.get_str("theme", DEFAULT_THEME), self._settings.get_str("theme", DEFAULT_THEME))
-        self._theme = theme if theme in THEME_IDS else DEFAULT_THEME
+        self._theme = theme if theme in THEME_IDS or (theme == "custom" and self._custom_theme) else DEFAULT_THEME
         self._translator_hook: Callable[[str], None] | None = None
         self._benchmark = False
         self._bench_scrolling = True
@@ -103,6 +107,11 @@ class AppVM(QObject):
         self._compact = self._settings.get_bool("compact", False)
         self._close_to_tray = self._settings.get_bool("close_to_tray", False)
         self._notify_new = self._settings.get_bool("notify_new", True)
+        self._weekly_games_goal = min(50, max(0, self._settings.get_int("weekly_games_goal", 5)))
+        self._weekly_wins_goal = min(50, max(0, self._settings.get_int("weekly_wins_goal", 3)))
+        self._privacy = self._settings.get_bool("privacy_mode", False)
+        self._mini = self._settings.get_bool("mini_mode", False)
+        self._auto_update = self._settings.get_bool("auto_update_check", True)
         self._autostart = autostart.is_enabled() if autostart.supported() else False
         self._update_status = "idle"
         self._update_latest = ""
@@ -406,6 +415,38 @@ class AppVM(QObject):
     def updateAvailable(self) -> bool:
         return self._update_status == "available"
 
+    @Property(bool, notify=updateChanged)
+    def autoUpdateCheck(self) -> bool:
+        return self._auto_update
+
+    @Property(int, notify=goalsChanged)
+    def weeklyGamesGoal(self) -> int:
+        return self._weekly_games_goal
+
+    @Property(int, notify=goalsChanged)
+    def weeklyWinsGoal(self) -> int:
+        return self._weekly_wins_goal
+
+    @Property(bool, notify=privacyChanged)
+    def privacyMode(self) -> bool:
+        return self._privacy
+
+    @Property(bool, notify=miniChanged)
+    def miniMode(self) -> bool:
+        return self._mini
+
+    @Property("QVariantMap", notify=themeChanged)
+    def customTheme(self) -> dict:
+        return self._custom_theme
+
+    @Slot(str, result=str)
+    def maskName(self, name: str) -> str:
+        """Modo privacidad: oculta nombres de jugadores para capturas o streaming."""
+        text = str(name or "")
+        if self._privacy and text:
+            return tr("Jugador", "Player")
+        return text
+
     @Property(str, notify=updateChanged)
     def updateMessage(self) -> str:
         if self._update_status == "checking":
@@ -638,7 +679,9 @@ class AppVM(QObject):
     def setTheme(self, code: str) -> None:
         code = str(code or "").strip().lower()
         code = THEME_ALIASES.get(code, code)
-        if code not in THEME_IDS:
+        if code == "custom" and not self._custom_theme:
+            code = DEFAULT_THEME
+        if code not in THEME_IDS and code != "custom":
             code = DEFAULT_THEME
         if code == self._theme:
             return
@@ -693,6 +736,80 @@ class AppVM(QObject):
             "ok",
         )
 
+    @Slot(bool)
+    def setAutoUpdateCheck(self, value: bool) -> None:
+        value = bool(value)
+        if value == self._auto_update:
+            return
+        self._auto_update = value
+        self._settings.set("auto_update_check", value)
+        self._sync_settings()
+        self.updateChanged.emit()
+
+    @Slot(int, int)
+    def setWeeklyGoals(self, games: int, wins: int) -> None:
+        games = min(50, max(0, int(games)))
+        wins = min(50, max(0, int(wins)))
+        if games == self._weekly_games_goal and wins == self._weekly_wins_goal:
+            return
+        self._weekly_games_goal = games
+        self._weekly_wins_goal = wins
+        self._settings.set("weekly_games_goal", games)
+        self._settings.set("weekly_wins_goal", wins)
+        self._sync_settings()
+        self.goalsChanged.emit()
+
+    @Slot(bool)
+    def setPrivacyMode(self, value: bool) -> None:
+        value = bool(value)
+        if value == self._privacy:
+            return
+        self._privacy = value
+        self._settings.set("privacy_mode", value)
+        self._sync_settings()
+        self.privacyChanged.emit()
+
+    @Slot(bool)
+    def setMiniMode(self, value: bool) -> None:
+        value = bool(value)
+        if value == self._mini:
+            return
+        self._mini = value
+        self._settings.set("mini_mode", value)
+        self._sync_settings()
+        self.miniChanged.emit()
+
+    @Slot()
+    def toggleMiniMode(self) -> None:
+        self.setMiniMode(not self._mini)
+
+    @Slot(str, result=bool)
+    def importCustomTheme(self, path: str) -> bool:
+        """Valida y guarda un tema JSON; lo aplica como tema activo."""
+        try:
+            theme = custom_theme.import_theme(path)
+            self._custom_theme = custom_theme.save_custom_theme(theme)
+        except ValueError as err:
+            self.toastRequested.emit(tr(f"Tema no válido: {err}", f"Invalid theme: {err}"), "error")
+            return False
+        self._theme = "custom"
+        self._settings.set("theme", "custom")
+        self._sync_settings()
+        self.themeChanged.emit()
+        self.toastRequested.emit(tr("Tema personalizado importado.", "Custom theme imported."), "ok")
+        return True
+
+    @Slot(str, result=bool)
+    def exportCustomTheme(self, path: str) -> bool:
+        """Exporta la paleta personalizada actual (o la de fábrica) a un JSON."""
+        try:
+            custom_theme.export_theme(self._custom_theme or custom_theme.default_theme(), path)
+        except (OSError, ValueError) as err:
+            self.toastRequested.emit(tr(f"No se pudo exportar el tema: {err}", f"Could not export theme: {err}"), "error")
+            return False
+        self.toastRequested.emit(tr(f"Tema exportado a {path}", f"Theme exported to {path}"), "ok")
+        return True
+
     @Slot()
     def checkForUpdate(self) -> None:
         if self._update_status == "checking":
@@ -724,7 +841,7 @@ class AppVM(QObject):
     @Slot()
     def startBackground(self) -> None:
         """Arranque normal: comprobacion de actualizaciones y sincronizacion inicial."""
-        if self._settings.get_bool("auto_update_check", True):
+        if self._auto_update:
             QTimer.singleShot(2500, self.checkForUpdate)
         if self._player is not None:
             stale = int(time.time()) - self._last_sync

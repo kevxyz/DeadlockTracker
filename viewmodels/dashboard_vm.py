@@ -5,6 +5,7 @@ from typing import Any
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
+from services.i18n import tr
 from services.tasks import Runner
 from viewmodels import loaders
 from viewmodels.app_vm import AppVM
@@ -33,6 +34,7 @@ class DashboardVM(QObject):
         self._token = 0
         app.dataChanged.connect(self._on_data_changed)
         app.languageChanged.connect(self._on_language)
+        app.goalsChanged.connect(self._on_goals_changed)
 
     # ------------------------------------------------------------- propiedades
     @Property(str, notify=changed)
@@ -66,7 +68,37 @@ class DashboardVM(QObject):
     def retry(self) -> None:
         self._load(silent=False)
 
+    @Slot()
+    def shareCard(self) -> None:
+        """Genera una tarjeta PNG del resumen para compartir."""
+        from datetime import datetime
+
+        from services import share_card
+        from services.paths import exports_dir
+
+        if not self._data:
+            return
+        player_name = self._app.maskName(self._app.profileName)
+        card = share_card.card_from_session(self._data, player_name)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        target = exports_dir() / f"card_session_{stamp}.png"
+
+        def done(path: Any) -> None:
+            if path:
+                self._app.toastRequested.emit(
+                    tr(f"Tarjeta guardada en {path}", f"Card saved to {path}"), "ok"
+                )
+            else:
+                self._app.toastRequested.emit(
+                    tr("No se pudo crear la tarjeta.", "Could not create the card."), "error"
+                )
+
+        self._runner.submit(share_card.render_card, card, str(target), on_done=done, on_error=lambda _e: done(""))
+
     # ------------------------------------------------------------------ internos
+    def _on_goals_changed(self) -> None:
+        self._load(silent=bool(self._data))
+
     def _on_data_changed(self) -> None:
         self._load(silent=bool(self._data))
 
@@ -89,6 +121,8 @@ class DashboardVM(QObject):
             loaders.load_dashboard,
             self._db,
             player,
+            self._app.weeklyGamesGoal,
+            self._app.weeklyWinsGoal,
             on_done=lambda data, t=token: self._done(t, data),
             on_error=lambda err, t=token: self._fail(t, err),
         )

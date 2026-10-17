@@ -26,6 +26,7 @@ from ui.icons import DLAvatarProvider, DLIconProvider
 from viewmodels.app_vm import AppVM
 from viewmodels.dashboard_vm import DashboardVM
 from viewmodels.detail_vm import DetailVM
+from viewmodels.friends_vm import FriendsVM
 from viewmodels.heroes_vm import HeroesVM
 from viewmodels.history_vm import HistoryVM
 from viewmodels.settings_vm import SettingsVM
@@ -226,7 +227,7 @@ def _run_capture(qt_app: QGuiApplication, root: Any, app_vm: AppVM, dashboard_vm
     out.mkdir(parents=True, exist_ok=True)
     plan = [
         ("dashboard", 0, 3200), ("history", 1, 4200), ("detail", 1, 5200),
-        ("heroes", 2, 1800), ("trends", 3, 1700), ("settings", 4, 1500),
+        ("heroes", 2, 1800), ("trends", 3, 1700), ("friends", 4, 1500), ("settings", 5, 1500),
     ]
     state = {"i": 0}
 
@@ -310,13 +311,14 @@ def main(argv: list[str] | None = None) -> int:
     detail_vm = DetailVM(app_vm)
     heroes_vm = HeroesVM(app_vm)
     trends_vm = TrendsVM(app_vm)
+    friends_vm = FriendsVM(app_vm)
     settings_vm = SettingsVM(app_vm)
 
     # Viewmodels como singletons QML tipados (modulo Deadlock 1.0)
     for name, obj in (
         ("App", app_vm), ("Dashboard", dashboard_vm), ("History", history_vm),
         ("Detail", detail_vm), ("Heroes", heroes_vm), ("Trends", trends_vm),
-        ("Settings", settings_vm),
+        ("Friends", friends_vm), ("Settings", settings_vm),
     ):
         qmlRegisterSingletonInstance(type(obj), "Deadlock", 1, 0, name, obj)
 

@@ -69,6 +69,10 @@ class HistoryVM(QObject):
         self._search = ""
         self._hero_options: list[dict] = [{"label": "Todos los héroes", "value": -1}]
         self._mode_options: list[dict] = [{"label": "Todos los modos", "value": ""}]
+        self._tag_index = 0
+        self._tag_options: list[dict] = [{"label": "Todas las etiquetas", "value": ""}]
+        self._saved_filters: list[dict] = []
+        self._saved_options: list[dict] = []
         self._pending_hero: int | None = None
         self._loaded_rev = -1
         self._token = 0
@@ -125,6 +129,18 @@ class HistoryVM(QObject):
         return _options(SORT_OPTIONS)
 
     @Property(int, notify=changed)
+    def tagIndex(self) -> int:
+        return self._tag_index
+
+    @Property("QVariantList", notify=changed)
+    def tagOptions(self) -> list[dict]:
+        return self._tag_options
+
+    @Property("QVariantList", notify=changed)
+    def savedOptions(self) -> list[dict]:
+        return self._saved_options
+
+    @Property(int, notify=changed)
     def heroIndex(self) -> int:
         return self._hero_index
 
@@ -152,7 +168,7 @@ class HistoryVM(QObject):
     def hasFilters(self) -> bool:
         return bool(
             self._hero_index or self._result_index or self._mode_index
-            or self._days_index or self._sort_index or self._search
+            or self._days_index or self._sort_index or self._search or self._tag_index
         )
 
     # ------------------------------------------------------------------ acciones
@@ -233,6 +249,88 @@ class HistoryVM(QObject):
             self.changed.emit()
             self._schedule()
 
+    @Slot(int)
+    def setTagIndex(self, index: int) -> None:
+        index = max(0, min(len(self._tag_options) - 1, int(index)))
+        if index != self._tag_index:
+            self._tag_index = index
+            self.changed.emit()
+            self._schedule()
+
+    @Slot(str)
+    def saveCurrentFilter(self, name: str) -> None:
+        """Guarda los filtros actuales con un nombre."""
+        clean = " ".join(str(name or "").split())[:40]
+        player = self._app.player
+        if not clean:
+            self._app.toastRequested.emit(
+                tr("Escribe un nombre para guardar el filtro.", "Enter a name to save the filter."), "error"
+            )
+            return
+        if not player:
+            return
+        conn = database.connect(self._db)
+        try:
+            database.save_filter(conn, int(player), clean, self.current_filter().to_dict())
+        except Exception as err:  # noqa: BLE001
+            self._app.toastRequested.emit(
+                tr(f"No se pudo guardar el filtro: {err}", f"Could not save the filter: {err}"), "error"
+            )
+            return
+        finally:
+            conn.close()
+        self._app.toastRequested.emit(
+            tr(f"Filtro guardado: {clean}", f"Filter saved: {clean}"), "ok"
+        )
+        self.reload()
+
+    @Slot(int)
+    def applySavedFilter(self, filter_id: int) -> None:
+        """Aplica un filtro guardado por id."""
+        self._debounce.stop()
+        item = next((f for f in self._saved_filters if int(f.get("id", 0)) == int(filter_id)), None)
+        if item is None:
+            return
+        data = item.get("filter") or {}
+        hero_id = data.get("hero_id")
+        self._hero_index = next(
+            (i for i, o in enumerate(self._hero_options) if o["value"] == hero_id), 0
+        )
+        self._result_index = next(
+            (i for i, o in enumerate(RESULT_OPTIONS) if o["value"] == data.get("result", "all")), 0
+        )
+        mode = data.get("mode")
+        mode_key = f"{mode[0]}:{mode[1]}" if isinstance(mode, list) and len(mode) == 2 else ""
+        self._mode_index = next(
+            (i for i, o in enumerate(self._mode_options) if o["value"] == mode_key), 0
+        )
+        days = int(data.get("days") or 0)
+        self._days_index = next(
+            (i for i, o in enumerate(DAYS_OPTIONS) if int(o["value"]) == days), 0
+        )
+        self._sort_index = next(
+            (i for i, o in enumerate(SORT_OPTIONS) if o["value"] == data.get("sort", "date_desc")), 0
+        )
+        self._search = str(data.get("search") or "")[:64]
+        tag = str(data.get("tag") or "")
+        self._tag_index = next(
+            (i for i, o in enumerate(self._tag_options) if o["value"] == tag), 0
+        )
+        self.changed.emit()
+        self._apply()
+
+    @Slot(int)
+    def deleteSavedFilter(self, filter_id: int) -> None:
+        player = self._app.player
+        if not player:
+            return
+        conn = database.connect(self._db)
+        try:
+            database.delete_saved_filter(conn, int(player), int(filter_id))
+        finally:
+            conn.close()
+        self.reload()
+
     @Slot()
     def clearFilters(self) -> None:
         self._debounce.stop()
@@ -241,6 +339,7 @@ class HistoryVM(QObject):
         self._mode_index = 0
         self._days_index = 0
         self._sort_index = 0
+        self._tag_index = 0
         self._search = ""
         self.changed.emit()
         self._apply()
@@ -263,6 +362,7 @@ class HistoryVM(QObject):
             g, m = str(mode_value).split(":", 1)
             mode = (int(g), int(m))
         days = int(DAYS_OPTIONS[self._days_index]["value"]) or None
+        tag = self._tag_options[self._tag_index]["value"] if self._tag_options else ""
         return database.MatchFilter(
             hero_id=None if hero_id is None or int(hero_id) < 0 else int(hero_id),
             result=str(RESULT_OPTIONS[self._result_index]["value"]),
@@ -270,6 +370,7 @@ class HistoryVM(QObject):
             days=days,
             search=self._search,
             sort=str(SORT_OPTIONS[self._sort_index]["value"]),
+            tag=str(tag or ""),
         ).normalized()
 
     # ------------------------------------------------------------------ internos
@@ -347,11 +448,19 @@ class HistoryVM(QObject):
             return
         prev_hero = self._hero_options[self._hero_index]["value"] if self._hero_options else -1
         prev_mode = self._mode_options[self._mode_index]["value"] if self._mode_options else ""
+        prev_tag = self._tag_options[self._tag_index]["value"] if self._tag_options else ""
         self._hero_options = [{"label": tr("Todos los héroes", "All heroes"), "value": -1}] + [
             {"label": f"{h['name']} ({h['games']})", "value": int(h["id"])} for h in result.get("heroes", [])
         ]
         self._mode_options = [{"label": tr("Todos los modos", "All modes"), "value": ""}] + [
             {"label": f"{md['label']} ({md['games']})", "value": md["key"]} for md in result.get("modes", [])
+        ]
+        self._tag_options = [{"label": tr("Todas las etiquetas", "All tags"), "value": ""}] + [
+            {"label": f"#{t['name']} ({t['games']})", "value": t["value"]} for t in result.get("tags", [])
+        ]
+        self._saved_filters = [f for f in result.get("saved", []) if isinstance(f, dict)]
+        self._saved_options = [
+            {"label": str(f.get("name") or ""), "value": int(f.get("id", 0))} for f in self._saved_filters
         ]
         # conservar la seleccion si sigue existiendo; un heroe pedido desde Heroes manda
         target_hero = self._pending_hero if self._pending_hero is not None else prev_hero
@@ -361,6 +470,9 @@ class HistoryVM(QObject):
         self._pending_hero = None
         self._mode_index = next(
             (i for i, o in enumerate(self._mode_options) if o["value"] == prev_mode), 0
+        )
+        self._tag_index = next(
+            (i for i, o in enumerate(self._tag_options) if o["value"] == prev_tag), 0
         )
         self._loaded_rev = self._app.dataRevision
         self._apply()

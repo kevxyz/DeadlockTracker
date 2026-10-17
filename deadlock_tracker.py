@@ -883,7 +883,7 @@ def sync_player(conn, player, fetch):
 
 # ---------------------------------------------------------------------- Stats
 def _avg(rows, key):
-    vals = [r[key] for r in rows if r[key] is not None]
+    vals = [r.get(key) for r in rows if r.get(key) is not None]
     return sum(vals) / len(vals) if vals else None
 
 
@@ -901,12 +901,12 @@ def streak(decided: list):
 
 def summarize(rows: list) -> dict:
     """Estadísticas de una lista de partidas ordenada de la más nueva a la más vieja."""
-    decided = [r for r in rows if r["won"] is not None]
-    wins = sum(r["won"] for r in decided)
-    k = sum(r["kills"] or 0 for r in rows)
-    d = sum(r["deaths"] or 0 for r in rows)
-    a = sum(r["assists"] or 0 for r in rows)
-    times = [r["start_time"] for r in rows if r["start_time"] is not None]
+    decided = [r for r in rows if r.get("won") is not None]
+    wins = sum(r.get("won") or 0 for r in decided)
+    k = sum(r.get("kills") or 0 for r in rows)
+    d = sum(r.get("deaths") or 0 for r in rows)
+    a = sum(r.get("assists") or 0 for r in rows)
+    times = [r.get("start_time") for r in rows if r.get("start_time") is not None]
     return {
         "matches": len(rows),
         "wins": wins,
@@ -920,7 +920,7 @@ def summarize(rows: list) -> dict:
         "avg_net_worth": _avg(rows, "net_worth"),
         "avg_last_hits": _avg(rows, "last_hits"),
         "avg_denies": _avg(rows, "denies"),
-        "abandons": sum(1 for r in rows if (r["abandoned_time_s"] or 0) > 0),
+        "abandons": sum(1 for r in rows if (r.get("abandoned_time_s") or 0) > 0),
         "streak": streak(decided),
         "form": "".join("W" if r["won"] else "L" for r in decided[:10]),
         "first_ts": min(times) if times else None,
