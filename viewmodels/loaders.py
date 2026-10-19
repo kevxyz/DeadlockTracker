@@ -21,12 +21,16 @@ def _read(db_path: str, account_id: int) -> tuple[list[dict], dict]:
     return rows, names
 
 
-def load_dashboard(db_path: str, account_id: int) -> dict | None:
+def load_dashboard(db_path: str, account_id: int, games_goal: int = 0, wins_goal: int = 0) -> dict | None:
     """Resumen listo para QML, o None si el jugador no tiene partidas."""
     rows, names = _read(db_path, account_id)
     if not rows:
         return None
-    return analytics.dashboard_data(rows, names)
+    data = analytics.dashboard_data(rows, names)
+    data["goals"] = analytics.weekly_goal_progress(rows, games_goal, wins_goal)
+    data["report"] = analytics.weekly_report(rows, names)
+    data["insights"] = analytics.coach_insights(rows, names)
+    return data
 
 
 def load_heroes(db_path: str, account_id: int) -> dict:
@@ -40,12 +44,14 @@ def load_trends(db_path: str, account_id: int, window: int) -> dict | None:
     try:
         rows = database.all_rows(conn, account_id)
         rank_rows = database.rank_history_rows(conn, account_id)
+        items = database.item_rows(conn, account_id)
     finally:
         conn.close()
     if not rows:
         return None
     data = analytics.trends_data(rows, window)
     data["rank"] = analytics.rank_points(rank_rows)
+    data["items"] = analytics.item_stats(items, limit=8)
     return data
 
 
@@ -105,12 +111,14 @@ def load_hero_detail(db_path: str, account_id: int, hero_id: int) -> dict:
 
 
 def load_history_options(db_path: str, account_id: int) -> dict:
-    """Opciones de filtro: heroes jugados y modos presentes en la base."""
+    """Opciones de filtro: heroes, modos, etiquetas y filtros guardados."""
     conn = database.connect(db_path)
     try:
         heroes = database.hero_counts(conn, account_id)
         modes = database.available_modes(conn, account_id)
         total = database.count_matches(conn, account_id)
+        tags = database.match_tags(conn, account_id)
+        saved = database.list_saved_filters(conn, account_id)
     finally:
         conn.close()
     return {
@@ -119,8 +127,39 @@ def load_history_options(db_path: str, account_id: int) -> dict:
             {"key": f"{g}:{m}", "label": queue_label(g, m), "games": n}
             for g, m, n in modes
         ],
+        "tags": [{"value": tag, "name": tag, "games": n} for tag, n in tags],
+        "saved": saved,
         "total": int(total),
     }
+
+
+def load_match_note(db_path: str, account_id: int, match_id: int) -> dict:
+    conn = database.connect(db_path)
+    try:
+        return database.get_match_note(conn, account_id, match_id)
+    finally:
+        conn.close()
+
+
+def save_match_note(db_path: str, account_id: int, match_id: int, note: str, tags: Any) -> dict:
+    conn = database.connect(db_path)
+    try:
+        return database.save_match_note(conn, account_id, match_id, note, tags)
+    finally:
+        conn.close()
+
+
+def load_friends(db_path: str, account_id: int) -> dict:
+    """Amigos seguidos con su comparativa en partidas compartidas guardadas."""
+    from services import friends as friends_service
+
+    conn = database.connect(db_path)
+    try:
+        rows = database.list_friends(conn, account_id)
+        out = [friends_service.friend_summary(conn, account_id, f) for f in rows]
+    finally:
+        conn.close()
+    return {"friends": out}
 
 
 def load_detail(db_path: str, account_id: int, match_id: int) -> dict:

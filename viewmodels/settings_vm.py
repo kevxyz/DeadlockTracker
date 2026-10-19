@@ -98,6 +98,84 @@ class SettingsVM(QObject):
     def openExportsFolder(self) -> None:
         QDesktopServices.openUrl(QUrl.fromLocalFile(self.exportsPath))
 
+    @Slot(str)
+    def importFile(self, path: str) -> None:
+        """Importa partidas desde un JSON o CSV elegido por el usuario."""
+        from pathlib import Path
+
+        from services import importer
+
+        source = str(path or "").strip()
+        if not source:
+            return
+        if self._busy:
+            return
+        self._busy = True
+        self.changed.emit()
+        ext = Path(source).suffix.lower()
+        fn = importer.import_csv if ext == ".csv" else importer.import_json
+
+        def done(result: Any) -> None:
+            self._busy = False
+            self.changed.emit()
+            if isinstance(result, dict):
+                count = int(result.get("count", 0))
+                skipped = int(result.get("skipped", 0))
+                self._app.toastRequested.emit(
+                    tr(f"Importadas {count} partidas ({skipped} omitidas).",
+                       f"Imported {count} matches ({skipped} skipped)."), "ok"
+                )
+                self._app._bump_data()
+
+        def failed(err: Any) -> None:
+            self._busy = False
+            self.changed.emit()
+            self._app.toastRequested.emit(
+                tr(f"No se pudo importar: {getattr(err, 'message', err)}",
+                   f"Could not import: {getattr(err, 'message', err)}"), "error"
+            )
+
+        self._app.runner().submit(fn, str(self._app.db_path()), source, on_done=done, on_error=failed)
+
+    @Slot()
+    def exportProfileHtml(self) -> None:
+        """Exporta un perfil web HTML con las estadisticas del jugador."""
+        from services import public_profile
+
+        player = self._app.player
+        if not player:
+            self._app.toastRequested.emit(
+                tr("No hay jugador activo para exportar.", "There is no active player to export."), "error"
+            )
+            return
+        name = self._app.maskName(self._app.profileName)
+        folder = str(exports_dir())
+
+        def done(result: Any) -> None:
+            if isinstance(result, dict) and result.get("path"):
+                self._app.toastRequested.emit(
+                    tr(f"Perfil web guardado en {result['path']}", f"Web profile saved to {result['path']}"), "ok"
+                )
+
+        def failed(err: Any) -> None:
+            self._app.toastRequested.emit(
+                tr(f"No se pudo exportar el perfil: {getattr(err, 'message', err)}",
+                   f"Could not export the profile: {getattr(err, 'message', err)}"), "error"
+            )
+
+        self._app.runner().submit(
+            public_profile.export_profile, str(self._app.db_path()), int(player), name, folder,
+            on_done=done, on_error=failed,
+        )
+
+    @Slot(str)
+    def importCustomTheme(self, path: str) -> None:
+        self._app.importCustomTheme(path)
+
+    @Slot(str)
+    def exportCustomTheme(self, path: str) -> None:
+        self._app.exportCustomTheme(path)
+
     # ------------------------------------------------------------------ internos
     def _export(self, kind: str) -> None:
         player = self._app.player
