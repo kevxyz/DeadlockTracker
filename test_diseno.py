@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-import diseno as ds
+import diseno as ds  # modulo de diseno bajo prueba
 
 RAIZ = Path(__file__).resolve().parent
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
