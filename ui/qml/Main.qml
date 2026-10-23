@@ -10,12 +10,13 @@ Window {
     visible: true
     // minimizar/maximizar/cerrar en la barra de tareas y menu del sistema de Windows
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinMaxButtonsHint
+        | (App.miniMode ? Qt.WindowStaysOnTopHint : 0)
     color: Theme.bg0
     title: "Deadlock Tracker"
-    width: App.windowWidth
-    height: App.windowHeight
-    minimumWidth: 1100
-    minimumHeight: 720
+    width: App.miniMode ? 460 : App.windowWidth
+    height: App.miniMode ? 190 : App.windowHeight
+    minimumWidth: App.miniMode ? 380 : 1100
+    minimumHeight: App.miniMode ? 150 : 720
     x: App.windowX >= 0 ? App.windowX : Math.round((Screen.desktopAvailableWidth - width) / 2)
     y: App.windowY >= 0 ? App.windowY : Math.round((Screen.desktopAvailableHeight - height) / 2)
 
@@ -28,10 +29,12 @@ Window {
 
     readonly property var screens: [
         "screens/DashboardScreen.qml", "screens/HistoryScreen.qml",
-        "screens/HeroesScreen.qml", "screens/TrendsScreen.qml", "screens/SettingsScreen.qml"
+        "screens/HeroesScreen.qml", "screens/TrendsScreen.qml",
+        "screens/FriendsScreen.qml", "screens/SettingsScreen.qml"
     ]
     readonly property var sectionTitles: [
-        qsTr("Resumen"), qsTr("Historial"), qsTr("Héroes"), qsTr("Tendencias"), qsTr("Ajustes")
+        qsTr("Resumen"), qsTr("Historial"), qsTr("Héroes"), qsTr("Tendencias"),
+        qsTr("Amigos"), qsTr("Ajustes")
     ]
 
     // tokens de movimiento/efectos enlazados al estado de la app
@@ -57,8 +60,19 @@ Window {
         }
     }
     function syncNormalRect() {
+        if (App.miniMode) return
         if (root.visibility === Window.Windowed && root.width > 0 && root.height > 0)
             root.normalRect = Qt.rect(root.x, root.y, root.width, root.height)
+    }
+    function applyThemeNow() {
+        if (App.theme === "custom" && App.customTheme && App.customTheme.colors)
+            Theme.applyCustomTheme(App.customTheme.colors)
+        else
+            Theme.applyTheme(App.theme)
+    }
+    function restoreFromMini() {
+        var r = root.normalRect
+        root.x = r.x; root.y = r.y; root.width = r.width; root.height = r.height
     }
     function showScreen(index) {
         var url = root.screens[index]
@@ -76,7 +90,7 @@ Window {
     onActiveChanged: if (root.active) App.onWindowActive()
 
     Component.onCompleted: {
-        Theme.applyTheme(App.theme)
+        root.applyThemeNow()
         root.normalRect = Qt.rect(
             App.windowX >= 0 ? App.windowX : root.x,
             App.windowY >= 0 ? App.windowY : root.y,
@@ -109,9 +123,13 @@ Window {
 
     Connections {
         target: App
-        function onNavIndexChanged() { root.showScreen(App.navIndex) }
+        function onNavIndexChanged() { if (!App.miniMode) root.showScreen(App.navIndex) }
         function onToastRequested(message, kind) { toast.show(message, kind) }
-        function onThemeChanged() { Theme.applyTheme(App.theme) }
+        function onThemeChanged() { root.applyThemeNow() }
+        function onMiniModeChanged() {
+            if (App.miniMode) root.syncNormalRect()
+            else root.restoreFromMini()
+        }
     }
 
     // ---------------------------------------------------------------- fondo
@@ -136,6 +154,7 @@ Window {
 
     DLSidebar {
         id: sidebar
+        visible: !App.miniMode
         anchors.top: titleBar.bottom
         anchors.bottom: parent.bottom
         anchors.left: parent.left
@@ -144,8 +163,63 @@ Window {
         onNavRequested: (index) => App.setNav(index)
     }
 
+    // ---------------------------------------------------------------- modo mini
+    Item {
+        id: miniPanel
+        visible: App.miniMode
+        anchors.top: titleBar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 18
+            spacing: 8
+            Text {
+                text: "DEADLOCK TRACKER · " + qsTr("Modo mini")
+                color: Theme.accent
+                font.family: Theme.fBody
+                font.weight: Font.Bold
+                font.pixelSize: 12
+                font.letterSpacing: 2
+            }
+            Text {
+                width: parent.width
+                text: App.maskName(App.profileName) !== "" ? App.maskName(App.profileName) : qsTr("Jugador")
+                color: Theme.highlight
+                font.family: Theme.fDisplay
+                font.pixelSize: 24
+                elide: Text.ElideRight
+            }
+            Text {
+                text: App.syncStatus
+                color: App.offline ? Theme.lossLight : Theme.textDim
+                font.family: Theme.fBody
+                font.pixelSize: 14
+            }
+            Row {
+                spacing: 10
+                DLButton {
+                    compact: true
+                    icon: "refresh"
+                    text: qsTr("Sincronizar")
+                    enabled: !App.syncing
+                    onClicked: App.syncNow()
+                }
+                DLButton {
+                    compact: true
+                    icon: "chevron-right"
+                    text: qsTr("Restaurar")
+                    onClicked: App.setMiniMode(false)
+                }
+            }
+        }
+    }
+
     Item {
         id: content
+        visible: !App.miniMode
         anchors.top: titleBar.bottom
         anchors.left: sidebar.right
         anchors.right: parent.right
@@ -197,6 +271,8 @@ Window {
     Shortcut { sequence: "Ctrl+3"; onActivated: App.setNav(2) }
     Shortcut { sequence: "Ctrl+4"; onActivated: App.setNav(3) }
     Shortcut { sequence: "Ctrl+5"; onActivated: App.setNav(4) }
+    Shortcut { sequence: "Ctrl+6"; onActivated: App.setNav(5) }
+    Shortcut { sequence: "Ctrl+M"; onActivated: App.toggleMiniMode() }
     Shortcut { sequence: "F5"; onActivated: App.syncNow() }
     Shortcut { sequence: "F3"; onActivated: root.showFps = !root.showFps }
     Shortcut { sequence: "F11"; onActivated: root.toggleMaximize() }

@@ -81,7 +81,7 @@ Item {
             x: Theme.pagePad
             y: header.y + header.height + 6
             width: parent.width - Theme.pagePad * 2
-            height: 64
+            height: 116
 
             Rectangle {
                 anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
@@ -143,6 +143,12 @@ Item {
                     currentIndex: History.sortIndex
                     onActivated: (index) => History.setSortIndex(index)
                 }
+                DLSelect {
+                    width: 168
+                    options: History.tagOptions
+                    currentIndex: History.tagIndex
+                    onActivated: (index) => History.setTagIndex(index)
+                }
                 DLButton {
                     height: Theme.controlH
                     visible: History.hasFilters
@@ -152,6 +158,32 @@ Item {
                     onClicked: {
                         searchField.text = ""
                         History.clearFilters()
+                    }
+                }
+                DLSelect {
+                    width: 168
+                    options: History.savedOptions
+                    currentIndex: -1
+                    placeholder: qsTr("Filtros guardados")
+                    onActivated: (index) => History.applySavedFilter(History.savedOptions[index].value)
+                }
+                DLTextField {
+                    id: filterName
+                    width: 168; height: Theme.controlH
+                    placeholder: qsTr("Nombre del filtro")
+                    onAccepted: {
+                        History.saveCurrentFilter(filterName.text)
+                        filterName.text = ""
+                    }
+                }
+                DLButton {
+                    height: Theme.controlH
+                    compact: true
+                    icon: "diamond"
+                    text: qsTr("Guardar filtro")
+                    onClicked: {
+                        History.saveCurrentFilter(filterName.text)
+                        filterName.text = ""
                     }
                 }
             }

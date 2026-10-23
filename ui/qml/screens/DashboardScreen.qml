@@ -440,6 +440,105 @@ Item {
                 }
                 }
 
+                // ================= informe semanal, metas y coach
+                DLEntrance {
+                    id: insightIn
+                    width: parent.width
+                    height: 286
+                    order: 2
+                Row {
+                    width: parent.width
+                    height: 286
+                    spacing: 14
+
+                    DLPanel {
+                        width: Math.round((parent.width - 14) * 0.58)
+                        height: 286
+                        title: qsTr("Informe de la semana")
+                        subtitle: qsTr("últimos 7 días frente a los 7 anteriores")
+                        icon: "trends"
+
+                        Column {
+                            width: parent.width
+                            spacing: 8
+                            Repeater {
+                                model: (screen.d.report && screen.d.report.lines) || []
+                                Text {
+                                    width: parent.width
+                                    wrapMode: Text.WordWrap
+                                    text: modelData
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 14
+                                }
+                            }
+                            Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.brass, 0.35) }
+                            Text {
+                                text: qsTr("Meta semanal: ") + ((screen.d.goals && screen.d.goals.games) || 0) + "/"
+                                    + ((screen.d.goals && screen.d.goals.gamesGoal) || 0) + qsTr(" partidas · ")
+                                    + ((screen.d.goals && screen.d.goals.wins) || 0) + "/"
+                                    + ((screen.d.goals && screen.d.goals.winsGoal) || 0) + qsTr(" victorias")
+                                color: (screen.d.goals && screen.d.goals.done) ? Theme.winLight : Theme.textDim
+                                font.family: Theme.fBody
+                                font.weight: Font.DemiBold
+                                font.pixelSize: 14
+                            }
+                            DLButton {
+                                compact: true
+                                icon: "download"
+                                text: qsTr("Compartir tarjeta")
+                                onClicked: Dashboard.shareCard()
+                            }
+                        }
+                    }
+
+                    DLPanel {
+                        width: parent.width - Math.round((parent.width - 14) * 0.58) - 14
+                        height: 286
+                        title: qsTr("Coach")
+                        subtitle: qsTr("patrones detectados en tus datos locales")
+                        icon: "burst"
+
+                        Column {
+                            width: parent.width
+                            spacing: 10
+                            Repeater {
+                                model: screen.d.insights || []
+                                Column {
+                                    width: parent.width
+                                    spacing: 2
+                                    Text {
+                                        text: modelData.title
+                                        color: modelData.tone === "good" ? Theme.winLight
+                                            : (modelData.tone === "warn" ? Theme.lossLight : Theme.gold)
+                                        font.family: Theme.fBody
+                                        font.weight: Font.DemiBold
+                                        font.pixelSize: 14
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        wrapMode: Text.WordWrap
+                                        text: modelData.text
+                                        color: Theme.textDim
+                                        font.family: Theme.fBody
+                                        font.pixelSize: 13
+                                    }
+                                }
+                            }
+                            Text {
+                                visible: (screen.d.insights || []).length === 0
+                                width: parent.width
+                                wrapMode: Text.WordWrap
+                                text: qsTr("Juega algunas partidas más para ver patrones y recomendaciones.")
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 14
+                            }
+                        }
+                    }
+                }
+                }
+
                 // ================= ultimas 20 + mejores heroes
                 DLEntrance {
                     id: bottomIn

@@ -828,6 +828,62 @@ Item {
             }
             }
 
+            // ---------------- nota y etiquetas de la partida
+            DLEntrance {
+                id: notesIn
+                width: parent.width
+                height: 226
+                order: 4
+            DLPanel {
+                width: parent.width
+                height: 226
+                title: qsTr("Nota y etiquetas")
+                subtitle: qsTr("Nota privada y etiquetas para filtrar en el Historial")
+                icon: "folder"
+
+                Column {
+                    width: parent.width
+                    spacing: 10
+                    Row {
+                        width: parent.width
+                        height: Theme.controlH
+                        spacing: 10
+                        DLTextField {
+                            id: noteField
+                            width: Math.round((parent.width - saveNoteBtn.width - 20) * 0.55)
+                            height: Theme.controlH
+                            placeholder: qsTr("Nota de la partida")
+                            text: Detail.noteText
+                            onTextEdited: (value) => Detail.setNoteText(value)
+                        }
+                        DLTextField {
+                            width: parent.width - noteField.width - saveNoteBtn.width - 20
+                            height: Theme.controlH
+                            placeholder: qsTr("Etiquetas (separadas por coma)")
+                            text: Detail.tagsText
+                            onTextEdited: (value) => Detail.setTagsText(value)
+                        }
+                        DLButton {
+                            id: saveNoteBtn
+                            height: Theme.controlH
+                            compact: true
+                            icon: "diamond"
+                            text: Detail.noteBusy ? qsTr("Guardando…") : qsTr("Guardar nota")
+                            enabled: !Detail.noteBusy && screen.ready
+                            onClicked: Detail.saveNote()
+                        }
+                    }
+                    DLButton {
+                        compact: true
+                        icon: "download"
+                        text: qsTr("Compartir tarjeta PNG")
+                        enabled: screen.ready
+                        onClicked: Detail.shareCard()
+                    }
+                }
+            }
+            }
+
             // ---------------- Hidden King vs Archmother (degradado por equipo)
             DLEntrance {
                 id: teamsIn
@@ -1013,7 +1069,7 @@ Item {
                                         x: 12
                                         anchors.verticalCenter: parent.verticalCenter
                                         size: 34
-                                        source: modelData.avatar || ""
+                                        source: App.privacyMode ? "" : (modelData.avatar || "")
                                         ringColor: modelData.isPlayer ? Theme.highlight : teamCol.tint
                                         ringWidth: 1.6
                                     }
@@ -1047,7 +1103,7 @@ Item {
                                         spacing: 0
                                         Text {
                                             width: parent.width
-                                            text: modelData.playerName || ("#" + modelData.accountId)
+                                            text: App.maskName(modelData.playerName || ("#" + modelData.accountId))
                                             color: modelData.isPlayer ? Theme.highlight : (member.hot && member.clickable ? Theme.highlight : Theme.text)
                                             font.family: Theme.fBody
                                             font.weight: Font.DemiBold

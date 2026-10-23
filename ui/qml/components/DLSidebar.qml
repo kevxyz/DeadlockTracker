@@ -23,7 +23,8 @@ Rectangle {
         { icon: "history", text: qsTr("Historial"), hint: "Ctrl+2" },
         { icon: "heroes", text: qsTr("Héroes"), hint: "Ctrl+3" },
         { icon: "trends", text: qsTr("Tendencias"), hint: "Ctrl+4" },
-        { icon: "settings", text: qsTr("Ajustes"), hint: "Ctrl+5" }
+        { icon: "users", text: qsTr("Amigos"), hint: "Ctrl+5" },
+        { icon: "settings", text: qsTr("Ajustes"), hint: "Ctrl+6" }
     ]
 
     // leve degradado vertical y filete derecho
@@ -229,7 +230,7 @@ Rectangle {
             Item {
                 x: root.collapsed ? Math.round((playerRow.width - width) / 2) : 0
                 width: 48; height: 48
-                readonly property bool hasAvatar: App.profileAvatar !== ""
+                readonly property bool hasAvatar: App.profileAvatar !== "" && !App.privacyMode
                 DLSurface {
                     visible: !parent.hasAvatar
                     anchors.fill: parent
@@ -291,7 +292,7 @@ Rectangle {
                 spacing: 1
                 Text {
                     width: parent.width
-                    text: App.profileName !== "" ? App.profileName : qsTr("Jugador")
+                    text: App.maskName(App.profileName) !== "" ? App.maskName(App.profileName) : qsTr("Jugador")
                     color: Theme.text
                     font.family: Theme.fDisplay
                     font.pixelSize: 17
