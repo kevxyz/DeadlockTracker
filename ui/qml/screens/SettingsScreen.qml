@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Dialogs
 import Deadlock 1.0
 import "../theme"
 import "../components"
@@ -8,6 +9,32 @@ Item {
     id: screen
     property int screenIndex: 5
     Component.onCompleted: Settings.refresh()
+
+    function localPath(url) {
+        var s = String(url)
+        if (s.indexOf("file:") === 0) s = decodeURIComponent(s.replace(/^file:\/\/\//, ""))
+        return s
+    }
+    FileDialog {
+        id: importMatchesDialog
+        title: qsTr("Importar partidas")
+        nameFilters: ["Partidas (*.json *.csv)"]
+        onAccepted: Settings.importFile(screen.localPath(selectedFile))
+    }
+    FileDialog {
+        id: importThemeDialog
+        title: qsTr("Importar tema")
+        nameFilters: ["Temas (*.json)"]
+        onAccepted: Settings.importCustomTheme(screen.localPath(selectedFile))
+    }
+    FileDialog {
+        id: exportThemeDialog
+        title: qsTr("Exportar tema")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "json"
+        nameFilters: ["Temas (*.json)"]
+        onAccepted: Settings.exportCustomTheme(screen.localPath(selectedFile))
+    }
 
     readonly property var intervalOptions: [
         { label: "1 min", value: 60 },
@@ -758,6 +785,156 @@ Item {
                                 text: qsTr("Limpiar caché antigua")
                                 onClicked: Settings.pruneCache()
                             }
+                        }
+                    }
+                }
+            }
+            }
+
+            // ============================================== fila nueva: metas, privacidad e importacion
+            DLEntrance {
+                width: parent.width
+                height: 360
+                order: 6
+            Row {
+                width: parent.width
+                height: 360
+                spacing: 14
+
+                DLPanel {
+                    width: Math.round((parent.width - 14) * 0.54)
+                    height: 360
+                    title: qsTr("Metas y privacidad")
+                    icon: "shield"
+
+                    Column {
+                        width: parent.width
+                        spacing: 12
+
+                        Row {
+                            width: parent.width
+                            spacing: 8
+                            Text {
+                                width: 190
+                                text: qsTr("Meta semanal de partidas")
+                                color: Theme.text
+                                font.family: Theme.fBody
+                                font.weight: Font.DemiBold
+                                font.pixelSize: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            DLButton { compact: true; text: "−"; onClicked: App.setWeeklyGoals(App.weeklyGamesGoal - 1, App.weeklyWinsGoal) }
+                            Text {
+                                width: 28
+                                horizontalAlignment: Text.AlignHCenter
+                                text: String(App.weeklyGamesGoal)
+                                color: Theme.accent
+                                font.family: Theme.fNum
+                                font.weight: Font.Bold
+                                font.pixelSize: 18
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            DLButton { compact: true; text: "+"; onClicked: App.setWeeklyGoals(App.weeklyGamesGoal + 1, App.weeklyWinsGoal) }
+                        }
+                        Row {
+                            width: parent.width
+                            spacing: 8
+                            Text {
+                                width: 190
+                                text: qsTr("Meta semanal de victorias")
+                                color: Theme.text
+                                font.family: Theme.fBody
+                                font.weight: Font.DemiBold
+                                font.pixelSize: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            DLButton { compact: true; text: "−"; onClicked: App.setWeeklyGoals(App.weeklyGamesGoal, App.weeklyWinsGoal - 1) }
+                            Text {
+                                width: 28
+                                horizontalAlignment: Text.AlignHCenter
+                                text: String(App.weeklyWinsGoal)
+                                color: Theme.accent
+                                font.family: Theme.fNum
+                                font.weight: Font.Bold
+                                font.pixelSize: 18
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            DLButton { compact: true; text: "+"; onClicked: App.setWeeklyGoals(App.weeklyGamesGoal, App.weeklyWinsGoal + 1) }
+                        }
+                        Row {
+                            width: parent.width
+                            spacing: 12
+                            DLSwitch { anchors.verticalCenter: parent.verticalCenter; checked: App.privacyMode; onToggled: (value) => App.setPrivacyMode(value) }
+                            Text {
+                                width: parent.width - 58
+                                wrapMode: Text.WordWrap
+                                text: qsTr("Modo privacidad: oculta nombres y avatares en capturas")
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+                        Row {
+                            width: parent.width
+                            spacing: 12
+                            DLSwitch { anchors.verticalCenter: parent.verticalCenter; checked: App.miniMode; onToggled: (value) => App.setMiniMode(value) }
+                            Text {
+                                width: parent.width - 58
+                                wrapMode: Text.WordWrap
+                                text: qsTr("Ventana mini siempre encima (Ctrl+M)")
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+                        Row {
+                            width: parent.width
+                            spacing: 12
+                            DLSwitch { anchors.verticalCenter: parent.verticalCenter; checked: App.autoUpdateCheck; onToggled: (value) => App.setAutoUpdateCheck(value) }
+                            Text {
+                                width: parent.width - 58
+                                wrapMode: Text.WordWrap
+                                text: qsTr("Avisar de versiones nuevas al arrancar")
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+                    }
+                }
+
+                DLPanel {
+                    width: parent.width - Math.round((parent.width - 14) * 0.54) - 14
+                    height: 360
+                    title: qsTr("Importar, exportar y tema")
+                    icon: "folder"
+
+                    Column {
+                        width: parent.width
+                        spacing: 10
+                        Row {
+                            spacing: 10
+                            DLButton { compact: true; icon: "download"; text: qsTr("Importar partidas (JSON/CSV)"); onClicked: importMatchesDialog.open() }
+                        }
+                        Row {
+                            spacing: 10
+                            DLButton { compact: true; icon: "trends"; text: qsTr("Exportar perfil web (HTML)"); onClicked: Settings.exportProfileHtml() }
+                        }
+                        Row {
+                            spacing: 10
+                            DLButton { compact: true; icon: "palette"; text: qsTr("Importar tema (JSON)"); onClicked: importThemeDialog.open() }
+                            DLButton { compact: true; icon: "diamond"; text: qsTr("Exportar tema (JSON)"); onClicked: exportThemeDialog.open() }
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: qsTr("El tema personalizado se aplica al importarlo. La importación de partidas acepta los archivos exportados por la app o una lista JSON.")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 13
                         }
                     }
                 }

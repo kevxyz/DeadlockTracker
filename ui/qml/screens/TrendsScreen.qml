@@ -258,6 +258,73 @@ Item {
                 }
             }
             }
+
+            // ---------------- objetos mas ganadores
+            DLEntrance {
+                id: trend4
+                width: parent.width
+                height: 264
+                order: 3
+            Row {
+                width: parent.width
+                height: 264
+                spacing: 14
+
+                DLPanel {
+                    width: parent.width
+                    height: 264
+                    title: qsTr("Objetos más ganadores")
+                    subtitle: qsTr("winrate por objeto en las partidas con build guardado")
+                    icon: "diamond"
+
+                    Column {
+                        width: parent.width
+                        spacing: 6
+                        Repeater {
+                            model: screen.d.items || []
+                            Row {
+                                width: parent.width
+                                spacing: 12
+                                Text {
+                                    width: parent.width - 170
+                                    text: modelData.name
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 14
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    width: 70
+                                    horizontalAlignment: Text.AlignRight
+                                    text: modelData.games + qsTr(" partidas")
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                }
+                                Text {
+                                    width: 76
+                                    horizontalAlignment: Text.AlignRight
+                                    text: modelData.winRateText
+                                    color: modelData.winRate >= 0.5 ? Theme.winLight : Theme.lossLight
+                                    font.family: Theme.fNum
+                                    font.weight: Font.Bold
+                                    font.pixelSize: 17
+                                }
+                            }
+                        }
+                        Text {
+                            visible: (screen.d.items || []).length === 0
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: qsTr("Sin objetos registrados todavía. Abre el detalle de tus partidas para guardarlos.")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 14
+                        }
+                    }
+                }
+            }
+            }
         }
     }
 }

@@ -151,6 +151,33 @@ QtObject {
         textMute = t.textMute
     }
 
+    // Aplica una paleta personalizada importada desde Ajustes (App.customTheme.colors).
+    function applyCustomTheme(colors) {
+        if (!colors) return
+        themeId = "custom"
+        emblem = "diamond"
+        effect = "embers"
+        heroKey = "grey-talon"
+        iconOverrides = ({})
+        bg0 = colors.bg0 || "#060909"
+        bg1 = colors.bg1 || "#0A1011"
+        bg2 = colors.bg2 || "#0F1819"
+        bg3 = colors.bg3 || "#162426"
+        bgHover = colors.bgHover || "#1D3032"
+        panel = colors.panel || "#0C1415"
+        panelDeep = colors.panelDeep || "#070C0D"
+        accent = colors.accent || "#6FBFA0"
+        accentDeep = colors.accentDeep || "#1E5C52"
+        accentSoft = colors.accentSoft || "#A9DCC4"
+        gold = colors.gold || "#D2A75C"
+        highlight = colors.highlight || "#F2E8CF"
+        brass = colors.brass || "#8E7C55"
+        brassDim = colors.brassDim || "#4C4636"
+        text = colors.text || "#ECE5D4"
+        textDim = colors.textDim || "#A5A99C"
+        textMute = colors.textMute || "#6C7972"
+    }
+
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a)
     }
