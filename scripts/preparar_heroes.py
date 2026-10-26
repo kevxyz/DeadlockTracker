@@ -28,6 +28,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 import diseno  # importa después de ajustar sys.path
 
+# tamaño final de la tarjeta de héroe (px de alto)
 ALTO_SALIDA = 480      # px de alto; las tarjetas muestran ~210 px (x2 en pantallas retina)
 LADO_TRABAJO = 1200    # se reduce antes de recortar: más rápido, mismo resultado
 EXTENSIONES = {".png", ".jpg", ".jpeg", ".webp"}
