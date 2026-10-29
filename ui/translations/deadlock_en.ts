@@ -1153,67 +1153,82 @@
         <translation>Search hero or player…</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="149" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="155"/>
         <source>Limpiar</source>
         <translation>Clear</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="167" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="167"/>
+        <source>Filtros guardados</source>
+        <translation>Saved filters</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/HistoryScreen.qml" line="173"/>
+        <source>Nombre del filtro</source>
+        <translation>Filter name</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/HistoryScreen.qml" line="183"/>
+        <source>Guardar filtro</source>
+        <translation>Save filter</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/HistoryScreen.qml" line="199"/>
         <source>K / D / A</source>
         <translation>K / D / A</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="168" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="200"/>
         <source>KDA</source>
         <translation>KDA</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="169" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="201"/>
         <source>Souls</source>
         <translation>Souls</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="170" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="202"/>
         <source>Duración</source>
         <translation>Duration</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="185" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="217"/>
         <source>Sin resultados</source>
         <translation>No results</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="187" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="219"/>
         <source>Ninguna partida coincide con estos filtros.</source>
         <translation>No match fits these filters.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="187" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="219"/>
         <source>No hay partidas guardadas. Sincroniza desde Ajustes o con el botón de actualizar.</source>
         <translation>No saved matches. Sync from Settings or with the refresh button.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="188" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="220"/>
         <source>No se pudo consultar la base local. Revisa tu conexión.</source>
         <translation>Could not query the local database. Check your connection.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="189" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="221"/>
         <source>Limpiar filtros</source>
         <translation>Clear filters</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="189" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="221"/>
         <source>Reintentar</source>
         <translation>Retry</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="221" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="253"/>
         <source>Lista de partidas</source>
         <translation>Match list</translation>
     </message>
     <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="408" />
+        <location filename="../qml/screens/HistoryScreen.qml" line="440"/>
         <source>abandonó</source>
         <translation>abandoned</translation>
     </message>
@@ -1229,12 +1244,12 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="34" />
+        <location filename="../qml/Main.qml" line="36"/>
         <source>Resumen</source>
         <translation>Overview</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="34" />
+        <location filename="../qml/Main.qml" line="36"/>
         <source>Historial</source>
         <translation>History</translation>
     </message>
@@ -1243,95 +1258,120 @@
         <translation type="vanished">Detail</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="34" />
+        <location filename="../qml/Main.qml" line="36"/>
         <source>Héroes</source>
         <translation>Heroes</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="34" />
+        <location filename="../qml/Main.qml" line="36"/>
         <source>Tendencias</source>
         <translation>Trends</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="34" />
+        <location filename="../qml/Main.qml" line="37"/>
         <source>Ajustes</source>
         <translation>Settings</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="37"/>
+        <source>Amigos</source>
+        <translation>Friends</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="180"/>
+        <source>Modo mini</source>
+        <translation>Mini mode</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="189"/>
+        <source>Jugador</source>
+        <translation>Player</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="206"/>
+        <source>Sincronizar</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="213"/>
+        <source>Restaurar</source>
+        <translation>Restore</translation>
     </message>
 </context>
 <context>
     <name>SettingsScreen</name>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="27" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="54"/>
         <source>Verdigris y oro viejo</source>
         <translation>Verdigris and old gold</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="28" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="55"/>
         <source>Sueño lavanda y luz de vela</source>
         <translation>Lavender dream and candlelight</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="29" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="56"/>
         <source>Brasas y humo</source>
         <translation>Embers and smoke</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="30" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="57"/>
         <source>Humo violeta</source>
         <translation>Violet smoke</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="31" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="58"/>
         <source>Espectro dorado</source>
         <translation>Golden spectre</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="32" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="59"/>
         <source>Tormenta eléctrica</source>
         <translation>Electric storm</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="33" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="60"/>
         <source>Tinta y carmesí</source>
         <translation>Ink and crimson</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="34" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="61"/>
         <source>Hielo y escarcha</source>
         <translation>Ice and frost</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="35" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="62"/>
         <source>Polvo de estrellas</source>
         <translation>Stardust</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="36" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="63"/>
         <source>Jade y piedra</source>
         <translation>Jade and stone</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="37" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="64"/>
         <source>Sangre y fantasma</source>
         <translation>Blood and ghost</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="38" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="65"/>
         <source>Atardecer y pólvora</source>
         <translation>Sunset and gunpowder</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="63" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="90"/>
         <source>Ajustes</source>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="64" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="91"/>
         <source>Cuenta, apariencia, datos y créditos</source>
         <translation>Account, appearance, data and credits</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="100" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="127"/>
         <source>Tema</source>
         <translation>Theme</translation>
     </message>
@@ -1340,368 +1380,459 @@
         <translation type="vanished">Pick the look of the app</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="101" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="20"/>
+        <source>Importar partidas</source>
+        <translation>Import matches</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="26"/>
+        <source>Importar tema</source>
+        <translation>Import theme</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="32"/>
+        <source>Exportar tema</source>
+        <translation>Export theme</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="128"/>
         <source>Cada tema trae su héroe, fondo y efectos</source>
         <translation>Each theme brings its own hero, background and effects</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="146" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="173"/>
         <source>Cuenta</source>
         <translation>Account</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="196" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="223"/>
         <source>Jugador</source>
         <translation>Player</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="205" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="232"/>
         <source>Jugador activo: </source>
         <translation>Active player: </translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="215" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="242"/>
         <source>Volver a mi perfil</source>
         <translation>Back to my profile</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="224" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="251"/>
         <source>ID, SteamID64, [U:1:N] o URL de Steam</source>
         <translation>ID, SteamID64, [U:1:N] or Steam URL</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="230" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="257"/>
         <source>Guardando…</source>
         <translation>Saving…</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="230" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="257"/>
         <source>Guardar y sincronizar</source>
         <translation>Save and sync</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="238" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="265"/>
         <source>Sincronizar ahora</source>
         <translation>Sync now</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="260" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="287"/>
         <source>Sincronización automática</source>
         <translation>Automatic sync</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="268" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="295"/>
         <source>Consulta la API cada cierto tiempo y avisa de partidas nuevas</source>
         <translation>Polls the API from time to time and reports new matches</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="291" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="318"/>
         <source>Apariencia y rendimiento</source>
         <translation>Appearance and performance</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="310" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="337"/>
         <source>Reducir movimiento</source>
         <translation>Reduce motion</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="319" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="346"/>
         <source>Desactiva animaciones, dibujo progresivo y el pulso de la racha</source>
         <translation>Turns off animations, progressive drawing and the streak pulse</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="338" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="365"/>
         <source>Modo rendimiento</source>
         <translation>Performance mode</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="347" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="374"/>
         <source>Sin grano, viñeta, brillos ni animaciones</source>
         <translation>No grain, vignette, glows or animations</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="366" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="393"/>
         <source>Vista compacta</source>
         <translation>Compact view</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="375" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="402"/>
         <source>Controles, filas y menú más pequeños para ver más partidas</source>
         <translation>Smaller controls, rows and menu to see more matches</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="402" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="429"/>
         <source>Idioma</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="410" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="437"/>
         <source>Interfaz en inglés o español</source>
         <translation>Interface in English or Spanish</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="444" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="471"/>
         <source>Datos</source>
         <translation>Data</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="453" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="480"/>
         <source>Base de datos: </source>
         <translation>Database: </translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="465" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="492"/>
         <source>Caché de API: </source>
         <translation>API cache: </translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="474" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="501"/>
         <source>Borrar caché</source>
         <translation>Clear cache</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="485" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="512"/>
         <source>Carpeta de exportación: </source>
         <translation>Export folder: </translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="495" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="522"/>
         <source>Abrir</source>
         <translation>Open</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="504" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="531"/>
         <source>Exportar CSV</source>
         <translation>Export CSV</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="511" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="538"/>
         <source>Exportar JSON</source>
         <translation>Export JSON</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="519" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="546"/>
         <source>Exportando…</source>
         <translation>Exporting…</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="530" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="557"/>
         <source>Acerca de</source>
         <translation>About</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="547" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="574"/>
         <source>Datos de la API comunitaria deadlock-api.com, guardados en una base SQLite local.</source>
         <translation>Data from the deadlock-api.com community API, stored in a local SQLite database.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="556" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="583"/>
         <source>Proyecto fan, no afiliado a Valve. Deadlock y sus personajes son propiedad de Valve Corporation.</source>
         <translation>Fan project, not affiliated with Valve. Deadlock and its characters are property of Valve Corporation.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="565" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="592"/>
         <source>Retratos de héroes: renders comunitarios incluidos en el proyecto. Tipografías: Marcellus SC y Barlow (SIL Open Font License).</source>
         <translation>Hero portraits: community renders included in the project. Fonts: Marcellus SC and Barlow (SIL Open Font License).</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="589" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="616"/>
         <source>Ventana y sistema</source>
         <translation>Window and system</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="612" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="639"/>
         <source>Cerrar a la bandeja</source>
         <translation>Close to tray</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="621" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="648"/>
         <source>Al cerrar, la app sigue en la bandeja del sistema</source>
         <translation>When closed, the app stays in the system tray</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="622" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="649"/>
         <source>Bandeja del sistema no disponible en esta sesión</source>
         <translation>System tray not available in this session</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="646" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="673"/>
         <source>Avisar de partidas nuevas</source>
         <translation>Notify new matches</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="654" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="681"/>
         <source>Notificación de Windows cuando llegan partidas nuevas</source>
         <translation>Windows notification when new matches arrive</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="676" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="703"/>
         <source>Iniciar con Windows</source>
         <translation>Start with Windows</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="684" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="711"/>
         <source>Abre Deadlock Tracker al iniciar sesión</source>
         <translation>Open Deadlock Tracker when you sign in</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="698" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="725"/>
         <source>Actualizaciones y diagnóstico</source>
         <translation>Updates and diagnostics</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="720" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="747"/>
         <source>Buscar actualización</source>
         <translation>Check for update</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="730" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="757"/>
         <source>Descargar</source>
         <translation>Download</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="741" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="768"/>
         <source>Copiar diagnóstico</source>
         <translation>Copy diagnostics</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="747" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="774"/>
         <source>Abrir logs</source>
         <translation>Open logs</translation>
     </message>
     <message>
-        <location filename="../qml/screens/SettingsScreen.qml" line="758" />
+        <location filename="../qml/screens/SettingsScreen.qml" line="785"/>
         <source>Limpiar caché antigua</source>
         <translation>Prune old cache</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="807"/>
+        <source>Metas y privacidad</source>
+        <translation>Goals and privacy</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="819"/>
+        <source>Meta semanal de partidas</source>
+        <translation>Weekly match goal</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="844"/>
+        <source>Meta semanal de victorias</source>
+        <translation>Weekly win goal</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="871"/>
+        <source>Modo privacidad: oculta nombres y avatares en capturas</source>
+        <translation>Privacy mode: hide names and avatars in captures</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="885"/>
+        <source>Ventana mini siempre encima (Ctrl+M)</source>
+        <translation>Mini window always on top (Ctrl+M)</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="899"/>
+        <source>Avisar de versiones nuevas al arrancar</source>
+        <translation>Check for new versions on startup</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="912"/>
+        <source>Importar, exportar y tema</source>
+        <translation>Import, export and theme</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="920"/>
+        <source>Importar partidas (JSON/CSV)</source>
+        <translation>Import matches (JSON/CSV)</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="924"/>
+        <source>Exportar perfil web (HTML)</source>
+        <translation>Export web profile (HTML)</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="928"/>
+        <source>Importar tema (JSON)</source>
+        <translation>Import theme (JSON)</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="929"/>
+        <source>Exportar tema (JSON)</source>
+        <translation>Export theme (JSON)</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/SettingsScreen.qml" line="934"/>
+        <source>El tema personalizado se aplica al importarlo. La importación de partidas acepta los archivos exportados por la app o una lista JSON.</source>
+        <translation>The custom theme is applied when imported. Match import accepts files exported by the app or a JSON list.</translation>
     </message>
 </context>
 <context>
     <name>TrendsScreen</name>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="28" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="28"/>
         <source> partida</source>
         <translation> match</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="28" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="28"/>
+        <location filename="../qml/screens/TrendsScreen.qml" line="299"/>
         <source> partidas</source>
         <translation> matches</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="42" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="42"/>
         <source>Tendencias</source>
         <translation>Trends</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="43" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="43"/>
         <source>Evolución de tu rendimiento y tus horarios de juego</source>
         <translation>Your performance over time and your play schedule</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="47" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="47"/>
         <source>Media móvil</source>
         <translation>Moving average</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="72" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="72"/>
         <source>No hay partidas guardadas para calcular tendencias.</source>
         <translation>No saved matches to compute trends.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="73" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="73"/>
         <source>No se pudo consultar la base local. Revisa tu conexión.</source>
         <translation>Could not query the local database. Check your connection.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="116" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="116"/>
         <source>Win rate en el tiempo</source>
         <translation>Win rate over time</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="117" />
-        <location filename="../qml/screens/TrendsScreen.qml" line="145" />
-        <location filename="../qml/screens/TrendsScreen.qml" line="183" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="117"/>
+        <location filename="../qml/screens/TrendsScreen.qml" line="145"/>
+        <location filename="../qml/screens/TrendsScreen.qml" line="183"/>
         <source>media global </source>
         <translation>overall average </translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="128" />
-        <location filename="../qml/screens/TrendsScreen.qml" line="154" />
-        <location filename="../qml/screens/TrendsScreen.qml" line="247" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="128"/>
+        <location filename="../qml/screens/TrendsScreen.qml" line="154"/>
+        <location filename="../qml/screens/TrendsScreen.qml" line="247"/>
         <source>Inicio</source>
         <translation>Start</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="129" />
-        <location filename="../qml/screens/TrendsScreen.qml" line="155" />
-        <location filename="../qml/screens/TrendsScreen.qml" line="248" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="129"/>
+        <location filename="../qml/screens/TrendsScreen.qml" line="155"/>
+        <location filename="../qml/screens/TrendsScreen.qml" line="248"/>
         <source>Ahora</source>
         <translation>Now</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="134" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="134"/>
         <source>Hacen falta más partidas decididas para dibujar la tendencia.</source>
         <translation>More decided matches are needed to draw the trend.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="144" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="144"/>
         <source>Souls por minuto</source>
         <translation>Souls per minute</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="160" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="160"/>
         <source>Hacen falta más partidas para dibujar la tendencia.</source>
         <translation>More matches are needed to draw the trend.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="182" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="182"/>
         <source>KDA semanal</source>
         <translation>Weekly KDA</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="194" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="194"/>
         <source>Sin partidas suficientes.</source>
         <translation>Not enough matches.</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="204" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="204"/>
         <source>Partidas por día y hora</source>
         <translation>Matches by day and hour</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="205" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="205"/>
         <source>hora local · más brillo = más partidas</source>
         <translation>local time · brighter = more matches</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="233" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="233"/>
         <source>Progreso de rango</source>
         <translation>Rank progress</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="235" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="235"/>
         <source>puntos</source>
         <translation>points</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="236" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="236"/>
         <source>niveles</source>
         <translation>levels</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="237" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="237"/>
         <source>rango actual</source>
         <translation>current rank</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="238" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="238"/>
         <source>Sin partidas clasificatorias con rango todavía</source>
         <translation>No ranked matches with rank data yet</translation>
     </message>
     <message>
-        <location filename="../qml/screens/TrendsScreen.qml" line="253" />
+        <location filename="../qml/screens/TrendsScreen.qml" line="253"/>
         <source>Juega partidas clasificatorias y sincroniza para dibujar tu progreso.</source>
         <translation>Play ranked matches and sync to draw your progress.</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/TrendsScreen.qml" line="276"/>
+        <source>Objetos más ganadores</source>
+        <translation>Top winning items</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/TrendsScreen.qml" line="277"/>
+        <source>winrate por objeto en las partidas con build guardado</source>
+        <translation>win rate by item in matches with saved build</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/TrendsScreen.qml" line="319"/>
+        <source>Sin objetos registrados todavía. Abre el detalle de tus partidas para guardarlos.</source>
+        <translation>No items recorded yet. Open your match details to save them.</translation>
     </message>
 </context>
 </TS>
