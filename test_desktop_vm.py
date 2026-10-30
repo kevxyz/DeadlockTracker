@@ -68,7 +68,7 @@ def test_app_vm_navegacion_y_ajustes(app_vm, tmp_path, synth_db):
     app_vm.setNav(3)
     assert app_vm.navIndex == 3
     app_vm.setNav(99)
-    assert app_vm.navIndex == 4  # se limita a la ultima seccion
+    assert app_vm.navIndex == 5  # se limita a la ultima seccion (Ajustes)
     app_vm.openMatch(123)
     assert app_vm.navIndex == 1 and app_vm.selectedMatchId == 123
     app_vm.closeMatch()
