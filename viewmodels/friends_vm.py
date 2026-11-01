@@ -33,6 +33,7 @@ class FriendsVM(QObject):
         self._error = ""
         self._selected_id = 0
         self._compare: dict = {}
+        self._party: list[dict] = []
         app.playerChanged.connect(self._on_player_changed)
         app.languageChanged.connect(self.reload)
         app.dataChanged.connect(self.reload)
@@ -58,6 +59,14 @@ class FriendsVM(QObject):
     def compareData(self) -> dict:
         return self._compare
 
+    @Property("QVariantList", notify=changed)
+    def partyData(self) -> list[dict]:
+        return self._party
+
+    @Property("QVariantList", notify=changed)
+    def teamData(self) -> list[dict]:
+        return self._party
+
     @Property(bool, notify=changed)
     def hasFriends(self) -> bool:
         return bool(self._friends)
@@ -72,6 +81,7 @@ class FriendsVM(QObject):
         player = self._app.player
         if not player:
             self._friends = []
+            self._party = []
             self._compare = {}
             self._state = "empty"
             self.changed.emit()
@@ -180,12 +190,14 @@ class FriendsVM(QObject):
         self._selected_id = 0
         self._compare = {}
         self._friends = []
+        self._party = []
         self.reload()
 
     def _done(self, result: Any) -> None:
         self._error = ""
         if isinstance(result, dict):
             self._friends = [f for f in result.get("friends", []) if isinstance(f, dict)]
+            self._party = [p for p in result.get("party", []) if isinstance(p, dict)]
             self._state = "ready" if self._friends else "empty"
         else:
             self._friends = []

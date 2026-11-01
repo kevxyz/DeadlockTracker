@@ -152,14 +152,16 @@ def save_match_note(db_path: str, account_id: int, match_id: int, note: str, tag
 def load_friends(db_path: str, account_id: int) -> dict:
     """Amigos seguidos con su comparativa en partidas compartidas guardadas."""
     from services import friends as friends_service
+    from services import party as party_service
 
     conn = database.connect(db_path)
     try:
         rows = database.list_friends(conn, account_id)
         out = [friends_service.friend_summary(conn, account_id, f) for f in rows]
+        party = party_service.party_stats(conn, account_id)
     finally:
         conn.close()
-    return {"friends": out}
+    return {"friends": out, "party": party}
 
 
 def load_detail(db_path: str, account_id: int, match_id: int) -> dict:

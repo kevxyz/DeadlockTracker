@@ -24,3 +24,7 @@ dist/
 screenshots/
 .ruff_cache/
 .freebuff/
+
+.agents/
+.claude/
+.cloud-attachments/
