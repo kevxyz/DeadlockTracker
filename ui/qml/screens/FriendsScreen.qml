@@ -341,6 +341,76 @@ Item {
                     }
                 }
             }
+
+            // estadisticas de equipo (party)
+            Column {
+                visible: (Friends.partyData || []).length > 0
+                width: col.width
+                spacing: 8
+                Text {
+                    text: qsTr("Equipo (party)")
+                    color: Theme.textMute
+                    font.family: Theme.fBody
+                    font.pixelSize: 12
+                    font.letterSpacing: 1.5
+                }
+                Repeater {
+                    model: Friends.partyData || []
+                    Rectangle {
+                        width: col.width
+                        height: 56
+                        radius: 10
+                        color: Theme.alpha(Theme.panel, 0.85)
+                        border.color: Theme.alpha(Theme.brass, 0.25)
+                        border.width: 1
+                        Row {
+                            anchors.fill: parent
+                            anchors.leftMargin: 16
+                            anchors.rightMargin: 16
+                            spacing: 14
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 180
+                                spacing: 2
+                                Text {
+                                    text: App.maskName(modelData.name)
+                                    color: Theme.highlight
+                                    font.family: Theme.fDisplay
+                                    font.pixelSize: 18
+                                    elide: Text.ElideRight
+                                    width: parent.width
+                                }
+                                Text {
+                                    text: qsTr("Juntos: ") + modelData.games + "  ·  " + qsTr("Win rate ") + (modelData.winRate * 100).toFixed(0) + "%"
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    width: parent.width
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: (modelData.synergy >= 0 ? "+" : "") + modelData.synergy + qsTr(" pts sinergia")
+                                color: modelData.synergy >= 0 ? Theme.accent : Theme.gold
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                                font.weight: Font.Bold
+                                width: 120
+                                horizontalAlignment: Text.AlignRight
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.lastPlayedText
+                                color: Theme.textMute
+                                font.family: Theme.fBody
+                                font.pixelSize: 12
+                                width: 110
+                                horizontalAlignment: Text.AlignRight
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

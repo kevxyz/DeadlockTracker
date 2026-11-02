@@ -918,6 +918,7 @@
     <message>
         <location filename="../qml/screens/FriendsScreen.qml" line="207"/>
         <location filename="../qml/screens/FriendsScreen.qml" line="224"/>
+        <location filename="../qml/screens/FriendsScreen.qml" line="384"/>
         <source>Win rate </source>
         <translation>Win rate </translation>
     </message>
@@ -934,6 +935,7 @@
     </message>
     <message>
         <location filename="../qml/screens/FriendsScreen.qml" line="244"/>
+        <location filename="../qml/screens/FriendsScreen.qml" line="384"/>
         <source>Juntos: </source>
         <translation>Together: </translation>
     </message>
@@ -966,6 +968,16 @@
         <location filename="../qml/screens/FriendsScreen.qml" line="308"/>
         <source>Partidas compartidas: </source>
         <translation>Shared matches: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="351"/>
+        <source>Equipo (party)</source>
+        <translation>Team (party)</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="393"/>
+        <source> pts sinergia</source>
+        <translation> pts synergy</translation>
     </message>
     <message>
         <location filename="../qml/screens/FriendsScreen.qml" line="267"/>
