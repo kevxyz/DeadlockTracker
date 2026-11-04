@@ -219,6 +219,44 @@ def _compact(value: float | None) -> str:
     return f"{value:.0f}"
 
 
+def win_probability(rows: list[dict], window: int = 5) -> float:
+    """Probabilidad simple de victoria basada en las ultimas partidas."""
+    decided = [r for r in rows if r.get("won") is not None][:window]
+    if not decided:
+        return 0.5
+    return round(sum(1 for r in decided if r.get("won")) / len(decided), 3)
+
+
+def hero_picks(rows: list[dict], names: dict, limit: int = 3) -> list[dict]:
+    """Heroes recomendados por win rate (minimo 2 partidas)."""
+    out = []
+    for h in top_heroes(rows, names, limit=limit + 3):
+        if (h.get("matches") or 0) < 2:
+            continue
+        out.append({"hero": h.get("hero"), "winRate": h.get("win_rate"), "games": h.get("matches")})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def achievements(rows: list[dict], names: dict) -> list[dict]:
+    """Logros desbloqueados segun las estadisticas del jugador."""
+    s = dt.summarize(rows)
+    bs = best_streak(rows)
+    out = []
+    if s["matches"] >= 1:
+        out.append({"id": "first_match", "title": "Primera partida", "unlocked": True})
+    if s["wins"] >= 1:
+        out.append({"id": "first_win", "title": "Primera victoria", "unlocked": True})
+    if s["matches"] >= 10:
+        out.append({"id": "ten_matches", "title": "10 partidas", "unlocked": True})
+    if bs.get("win", 0) >= 3:
+        out.append({"id": "streak_3", "title": "Racha de 3", "unlocked": True})
+    if (s["win_rate"] or 0) >= 0.6 and s["matches"] >= 5:
+        out.append({"id": "high_wr", "title": "Win rate alto", "unlocked": True})
+    return out
+
+
 def dashboard_data(rows: list[dict], names: dict) -> dict:
     """Todo lo que muestra el Resumen, ya formateado."""
     s = dt.summarize(rows)
@@ -253,6 +291,10 @@ def dashboard_data(rows: list[dict], names: dict) -> dict:
         "topHeroes": heroes,
         "lastMatchText": dt.fmt_ts(last.get("start_time")) if last else "—",
         "lastMatchMode": queue_label(last.get("game_mode"), last.get("match_mode")) if last else "",
+        "bestStreak": best_streak(rows),
+        "achievements": achievements(rows, names),
+        "heroPicks": hero_picks(rows, names, 3),
+        "winProbability": win_probability(rows),
         "lastMatchId": int(last["match_id"]) if last else 0,
     }
 

@@ -34,6 +34,7 @@ class FriendsVM(QObject):
         self._selected_id = 0
         self._compare: dict = {}
         self._party: list[dict] = []
+        self._leaderboard: list[dict] = []
         app.playerChanged.connect(self._on_player_changed)
         app.languageChanged.connect(self.reload)
         app.dataChanged.connect(self.reload)
@@ -67,6 +68,18 @@ class FriendsVM(QObject):
     def teamData(self) -> list[dict]:
         return self._party
 
+    @Property("QVariantList", notify=changed)
+    def leaderboard(self) -> list[dict]:
+        return self._leaderboard
+
+    @Property("QVariantList", notify=changed)
+    def leaderboardData(self) -> list[dict]:
+        return self._leaderboard
+
+    @Property("QVariantList", notify=changed)
+    def ranking(self) -> list[dict]:
+        return self._leaderboard
+
     @Property(bool, notify=changed)
     def hasFriends(self) -> bool:
         return bool(self._friends)
@@ -82,6 +95,7 @@ class FriendsVM(QObject):
         if not player:
             self._friends = []
             self._party = []
+            self._leaderboard = []
             self._compare = {}
             self._state = "empty"
             self.changed.emit()
@@ -191,6 +205,7 @@ class FriendsVM(QObject):
         self._compare = {}
         self._friends = []
         self._party = []
+        self._leaderboard = []
         self.reload()
 
     def _done(self, result: Any) -> None:
@@ -198,6 +213,7 @@ class FriendsVM(QObject):
         if isinstance(result, dict):
             self._friends = [f for f in result.get("friends", []) if isinstance(f, dict)]
             self._party = [p for p in result.get("party", []) if isinstance(p, dict)]
+            self._leaderboard = sorted(self._friends, key=lambda f: (f.get("myWinRate", -1) or -1, f.get("shared", 0) or 0), reverse=True)
             self._state = "ready" if self._friends else "empty"
         else:
             self._friends = []
