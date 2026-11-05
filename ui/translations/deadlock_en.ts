@@ -555,21 +555,56 @@
     </message>
     <message>
         <location filename="../qml/screens/DashboardScreen.qml" line="648"/>
+        <source>Nuevas metricas</source>
+        <translation>New metrics</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="649"/>
+        <source>rachas, logros y recomendaciones</source>
+        <translation>streaks, achievements and recommendations</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="656"/>
+        <source>Racha actual: </source>
+        <translation>Current streak: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="656"/>
+        <source>Mejor racha: </source>
+        <translation>Best streak: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="662"/>
+        <source>Probabilidad de victoria: </source>
+        <translation>Win probability: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="668"/>
+        <source>Logros: </source>
+        <translation>Achievements: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="674"/>
+        <source>Heroes recomendados: </source>
+        <translation>Recommended heroes: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="687"/>
         <source>Mejores héroes</source>
         <translation>Top heroes</translation>
     </message>
     <message>
-        <location filename="../qml/screens/DashboardScreen.qml" line="649"/>
+        <location filename="../qml/screens/DashboardScreen.qml" line="688"/>
         <source>por partidas jugadas</source>
         <translation>by matches played</translation>
     </message>
     <message>
-        <location filename="../qml/screens/DashboardScreen.qml" line="703"/>
+        <location filename="../qml/screens/DashboardScreen.qml" line="742"/>
         <source> partida</source>
         <translation> match</translation>
     </message>
     <message>
-        <location filename="../qml/screens/DashboardScreen.qml" line="703"/>
+        <location filename="../qml/screens/DashboardScreen.qml" line="742"/>
         <source> partidas</source>
         <translation> matches</translation>
     </message>

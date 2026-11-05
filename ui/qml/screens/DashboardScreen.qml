@@ -643,6 +643,45 @@ Item {
                     }
 
                     DLPanel {
+                        width: parent.width
+                        height: 150
+                        title: qsTr("Nuevas metricas")
+                        subtitle: qsTr("rachas, logros y recomendaciones")
+                        icon: "bolt"
+
+                        Column {
+                            width: parent.width
+                            spacing: 8
+                            Text {
+                                text: qsTr("Racha actual: ") + (screen.d.streakText || "—") + "  ·  " + qsTr("Mejor racha: ") + ((screen.d.bestStreak && screen.d.bestStreak.win) || 0)
+                                color: Theme.text
+                                font.family: Theme.fBody
+                                font.pixelSize: 14
+                            }
+                            Text {
+                                text: qsTr("Probabilidad de victoria: ") + ((screen.d.winProbability || 0.5) * 100).toFixed(0) + "%"
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 14
+                            }
+                            Text {
+                                text: qsTr("Logros: ") + ((screen.d.achievements || []).length)
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 14
+                            }
+                            Text {
+                                text: qsTr("Heroes recomendados: ") + ((screen.d.heroPicks || []).map(function(h){ return h.hero; }).join(", ") || "—")
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                                width: parent.width
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+
+                    DLPanel {
                         width: parent.width - Math.round((parent.width - 14) * 0.58) - 14
                         height: 356
                         title: qsTr("Mejores héroes")
