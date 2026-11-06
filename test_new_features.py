@@ -558,3 +558,36 @@ def test_amigos_comparativa_tiene_datos_extendidos_y_layout_dinamico(qtbot, app_
     assert "clip: true" in friends_qml
     assert "radius: 48" in friends_qml
     assert "DLIcon" in friends_qml
+
+
+# ------------------------------------------------------- party: servicio
+def test_party_stats_devuelve_companeros_y_sinergia(synth_db):
+    from data import database
+    from services import party as party_service
+
+    conn = database.connect(synth_db)
+    try:
+        ids = [int(r["match_id"]) for r in conn.execute(
+            "SELECT match_id FROM matches WHERE account_id = ? ORDER BY start_time DESC LIMIT 1", (ACCOUNT,)
+        )]
+        with conn:
+            database.save_match_players(conn, ids[0], [
+                {"account_id": ACCOUNT, "hero_id": 1, "team": 0, "kills": 5, "deaths": 2, "assists": 3, "net_worth": 20000},
+                {"account_id": 777001, "hero_id": 2, "team": 0, "kills": 4, "deaths": 4, "assists": 6, "net_worth": 18000},
+            ])
+        stats = party_service.party_stats(conn, ACCOUNT)
+    finally:
+        conn.close()
+
+    assert isinstance(stats, list)
+    assert stats and stats[0]["accountId"] == 777001
+    for key in ("games", "wins", "winRate", "synergy", "lastPlayedText"):
+        assert key in stats[0], key
+
+
+# ------------------------------------------------------- dashboard: nuevas metricas
+def test_dashboard_expone_nuevas_metricas():
+    from services.paths import QML_DIR
+    dashboard = (QML_DIR / "screens" / "DashboardScreen.qml").read_text(encoding="utf-8")
+    for marker in ("Nuevas metricas", "bestStreak", "winProbability", "achievements", "heroPicks"):
+        assert marker in dashboard, marker

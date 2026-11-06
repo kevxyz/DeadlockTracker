@@ -376,7 +376,7 @@ Item {
                                     text: App.maskName(modelData.name)
                                     color: Theme.highlight
                                     font.family: Theme.fDisplay
-                                    font.pixelSize: 18
+                                    font.pixelSize: 20
                                     elide: Text.ElideRight
                                     width: parent.width
                                 }
@@ -384,7 +384,7 @@ Item {
                                     text: qsTr("Juntos: ") + modelData.games + "  ·  " + qsTr("Win rate ") + (modelData.winRate * 100).toFixed(0) + "%"
                                     color: Theme.textDim
                                     font.family: Theme.fBody
-                                    font.pixelSize: 13
+                                    font.pixelSize: 14
                                     width: parent.width
                                 }
                             }
@@ -393,7 +393,7 @@ Item {
                                 text: (modelData.synergy >= 0 ? "+" : "") + modelData.synergy + qsTr(" pts sinergia")
                                 color: modelData.synergy >= 0 ? Theme.accent : Theme.gold
                                 font.family: Theme.fBody
-                                font.pixelSize: 13
+                                font.pixelSize: 14
                                 font.weight: Font.Bold
                                 width: 120
                                 horizontalAlignment: Text.AlignRight
@@ -403,7 +403,7 @@ Item {
                                 text: modelData.lastPlayedText
                                 color: Theme.textMute
                                 font.family: Theme.fBody
-                                font.pixelSize: 12
+                                font.pixelSize: 13
                                 width: 110
                                 horizontalAlignment: Text.AlignRight
                             }

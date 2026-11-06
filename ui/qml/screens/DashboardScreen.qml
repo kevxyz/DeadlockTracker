@@ -656,13 +656,13 @@ Item {
                                 text: qsTr("Racha actual: ") + (screen.d.streakText || "—") + "  ·  " + qsTr("Mejor racha: ") + ((screen.d.bestStreak && screen.d.bestStreak.win) || 0)
                                 color: Theme.text
                                 font.family: Theme.fBody
-                                font.pixelSize: 14
+                                font.pixelSize: 15
                             }
                             Text {
                                 text: qsTr("Probabilidad de victoria: ") + ((screen.d.winProbability || 0.5) * 100).toFixed(0) + "%"
                                 color: Theme.textDim
                                 font.family: Theme.fBody
-                                font.pixelSize: 14
+                                font.pixelSize: 15
                             }
                             Text {
                                 text: qsTr("Logros: ") + ((screen.d.achievements || []).length)
@@ -674,7 +674,7 @@ Item {
                                 text: qsTr("Heroes recomendados: ") + ((screen.d.heroPicks || []).map(function(h){ return h.hero; }).join(", ") || "—")
                                 color: Theme.textDim
                                 font.family: Theme.fBody
-                                font.pixelSize: 13
+                                font.pixelSize: 14
                                 width: parent.width
                                 wrapMode: Text.WordWrap
                             }
