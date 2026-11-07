@@ -62,7 +62,10 @@ Item {
         "dynamo": qsTr("Polvo de estrellas"),
         "ivy": qsTr("Jade y piedra"),
         "lady-geist": qsTr("Sangre y fantasma"),
-        "holliday": qsTr("Atardecer y pólvora")
+        "holliday": qsTr("Atardecer y pólvora"),
+        "abrams": qsTr("Piedra y bronce"),
+        "bebop": qsTr("Acero y chispa"),
+        "calico": qsTr("Neón y estrellas")
     })
     readonly property var themeCards: {
         var list = Theme.themeList()

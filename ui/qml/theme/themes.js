@@ -103,7 +103,31 @@ var list = [
         gold: "#58C9B4", highlight: "#FFF0D7", brass: "#9A8868", brassDim: "#4E4434",
         text: "#F5EADA", textDim: "#C2B09A", textMute: "#8C7A66"
     }
-]
+,
+    {
+        id: "abrams", name: "Abrams", hero: "abrams", emblem: "shield", effect: "smoke",
+        bg0: "#0A0907", bg1: "#12100D", bg2: "#1B1712", bg3: "#27211A", bgHover: "#342C22",
+        panel: "#14110E", panelDeep: "#0B0907",
+        accent: "#C9A26B", accentDeep: "#5C4325", accentSoft: "#E6CFA8",
+        gold: "#E8D08A", highlight: "#F5EFE2", brass: "#8C7A5A", brassDim: "#4A4030",
+        text: "#F0EAE0", textDim: "#B8AFA0", textMute: "#847B6E"
+    },
+    {
+        id: "bebop", name: "Bebop", hero: "bebop", emblem: "bolt", effect: "spark",
+        bg0: "#060A0D", bg1: "#0A1116", bg2: "#0F1A22", bg3: "#162633", bgHover: "#1E3344",
+        panel: "#091016", panelDeep: "#05090C",
+        accent: "#5BB8E8", accentDeep: "#1F567A", accentSoft: "#A8DDF5",
+        gold: "#E8C25C", highlight: "#EAF6FB", brass: "#6B8B90", brassDim: "#33474A",
+        text: "#E4F1F5", textDim: "#9FB4BD", textMute: "#6A808A"
+    },
+    {
+        id: "calico", name: "Calico", hero: "calico", emblem: "heart", effect: "stars",
+        bg0: "#0C0810", bg1: "#140E1A", bg2: "#1E1526", bg3: "#2A1E36", bgHover: "#382848",
+        panel: "#120C18", panelDeep: "#09060E",
+        accent: "#D88CFF", accentDeep: "#6A3A8A", accentSoft: "#F0C8FF",
+        gold: "#FFC65C", highlight: "#FDF0FF", brass: "#9A78A8", brassDim: "#4E3D58",
+        text: "#F2E9F8", textDim: "#BCAACB", textMute: "#857293"
+    }]
 
 // Alias antiguo del tema base (antes "verdigris")
 var aliases = { "verdigris": "grey-talon" }
