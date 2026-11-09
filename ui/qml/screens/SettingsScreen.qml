@@ -122,11 +122,11 @@ Item {
             // ============================================== fila 0: tema
             DLEntrance {
                 width: parent.width
-                height: 442
+                height: Math.ceil(screen.themeCards.length / 4) * 120 + 60
                 order: 0
             DLPanel {
                 width: parent.width
-                height: 442
+                height: Math.ceil(screen.themeCards.length / 4) * 120 + 60
                 title: qsTr("Tema")
                 subtitle: qsTr("Cada tema trae su héroe, fondo y efectos")
                 icon: "palette"
