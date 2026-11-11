@@ -449,6 +449,23 @@ def match_tags(conn: sqlite3.Connection, account_id: int) -> list[tuple[str, int
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
 
+def match_notes_map(conn: sqlite3.Connection, account_id: int) -> dict[int, list[str]]:
+    """Etiquetas por partida (solo partidas con al menos una etiqueta)."""
+    out: dict[int, list[str]] = {}
+    try:
+        rows = conn.execute(
+            "SELECT match_id, tags FROM match_notes WHERE account_id = ?",
+            (int(account_id),),
+        )
+    except sqlite3.Error:
+        return out
+    for row in rows:
+        tags = [t for t in str(row["tags"] or "").split(",") if t]
+        if tags:
+            out[int(row["match_id"])] = tags
+    return out
+
+
 def list_saved_filters(conn: sqlite3.Connection, account_id: int) -> list[dict]:
     rows = conn.execute(
         "SELECT id, name, payload FROM saved_filters WHERE account_id = ? ORDER BY name COLLATE NOCASE",

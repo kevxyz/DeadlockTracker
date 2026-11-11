@@ -231,9 +231,10 @@ def hero_picks(rows: list[dict], names: dict, limit: int = 3) -> list[dict]:
     """Heroes recomendados por win rate (minimo 2 partidas)."""
     out = []
     for h in top_heroes(rows, names, limit=limit + 3):
-        if (h.get("matches") or 0) < 2:
+        games = int(h.get("games") or 0)
+        if games < 2:
             continue
-        out.append({"hero": h.get("hero"), "winRate": h.get("win_rate"), "games": h.get("matches")})
+        out.append({"hero": h.get("name"), "winRate": h.get("winRate"), "games": games})
         if len(out) >= limit:
             break
     return out
