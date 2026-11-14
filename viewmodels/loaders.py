@@ -6,7 +6,7 @@ from typing import Any
 from datetime import datetime
 
 import deadlock_tracker as dt
-from data import analytics, database
+from data import analytics, database, insights
 from data.game import hero_visual, queue_label
 from services.i18n import tr
 
@@ -30,13 +30,30 @@ def load_dashboard(db_path: str, account_id: int, games_goal: int = 0, wins_goal
     data["goals"] = analytics.weekly_goal_progress(rows, games_goal, wins_goal)
     data["report"] = analytics.weekly_report(rows, names)
     data["insights"] = analytics.coach_insights(rows, names)
+    data["records"] = insights.personal_records(rows)
+    data["form"] = insights.form_comparison(rows)
+    data["session"] = insights.session_analysis(rows)
     return data
 
 
 def load_heroes(db_path: str, account_id: int) -> dict:
     """Tabla completa de heroes jugados (el filtro se hace en el hilo de la UI)."""
     rows, names = _read(db_path, account_id)
-    return {"heroes": analytics.hero_table(rows, names), "matches": len(rows)}
+    table = analytics.hero_table(rows, names)
+    mastery = insights.mastery_map(rows)
+    for hero in table:
+        level = mastery.get(int(hero.get("heroId") or -1)) or insights.mastery_for(0, 0, 0, 0)
+        hero["masteryLevel"] = level["level"]
+        hero["masteryXp"] = level["xp"]
+        hero["masteryText"] = level["levelText"]
+        hero["masteryProgress"] = level["progress"]
+        hero["masteryNextText"] = level["nextText"]
+    return {
+        "heroes": table,
+        "matches": len(rows),
+        "mastery": insights.hero_mastery(rows, names),
+        "pool": insights.hero_pool(rows, names),
+    }
 
 
 def load_trends(db_path: str, account_id: int, window: int) -> dict | None:
@@ -45,6 +62,7 @@ def load_trends(db_path: str, account_id: int, window: int) -> dict | None:
         rows = database.all_rows(conn, account_id)
         rank_rows = database.rank_history_rows(conn, account_id)
         items = database.item_rows(conn, account_id)
+        notes = database.match_notes_map(conn, account_id)
     finally:
         conn.close()
     if not rows:
@@ -52,6 +70,9 @@ def load_trends(db_path: str, account_id: int, window: int) -> dict | None:
     data = analytics.trends_data(rows, window)
     data["rank"] = analytics.rank_points(rank_rows)
     data["items"] = analytics.item_stats(items, limit=8)
+    data["modes"] = insights.mode_breakdown(rows)
+    data["hours"] = insights.best_play_hours(rows)
+    data["tags"] = insights.tag_performance(rows, notes)
     return data
 
 
@@ -87,8 +108,16 @@ def load_hero_detail(db_path: str, account_id: int, hero_id: int) -> dict:
             "accent": visual["accent"],
         })
     kind, count = summary["streak"]
+    mastery = insights.mastery_map(hero_rows).get(int(hero_id)) or insights.mastery_for(
+        int(summary.get("matches") or 0), int(summary.get("wins") or 0), 0, 0
+    )
     return {
         "heroId": int(hero_id),
+        "masteryLevel": mastery["level"],
+        "masteryXp": mastery["xp"],
+        "masteryText": mastery["levelText"],
+        "masteryProgress": mastery["progress"],
+        "masteryNextText": mastery["nextText"],
         "name": name,
         "art": visual["art"],
         "icon": visual["icon"],
@@ -175,6 +204,13 @@ def load_profile(account_id: int) -> Any:
     from services import sync_service
 
     return sync_service.load_profile(account_id)
+
+
+def load_backups() -> list[dict]:
+    """Copias de seguridad locales de la base."""
+    from services import backup_service
+
+    return backup_service.list_backups()
 
 
 def load_match_players(db_path: str, account_id: int, match_ids: list[int]) -> Any:

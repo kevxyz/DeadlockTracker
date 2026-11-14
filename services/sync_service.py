@@ -15,7 +15,7 @@ from typing import Any
 
 import deadlock_tracker as dt
 
-from data import analytics, database
+from data import analytics, database, insights
 from data.game import ROMAN, hero_visual, queue_label, team_key, team_title
 from data.roster import decorate_roster, player_name, team_color
 from services import cache
@@ -698,8 +698,14 @@ def build_detail_payload(
         for side in (0, 1)
     ]
 
+    rating = insights.match_rating(row)
     return {
         "matchId": int(row["match_id"]),
+        "rating": rating,
+        "ratingScore": rating["score"],
+        "ratingGrade": rating["grade"],
+        "ratingLabel": rating["label"],
+        "ratingBreakdown": rating["breakdown"],
         "heroId": int(row.get("hero_id")) if row.get("hero_id") is not None else -1,
         "heroName": name,
         "heroKey": visual["key"],
@@ -741,7 +747,7 @@ def build_detail_payload(
 
 def load_detail(db_path: str, account_id: int, match_id: int) -> dict:
     """Detalle de una partida: cache -> API (detalle con timeline + items)."""
-    key = f"match-{int(match_id)}-{current_language()}-v2"
+    key = f"match-{int(match_id)}-{current_language()}-v3"
     cached = cache.get(key, DETAIL_TTL)
     if isinstance(cached, dict) and cached.get("matchId") == int(match_id):
         _store_detail_items(db_path, account_id, match_id, cached)

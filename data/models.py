@@ -7,7 +7,7 @@ from typing import Any
 import deadlock_tracker as dt
 from PySide6.QtCore import QAbstractListModel, QModelIndex, QObject, Qt, Signal
 
-from data import database
+from data import database, insights
 from data.game import hero_visual, match_mode_kind, queue_label
 from data.roster import decorate_roster
 from services.i18n import tr
@@ -29,6 +29,7 @@ def decorate_match(row: dict, players: list[dict] | None = None) -> dict:
     k, d, a = row.get("kills"), row.get("deaths"), row.get("assists")
     kda = ((k or 0) + (a or 0)) / max(d or 0, 1)
     players = players or []
+    rating = insights.match_rating(row)
     return {
         "matchId": int(row["match_id"]),
         "heroId": int(row["hero_id"]) if row.get("hero_id") is not None else -1,
@@ -54,6 +55,9 @@ def decorate_match(row: dict, players: list[dict] | None = None) -> dict:
         "abandoned": 1 if (row.get("abandoned_time_s") or 0) > 0 else 0,
         "players": players,
         "hasPlayers": 1 if players else 0,
+        "ratingScore": rating["score"],
+        "ratingGrade": rating["grade"],
+        "ratingLabel": rating["label"],
     }
 
 
@@ -64,7 +68,7 @@ class MatchListModel(QAbstractListModel):
         "matchId", "heroId", "heroName", "heroKey", "accent", "art", "startTime",
         "dateText", "timeText", "won", "resultText", "kills", "deaths", "assists",
         "kdaText", "durationText", "netWorth", "soulsText", "modeLabel", "modeKey", "level", "abandoned",
-        "players", "hasPlayers",
+        "players", "hasPlayers", "ratingScore", "ratingGrade", "ratingLabel",
     )
     totalChanged = Signal()
     rostersNeeded = Signal(object)  # lista de match_id sin plantilla local

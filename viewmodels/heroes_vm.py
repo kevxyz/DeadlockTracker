@@ -36,6 +36,8 @@ class HeroesVM(QObject):
         self._error = ""
         self._table: list[dict] = []
         self._data: dict = {"heroes": [], "shown": 0, "total": 0, "matches": 0}
+        self._mastery: list[dict] = []
+        self._pool: dict = {}
         self._min_index = 0
         self._search = ""
         self._detail: dict = {}
@@ -188,10 +190,12 @@ class HeroesVM(QObject):
             return
         self._table = list(result.get("heroes", [])) if isinstance(result, dict) else []
         self._matches = int(result.get("matches", 0)) if isinstance(result, dict) else 0
+        self._mastery = list(result.get("mastery", [])) if isinstance(result, dict) else []
+        self._pool = dict(result.get("pool", {})) if isinstance(result, dict) else {}
         self._error = ""
         self._loaded_rev = self._app.dataRevision
         if not self._table:
-            self._data = {"heroes": [], "shown": 0, "total": 0, "matches": 0}
+            self._data = {"heroes": [], "shown": 0, "total": 0, "matches": 0, "mastery": [], "pool": {}}
             self._state = "offline" if self._app.offline else "empty"
         else:
             self._state = "ready"
@@ -219,6 +223,8 @@ class HeroesVM(QObject):
             "total": len(self._table),
             "matches": getattr(self, "_matches", 0),
             "minGames": min_games,
+            "mastery": getattr(self, "_mastery", []),
+            "pool": getattr(self, "_pool", {}),
         }
 
     def _refilter(self) -> None:

@@ -295,3 +295,300 @@ def mode_breakdown(rows: list[dict]) -> list[dict]:
         ("normal", tr("Estándar", "Standard")),
         ("brawl", tr("Pelea callejera", "Street Brawl")),
         ("other", tr("Otro modo", "Other mode")),
+    )
+    groups: dict[str, list[dict]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        kind = match_mode_kind(row.get("game_mode"), row.get("match_mode"))
+        groups.setdefault(kind, []).append(row)
+    out = []
+    for kind, label in labels:
+        items = groups.get(kind) or []
+        if not items:
+            continue
+        s = _summary(items)
+        wr = s.get("win_rate")
+        out.append({
+            "key": kind,
+            "label": label,
+            "games": len(items),
+            "wins": int(s.get("wins", 0)),
+            "winRate": wr if wr is not None else -1.0,
+            "winRateText": dt.fmt_pct(wr),
+            "kdaText": dt.fmt(s.get("kda"), ".2f"),
+        })
+    return out
+
+
+def best_play_hours(rows: list[dict], min_games: int = HOUR_BLOCK_MIN_GAMES, limit: int = 3) -> list[dict]:
+    """Franjas de 3 horas ordenadas por winrate (solo con muestra suficiente)."""
+    blocks: dict[int, list[dict]] = {}
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("start_time"):
+            continue
+        try:
+            hour = datetime.fromtimestamp(row["start_time"]).hour
+        except (OSError, ValueError, OverflowError, TypeError):
+            continue
+        blocks.setdefault(hour // HOUR_BLOCK_HOURS, []).append(row)
+    out = []
+    for block, items in blocks.items():
+        if len(items) < max(1, int(min_games or 1)):
+            continue
+        wr = _win_rate(items)
+        if wr is None:
+            continue
+        start = block * HOUR_BLOCK_HOURS
+        end = start + HOUR_BLOCK_HOURS
+        out.append({
+            "block": block,
+            "label": f"{start:02d}:00–{end:02d}:00",
+            "games": len(items),
+            "wins": sum(1 for r in items if r.get("won") in (1, True)),
+            "winRate": wr,
+            "winRateText": dt.fmt_pct(wr),
+        })
+    out.sort(key=lambda item: (-item["winRate"], -item["games"], item["block"]))
+    return out[:max(1, int(limit or 3))]
+
+
+def mastery_for(games: int, wins: int, kills: int, assists: int) -> dict:
+    """Nivel de dominio de un héroe: XP determinista a partir de partidas y resultados."""
+    xp = (
+        max(0, int(games or 0)) * 40
+        + max(0, int(wins or 0)) * 60
+        + max(0, int(kills or 0)) * 2
+        + max(0, int(assists or 0))
+    )
+    level = min(MASTERY_MAX_LEVEL, 1 + xp // MASTERY_STEP)
+    if level >= MASTERY_MAX_LEVEL:
+        progress = 1.0
+        current = MASTERY_STEP
+    else:
+        current = xp % MASTERY_STEP
+        progress = round(current / float(MASTERY_STEP), 3)
+    return {
+        "level": int(level),
+        "xp": int(xp),
+        "progress": progress,
+        "levelText": tr(f"Nv. {level}", f"Lv. {level}"),
+        "nextText": f"{current}/{MASTERY_STEP} XP",
+        "nextLevelXp": int(MASTERY_MAX_LEVEL * MASTERY_STEP) if level >= MASTERY_MAX_LEVEL else int(level * MASTERY_STEP),
+    }
+
+
+def _mastery_map(rows: list[dict]) -> dict[int, dict]:
+    groups: dict[int, dict] = {}
+    for row in rows:
+        if not isinstance(row, dict) or row.get("hero_id") is None:
+            continue
+        try:
+            hero_id = int(row["hero_id"])
+        except (TypeError, ValueError):
+            continue
+        slot = groups.setdefault(hero_id, {"games": 0, "wins": 0, "kills": 0, "assists": 0})
+        slot["games"] += 1
+        if row.get("won") in (1, True):
+            slot["wins"] += 1
+        slot["kills"] += int(row.get("kills") or 0)
+        slot["assists"] += int(row.get("assists") or 0)
+    return {hero_id: mastery_for(**slot) for hero_id, slot in groups.items()}
+
+
+def hero_mastery(rows: list[dict], names: dict) -> list[dict]:
+    """Lista de héroes con su nivel de dominio, ordenada por XP."""
+    fallback: dict[int, str] = {}
+    for row in rows:
+        if isinstance(row, dict) and row.get("hero_id") is not None and row.get("hero_name"):
+            try:
+                fallback.setdefault(int(row["hero_id"]), str(row["hero_name"]))
+            except (TypeError, ValueError):
+                pass
+    out = []
+    for hero_id, mastery in _mastery_map(rows).items():
+        name = (names or {}).get(hero_id) or fallback.get(hero_id) or f"Hero {hero_id}"
+        out.append({"heroId": int(hero_id), "name": name, **mastery})
+    out.sort(key=lambda item: (-item["xp"], item["name"]))
+    return out
+
+
+def mastery_map(rows: list[dict]) -> dict[int, dict]:
+    """Mapa hero_id -> dominio (para enriquecer la tabla de héroes)."""
+    return _mastery_map(rows)
+
+
+def hero_pool(rows: list[dict], names: dict) -> dict:
+    """Profundidad de pool: héroes cómodos, flojos y partidas fuera de pool."""
+    clean = [r for r in rows if isinstance(r, dict)]
+    if not clean:
+        return {
+            "hasData": False, "depth": 0, "comfort": [], "weak": [],
+            "offPoolGames": 0, "offPoolWinRateText": "—", "topSharePct": 0,
+            "topShareText": "—", "verdict": tr(
+                "Sin partidas todavía para analizar tu pool de héroes.",
+                "No matches yet to analyze your hero pool.",
+            ),
+        }
+    by_hero = [h for h in dt.by_hero(clean, names) if h.get("matches")]
+    total = sum(int(h.get("matches") or 0) for h in by_hero) or 1
+    depth = sum(1 for h in by_hero if int(h.get("matches") or 0) >= MASTERY_MIN_GAMES)
+    comfort = [
+        h for h in by_hero
+        if int(h.get("matches") or 0) >= MASTERY_MIN_GAMES
+        and h.get("win_rate") is not None and h["win_rate"] >= POOL_COMFORT_WR
+    ]
+    weak = [
+        h for h in by_hero
+        if int(h.get("matches") or 0) >= MASTERY_MIN_GAMES
+        and h.get("win_rate") is not None and h["win_rate"] < POOL_WEAK_WR
+    ]
+    comfort.sort(key=lambda h: (-(h.get("win_rate") or 0), -int(h.get("matches") or 0)))
+    weak.sort(key=lambda h: ((h.get("win_rate") or 0), -int(h.get("matches") or 0)))
+    small_ids = {
+        int(h["hero_id"]) for h in by_hero
+        if h.get("hero_id") is not None and int(h.get("matches") or 0) < MASTERY_MIN_GAMES
+    }
+    off_rows = [r for r in clean if r.get("hero_id") is not None and int(r["hero_id"]) in small_ids]
+    off_wr = _win_rate(off_rows)
+    top = max(by_hero, key=lambda h: int(h.get("matches") or 0))
+    share_pct = round(int(top.get("matches") or 0) / total * 100.0, 1)
+
+    def brief(h: dict) -> dict:
+        name = str(h.get("hero") or "?")
+        visual = hero_visual(name)
+        return {
+            "name": name,
+            "games": int(h.get("matches") or 0),
+            "winRateText": dt.fmt_pct(h.get("win_rate")),
+            "heroKey": visual["key"],
+            "art": visual["art"],
+            "icon": visual["icon"],
+            "accent": visual["accent"],
+        }
+
+    if depth == 0:
+        verdict = tr(
+            "Juega al menos 3 partidas con un héroe para medir tu pool.",
+            "Play at least 3 matches on a hero to measure your pool.",
+        )
+    elif comfort:
+        best = comfort[0]
+        verdict = tr(
+            f"Tu pool cómodo: {best['hero']} ({best['matches']} partidas, {dt.fmt_pct(best['win_rate'])}). Profundidad: {depth} héroes con 3+ partidas.",
+            f"Your comfort pool: {best['hero']} ({best['matches']} matches, {dt.fmt_pct(best['win_rate'])}). Depth: {depth} heroes with 3+ matches.",
+        )
+    else:
+        verdict = tr(
+            "Todavía no tienes un héroe cómodo (≥55% en 3+ partidas). Prueba a concentrar partidas en 2 o 3 héroes.",
+            "You do not have a comfort hero yet (≥55% in 3+ matches). Try focusing on 2 or 3 heroes.",
+        )
+    return {
+        "hasData": True,
+        "depth": depth,
+        "comfort": [brief(h) for h in comfort[:3]],
+        "weak": [brief(h) for h in weak[:3]],
+        "offPoolGames": len(off_rows),
+        "offPoolWinRateText": dt.fmt_pct(off_wr),
+        "topSharePct": share_pct,
+        "topShareText": f"{top.get('hero') or '?'} · {share_pct:.0f}%",
+        "topHero": brief(top),
+        "verdict": verdict,
+    }
+
+
+def match_rating(row: dict) -> dict:
+    """Nota de 0 a 100 por partida: KDA, souls/min, muertes y resultado."""
+    if not isinstance(row, dict) or not row:
+        return {
+            "score": 0, "grade": "D", "label": tr("Sin datos", "No data"),
+            "breakdown": [],
+        }
+    kda = match_kda(row)
+    kda_ratio = min(1.0, kda / 5.0)
+    spm = souls_per_min_of_row(row)
+    if spm is None:
+        souls_ratio = 0.5 if _num(row.get("net_worth")) > 0 else 0.0
+    else:
+        souls_ratio = min(1.0, spm / RATING_SOULS_TARGET)
+    if row.get("deaths") is None:
+        deaths_ratio = 0.5
+    else:
+        deaths_ratio = max(0.0, 1.0 - max(0, int(row.get("deaths") or 0)) / 10.0)
+    win_ratio = 1.0 if row.get("won") in (1, True) else 0.0
+    parts = {
+        "kda": kda_ratio * RATING_WEIGHTS["kda"],
+        "souls": souls_ratio * RATING_WEIGHTS["souls"],
+        "deaths": deaths_ratio * RATING_WEIGHTS["deaths"],
+        "win": win_ratio * RATING_WEIGHTS["win"],
+    }
+    score = max(0, min(100, int(round(sum(parts.values())))))
+    if score >= 85:
+        grade, label = "S", tr("Partida excelente", "Excellent match")
+    elif score >= 70:
+        grade, label = "A", tr("Gran partida", "Great match")
+    elif score >= 55:
+        grade, label = "B", tr("Partida sólida", "Solid match")
+    elif score >= 40:
+        grade, label = "C", tr("Partida regular", "Average match")
+    else:
+        grade, label = "D", tr("Partida floja", "Weak match")
+    breakdown = [
+        {"key": "kda", "label": "KDA", "points": int(round(parts["kda"])), "max": RATING_WEIGHTS["kda"]},
+        {"key": "souls", "label": tr("Souls / min", "Souls / min"), "points": int(round(parts["souls"])), "max": RATING_WEIGHTS["souls"]},
+        {"key": "deaths", "label": tr("Muertes", "Deaths"), "points": int(round(parts["deaths"])), "max": RATING_WEIGHTS["deaths"]},
+        {"key": "win", "label": tr("Resultado", "Result"), "points": int(round(parts["win"])), "max": RATING_WEIGHTS["win"]},
+    ]
+    return {"score": score, "grade": grade, "label": label, "breakdown": breakdown}
+
+
+def souls_per_min_of_row(row: dict) -> float | None:
+    duration = row.get("duration_s") or 0
+    worth = row.get("net_worth")
+    if duration <= 0 or worth is None:
+        return None
+    try:
+        return float(worth) / float(duration) * 60.0
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+
+def tag_performance(rows: list[dict], notes_by_match: dict) -> list[dict]:
+    """Winrate y KDA de las partidas agrupadas por etiqueta guardada."""
+    if not isinstance(notes_by_match, dict) or not notes_by_match:
+        return []
+    by_id = {}
+    for row in rows:
+        if isinstance(row, dict) and row.get("match_id") is not None:
+            try:
+                by_id[int(row["match_id"])] = row
+            except (TypeError, ValueError):
+                continue
+    groups: dict[str, list[dict]] = {}
+    for raw_id, tags in notes_by_match.items():
+        try:
+            row = by_id.get(int(raw_id))
+        except (TypeError, ValueError):
+            continue
+        if row is None:
+            continue
+        for tag in tags or []:
+            clean = str(tag).strip()
+            if clean:
+                bucket = groups.setdefault(clean, [])
+                if row not in bucket:
+                    bucket.append(row)
+    out = []
+    for tag, items in groups.items():
+        s = _summary(items)
+        wr = s.get("win_rate")
+        out.append({
+            "tag": tag,
+            "games": len(items),
+            "wins": int(s.get("wins", 0)),
+            "winRate": wr if wr is not None else -1.0,
+            "winRateText": dt.fmt_pct(wr),
+            "kdaText": dt.fmt(s.get("kda"), ".2f"),
+        })
+    out.sort(key=lambda item: (-item["games"], -item["winRate"], item["tag"]))
+    return out
