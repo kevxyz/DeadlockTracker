@@ -943,6 +943,151 @@ Item {
                 }
             }
             }
+
+            // ============================================== fila nueva: copias de seguridad
+            DLEntrance {
+                width: parent.width
+                height: 246
+                order: 7
+            DLPanel {
+                width: parent.width
+                height: 246
+                title: qsTr("Copias de seguridad")
+                subtitle: qsTr("copia completa de la base local, con notas, objetos y amigos")
+                icon: "database"
+
+                Column {
+                    width: parent.width
+                    spacing: 7
+                    Row {
+                        width: parent.width
+                        height: 40
+                        spacing: 10
+                        Rectangle {
+                            width: 36; height: 36
+                            radius: Theme.radius
+                            color: Theme.alpha(Theme.accent, 0.14)
+                            border.width: 1
+                            border.color: Theme.alpha(Theme.accent, 0.45)
+                            DLIcon {
+                                anchors.centerIn: parent
+                                name: "database"
+                                size: 18
+                                tint: Theme.accent
+                            }
+                        }
+                        Column {
+                            width: parent.width - 36 - backupCreateBtn.width - 34
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 0
+                            Text {
+                                text: qsTr("Copias guardadas: ") + ((Settings.backups || []).length)
+                                color: Theme.text
+                                font.family: Theme.fBody
+                                font.weight: Font.DemiBold
+                                font.pixelSize: 14
+                            }
+                            Text {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: qsTr("Se guardan las 5 más recientes. Al restaurar se crea una copia previa automática.")
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 12
+                            }
+                        }
+                        DLButton {
+                            id: backupCreateBtn
+                            compact: true
+                            icon: "download"
+                            text: qsTr("Crear copia de seguridad")
+                            enabled: !Settings.backupBusy
+                            busy: Settings.backupBusy
+                            onClicked: Settings.createBackup()
+                        }
+                    }
+                    Repeater {
+                        model: (Settings.backups || []).slice(0, 2)
+                        Item {
+                            width: parent.width
+                            height: 34
+                            readonly property bool latest: index === 0
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: Theme.radiusSm
+                                color: parent.latest ? Theme.alpha(Theme.accent, 0.09) : "transparent"
+                                border.width: 1
+                                border.color: parent.latest ? Theme.alpha(Theme.accent, 0.45) : Theme.alpha(Theme.text, 0.06)
+                            }
+                            Row {
+                                anchors.fill: parent
+                                anchors.leftMargin: 8
+                                anchors.rightMargin: 4
+                                spacing: 8
+                                DLIcon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: parent.parent.latest ? "check" : "database"
+                                    size: 15
+                                    tint: parent.parent.latest ? Theme.winLight : Theme.accent
+                                }
+                                Text {
+                                    width: 290
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.name
+                                    color: parent.parent.latest ? Theme.highlight : Theme.text
+                                    font.family: Theme.fNum
+                                    font.pixelSize: 14
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    width: 80
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.sizeText
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                }
+                                Text {
+                                    width: 132
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.createdText
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                }
+                                DLButton {
+                                    compact: true
+                                    icon: "restore"
+                                    text: qsTr("Restaurar")
+                                    enabled: !Settings.backupBusy
+                                    onClicked: Settings.restoreBackup(modelData.path)
+                                }
+                                DLButton {
+                                    compact: true
+                                    icon: "trash"
+                                    text: qsTr("Borrar")
+                                    enabled: !Settings.backupBusy
+                                    onClicked: Settings.deleteBackup(modelData.path)
+                                }
+                            }
+                        }
+                    }
+                    Row {
+                        visible: (Settings.backups || []).length === 0
+                        width: parent.width
+                        spacing: 8
+                        DLIcon { name: "info"; size: 14; tint: Theme.textMute; anchors.verticalCenter: parent.verticalCenter }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Aún no hay copias de seguridad.")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 14
+                        }
+                    }
+                }
+            }
+            }
         }
     }
 }

@@ -7,7 +7,7 @@ from typing import Any
 from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices, QGuiApplication
 
-from services import cache, diagnostics, export_service
+from services import backup_service, cache, diagnostics, export_service
 from services.i18n import tr
 from services.paths import exports_dir, log_dir
 from viewmodels.app_vm import AppVM
@@ -22,7 +22,10 @@ class SettingsVM(QObject):
         super().__init__(parent)
         self._app = app
         self._busy = False
+        self._backup_busy = False
+        self._backups: list[dict] = []
         self._cache_text = cache.human_size(cache.size_bytes())
+        self._reload_backups()
         app.languageChanged.connect(self.refresh)
 
     # ------------------------------------------------------------- propiedades
@@ -38,11 +41,108 @@ class SettingsVM(QObject):
     def busy(self) -> bool:
         return self._busy
 
+    @Property("QVariantList", notify=changed)
+    def backups(self) -> list[dict]:
+        return self._backups
+
+    @Property(bool, notify=changed)
+    def backupBusy(self) -> bool:
+        return self._backup_busy
+
     # ------------------------------------------------------------------ acciones
     @Slot()
     def refresh(self) -> None:
         self._cache_text = cache.human_size(cache.size_bytes())
+        self._reload_backups()
         self.changed.emit()
+
+    @Slot()
+    def createBackup(self) -> None:
+        """Crea una copia de seguridad de la base local."""
+        if self._backup_busy:
+            return
+        self._backup_busy = True
+        self.changed.emit()
+
+        def done(result: Any) -> None:
+            self._backup_busy = False
+            try:
+                backup_service.prune_backups(keep=backup_service.KEEP_BACKUPS)
+            except Exception:  # noqa: BLE001
+                pass
+            self.refresh()
+            name = result.get("name", "") if isinstance(result, dict) else ""
+            size = result.get("sizeText", "") if isinstance(result, dict) else ""
+            self._app.toastRequested.emit(
+                tr(f"Copia de seguridad creada: {name} ({size})",
+                   f"Backup created: {name} ({size})"), "ok",
+            )
+
+        def failed(err: Any) -> None:
+            self._backup_busy = False
+            self.changed.emit()
+            self._app.toastRequested.emit(
+                tr(f"No se pudo crear la copia: {getattr(err, 'message', err)}",
+                   f"Could not create the backup: {getattr(err, 'message', err)}"), "error",
+            )
+
+        self._app.runner().submit(
+            backup_service.create_backup, str(self._app.db_path()), on_done=done, on_error=failed
+        )
+
+    @Slot(str)
+    def restoreBackup(self, path: str) -> None:
+        """Restaura una copia de seguridad elegida (guarda antes una copia de seguridad)."""
+        source = str(path or "").strip()
+        if not source or self._backup_busy:
+            return
+        self._backup_busy = True
+        self.changed.emit()
+
+        def done(result: Any) -> None:
+            self._backup_busy = False
+            self.refresh()
+            try:
+                self._app._bump_data()
+            except Exception:  # noqa: BLE001
+                pass
+            count = result.get("matches", 0) if isinstance(result, dict) else 0
+            self._app.toastRequested.emit(
+                tr(f"Copia restaurada: {count} partidas.", f"Backup restored: {count} matches."), "ok"
+            )
+
+        def failed(err: Any) -> None:
+            self._backup_busy = False
+            self.changed.emit()
+            self._app.toastRequested.emit(
+                tr(f"No se pudo restaurar la copia: {getattr(err, 'message', err)}",
+                   f"Could not restore the backup: {getattr(err, 'message', err)}"), "error",
+            )
+
+        self._app.runner().submit(
+            backup_service.restore_backup, str(self._app.db_path()), source,
+            on_done=done, on_error=failed,
+        )
+
+    @Slot(str)
+    def deleteBackup(self, path: str) -> None:
+        """Borra una copia de seguridad concreta."""
+        removed = backup_service.delete_backup(str(path or ""))
+        self.refresh()
+        if removed:
+            self._app.toastRequested.emit(
+                tr("Copia de seguridad eliminada.", "Backup deleted."), "ok"
+            )
+        else:
+            self._app.toastRequested.emit(
+                tr("No se pudo eliminar la copia.", "Could not delete the backup."), "error"
+            )
+
+    def _reload_backups(self) -> None:
+        try:
+            self._backups = backup_service.list_backups()
+        except Exception:  # noqa: BLE001 - la lista no bloquea los ajustes
+            self._backups = []
 
     @Slot()
     def copyDiagnostics(self) -> None:
