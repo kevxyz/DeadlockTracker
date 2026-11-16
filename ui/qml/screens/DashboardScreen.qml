@@ -539,12 +539,20 @@ Item {
                 }
                 }
 
-                // ================= ultimas 20 + mejores heroes
+                // ================= forma reciente, sesión y récords
+                DLEntrance {
+                    id: growthIn
+                    width: parent.width
+                    height: 244
+                    order: 2
+                    DLGrowthRow { anchors.fill: parent; d: screen.d }
+                }
+
                 DLEntrance {
                     id: bottomIn
                     width: parent.width
                     height: 356
-                    order: 2
+                    order: 3
                 Row {
                     width: parent.width
                     height: 356
