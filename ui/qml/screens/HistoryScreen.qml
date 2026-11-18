@@ -297,6 +297,8 @@ Item {
                 required property string soulsText
                 required property string durationText
                 required property int abandoned
+                required property int ratingScore
+                required property string ratingGrade
 
                 width: list.width
                 height: Theme.compact ? 104 : 120
@@ -452,11 +454,12 @@ Item {
                         opacity: 0.9
                     }
                     Row {
-                        y: 50
+                        y: 42
                         spacing: 12
 
                         // modo de partida: Ranked / Normal / otro
                         Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
                             height: 26
                             width: modeText.width + 20
                             color: Theme.alpha(row.modeTint, 0.16)
@@ -472,6 +475,18 @@ Item {
                                 font.pixelSize: 13
                                 font.letterSpacing: 1.4
                             }
+                        }
+                        // nota de la partida (anillo 0-100)
+                        DLScoreRing {
+                            anchors.verticalCenter: parent.verticalCenter
+                            size: 42
+                            value: row.ratingScore / 100
+                            color: row.ratingScore >= 70 ? Theme.winLight : (row.ratingScore >= 55 ? Theme.gold : Theme.lossLight)
+                            label: row.ratingGrade
+                            sub: String(row.ratingScore)
+                            labelSize: 15
+                            subSize: 9
+                            tickCount: 22
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter

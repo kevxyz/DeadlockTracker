@@ -63,12 +63,171 @@ Item {
         onAction: Heroes.retry()
     }
 
+    // ------------------------------------------------------------- pool de héroes
+    DLPanel {
+        id: poolPanel
+        visible: screen.ready && !Heroes.detailOpen
+        anchors.top: header.bottom
+        anchors.topMargin: 6
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: Theme.pagePad
+        anchors.rightMargin: Theme.pagePad
+        height: 156
+        title: qsTr("Tu pool de héroes")
+        subtitle: qsTr("profundidad, héroes cómodos y partidas fuera de pool")
+        icon: "layers"
+
+        Row {
+            id: poolRow
+            width: parent.width
+            height: parent.height
+            spacing: 14
+            readonly property var pool: (screen.d && screen.d.pool) || ({})
+            readonly property var best: (pool.comfort && pool.comfort.length > 0)
+                ? pool.comfort[0] : (pool.topHero || ({ name: "?", games: 0 }))
+            readonly property var weakHero: (pool.weak && pool.weak.length > 0) ? pool.weak[0] : null
+            readonly property color bestTint: (best.accent && String(best.accent) !== "") ? best.accent : Theme.accent
+
+            Rectangle {
+                width: 58; height: 58
+                anchors.verticalCenter: parent.verticalCenter
+                radius: Theme.radius
+                color: Theme.alpha(poolRow.bestTint, 0.14)
+                border.width: 1
+                border.color: Theme.alpha(poolRow.bestTint, 0.5)
+                DLHeroPlate {
+                    anchors.centerIn: parent
+                    size: 52
+                    showTick: false
+                    art: poolRow.best.art || poolRow.best.icon || ""
+                    heroName: poolRow.best.name || "?"
+                    accent: poolRow.bestTint
+                }
+            }
+
+            Column {
+                width: parent.width - 58 - 240 - 28
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 5
+
+                Text {
+                    width: parent.width
+                    maximumLineCount: 2
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideRight
+                    text: poolRow.pool.verdict || ""
+                    color: Theme.text
+                    font.family: Theme.fBody
+                    font.pixelSize: 14
+                }
+                Row {
+                    spacing: 8
+                    Rectangle {
+                        height: 22
+                        width: topChipText.width + 26
+                        radius: 4
+                        color: Theme.alpha(Theme.gold, 0.14)
+                        border.width: 1
+                        border.color: Theme.alpha(Theme.gold, 0.45)
+                        DLIcon {
+                            x: 6; anchors.verticalCenter: parent.verticalCenter
+                            name: "spark"
+                            size: 12
+                            tint: Theme.gold
+                        }
+                        Text {
+                            id: topChipText
+                            x: 22
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Principal: ") + (poolRow.pool.topShareText || "—")
+                            color: Theme.gold
+                            font.family: Theme.fBody
+                            font.pixelSize: 13
+                        }
+                    }
+                    Rectangle {
+                        visible: poolRow.weakHero !== null
+                        height: 22
+                        width: weakChipText.width + 26
+                        radius: 4
+                        color: Theme.alpha(Theme.lossLight, 0.12)
+                        border.width: 1
+                        border.color: Theme.alpha(Theme.lossLight, 0.4)
+                        DLIcon {
+                            x: 6; anchors.verticalCenter: parent.verticalCenter
+                            name: "alert"
+                            size: 12
+                            tint: Theme.lossLight
+                        }
+                        Text {
+                            id: weakChipText
+                            x: 22
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: poolRow.weakHero !== null
+                                ? (qsTr("Flaco: ") + poolRow.weakHero.name + " · " + poolRow.weakHero.winRateText) : ""
+                            color: Theme.lossLight
+                            font.family: Theme.fBody
+                            font.pixelSize: 13
+                        }
+                    }
+                }
+            }
+
+            Row {
+                width: 240
+                height: 58
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Repeater {
+                    model: [
+                        { icon: "layers", value: poolRow.pool.depth || 0, label: qsTr("Profundidad"), tint: Theme.accent },
+                        { icon: "check", value: (poolRow.pool.comfort && poolRow.pool.comfort.length) || 0, label: qsTr("Cómodos"), tint: Theme.winLight },
+                        { icon: "alert", value: poolRow.pool.offPoolGames || 0, label: qsTr("Fuera de pool"), tint: Theme.gold }
+                    ]
+                    Item {
+                        width: (240 - 16) / 3
+                        height: 54
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 0
+                            DLIcon {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                name: modelData.icon
+                                size: 15
+                                tint: modelData.tint
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: String(modelData.value)
+                                color: modelData.tint
+                                font.family: Theme.fNum
+                                font.weight: Font.Bold
+                                font.pixelSize: 24
+                            }
+                            Text {
+                                width: 74
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                text: modelData.label
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 12
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // ------------------------------------------------------------- rejilla de carteles
     GridView {
         id: grid
         visible: screen.ready && !Heroes.detailOpen
-        anchors.top: header.bottom
-        anchors.topMargin: 4
+        anchors.top: poolPanel.visible ? poolPanel.bottom : header.bottom
+        anchors.topMargin: 6
         anchors.left: parent.left
         anchors.leftMargin: Theme.pagePad - 8
         anchors.right: parent.right
@@ -82,7 +241,7 @@ Item {
         model: screen.d && screen.d.heroes ? screen.d.heroes : []
         readonly property int cols: Math.max(2, Math.floor(width / 236))
         cellWidth: width / cols
-        cellHeight: 346
+        cellHeight: 356
         ScrollBar.vertical: ScrollBar {
             policy: ScrollBar.AsNeeded
             contentItem: Rectangle { implicitWidth: 6; color: Theme.alpha(Theme.accent, 0.55) }
@@ -104,6 +263,8 @@ Item {
             required property string dText
             required property string aText
             required property string soulsText
+            required property string masteryText
+            required property real masteryProgress
 
             width: grid.cellWidth
             height: grid.cellHeight
@@ -210,6 +371,7 @@ Item {
                     width: parent.width - 24
                     horizontalAlignment: Text.AlignHCenter
                     text: cell.games + (cell.games === 1 ? qsTr(" partida") : qsTr(" partidas"))
+                        + (cell.masteryText ? ("  ·  " + cell.masteryText) : "")
                     color: Theme.textDim
                     font.family: Theme.fBody
                     font.pixelSize: 13
@@ -300,6 +462,26 @@ Item {
                     font.pixelSize: 14
                     font.letterSpacing: 0.3
                     elide: Text.ElideRight
+                }
+                Rectangle {
+                    x: 12; y: 332
+                    width: parent.width - 24
+                    height: 4
+                    radius: 2
+                    color: Theme.alpha(Theme.bg0, 0.9)
+                    Rectangle {
+                        width: parent.width * Math.max(0, Math.min(1, cell.masteryProgress || 0))
+                        height: parent.height
+                        radius: 2
+                        color: cell.accent
+                    }
+                }
+                DLIcon {
+                    x: parent.width - 22; y: 300
+                    name: "medal"
+                    size: 13
+                    tint: cell.accent
+                    opacity: 0.85
                 }
 
                 MouseArea {
@@ -513,10 +695,11 @@ Item {
                             { label: qsTr("Winrate"), value: heroDetail.h.winRateText },
                             { label: qsTr("K / D / A"), value: heroDetail.h.avgKillsText + " / " + heroDetail.h.avgDeathsText + " / " + heroDetail.h.avgAssistsText },
                             { label: qsTr("Souls / min"), value: heroDetail.h.soulsMinText },
-                            { label: qsTr("KDA"), value: heroDetail.h.kdaText }
+                            { label: qsTr("KDA"), value: heroDetail.h.kdaText },
+                            { label: qsTr("Dominio"), value: heroDetail.h.masteryText || "—" }
                         ] : []
                         Item {
-                            width: (heroStats.width - 30) / 4
+                            width: (heroStats.width - 40) / 5
                             height: heroStats.height
                             Text {
                                 x: 0; y: 0
@@ -538,6 +721,20 @@ Item {
                                 font.weight: Font.Bold
                                 font.pixelSize: 26
                                 elide: Text.ElideRight
+                            }
+                            Rectangle {
+                                visible: index === 4
+                                x: 0; y: 52
+                                width: parent.width - 10
+                                height: 4
+                                radius: 2
+                                color: Theme.alpha(Theme.text, 0.12)
+                                Rectangle {
+                                    width: parent.width * Math.max(0, Math.min(1, heroDetail.h.masteryProgress || 0))
+                                    height: parent.height
+                                    radius: 2
+                                    color: Theme.gold
+                                }
                             }
                         }
                     }

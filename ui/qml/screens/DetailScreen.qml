@@ -274,20 +274,45 @@ Item {
                     spacing: 2
 
                     Row {
-                        spacing: 10
-                        DLBadge {
-                            label: screen.d.won ? qsTr("V") : qsTr("D")
-                            tint: screen.d.won ? Theme.win : Theme.lossLight
-                            fontSize: 15
+                        spacing: 12
+                        DLScoreRing {
+                            visible: screen.d.ratingGrade !== undefined
+                            size: 58
+                            value: (screen.d.ratingScore || 0) / 100
+                            color: screen.d.ratingScore >= 70 ? Theme.winLight
+                                : (screen.d.ratingScore >= 55 ? Theme.gold : Theme.lossLight)
+                            label: screen.d.ratingGrade || "—"
+                            sub: String(screen.d.ratingScore || 0)
+                            labelSize: 21
+                            subSize: 10
+                            tickCount: 26
                         }
-                        Text {
+                        Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: String(screen.d.resultText || "").toUpperCase()
-                            color: screen.d.won ? Theme.winLight : Theme.lossLight
-                            font.family: Theme.fBody
-                            font.weight: Font.Bold
-                            font.pixelSize: 13
-                            font.letterSpacing: 2.0
+                            spacing: 3
+                            Row {
+                                spacing: 8
+                                DLBadge {
+                                    label: screen.d.won ? qsTr("V") : qsTr("D")
+                                    tint: screen.d.won ? Theme.win : Theme.lossLight
+                                    fontSize: 15
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: String(screen.d.resultText || "").toUpperCase()
+                                    color: screen.d.won ? Theme.winLight : Theme.lossLight
+                                    font.family: Theme.fBody
+                                    font.weight: Font.Bold
+                                    font.pixelSize: 13
+                                    font.letterSpacing: 2.0
+                                }
+                            }
+                            Text {
+                                text: screen.d.ratingLabel || ""
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                            }
                         }
                     }
                     Text {
@@ -405,7 +430,7 @@ Item {
                 width: parent.width
                 height: 258
                 title: qsTr("Souls a lo largo de la partida")
-                subtitle: screen.d.durationText || ""
+                subtitle: (screen.d.durationText || "") + (screen.d.ratingLabel ? ("  ·  " + qsTr("Nota: ") + screen.d.ratingGrade + " · " + screen.d.ratingScore + " · " + screen.d.ratingLabel) : "")
                 icon: "soul"
 
                 DLSparkline {

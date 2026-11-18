@@ -325,6 +325,16 @@ Item {
                 }
             }
             }
+
+            // ---------------- modos, horarios y etiquetas
+            DLEntrance {
+                id: trend5
+                width: parent.width
+                height: 238
+                order: 4
+                DLTrendsExtraRow { anchors.fill: parent; d: screen.d }
+            }
+
         }
     }
 }
