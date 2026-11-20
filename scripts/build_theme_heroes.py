@@ -21,6 +21,7 @@ DST = ROOT / "assets" / "themes" / "heroes"
 KEYS = (
     "grey-talon", "rem", "infernus", "haze", "wraith", "seven",
     "yamato", "kelvin", "dynamo", "ivy", "lady-geist", "holliday",
+    "abrams", "bebop", "calico",
 )
 
 

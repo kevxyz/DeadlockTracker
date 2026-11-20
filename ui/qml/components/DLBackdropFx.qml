@@ -834,4 +834,136 @@ Item {
             }
         }
     }
+
+    // ======================================================== BEBOP: chispas de acero
+    Item {
+        id: sparkGroup
+        anchors.fill: parent
+        visible: root.active && Theme.effect === "spark"
+        Repeater {
+            model: 16
+            Rectangle {
+                width: 3 + (index % 3) * 2
+                height: width
+                radius: width / 2
+                color: index % 2 === 0 ? Theme.accentSoft : Theme.gold
+                x: ((index * 53 + 17) % 100) / 100 * root.width
+                property real glow: 0
+                property real rise: 0
+                opacity: glow
+                transform: Translate { y: rise }
+                SequentialAnimation on glow {
+                    running: sparkGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 480 }
+                    NumberAnimation { from: 0; to: 0.85; duration: 260; easing.type: Easing.OutCubic }
+                    NumberAnimation { from: 0.85; to: 0; duration: 1500; easing.type: Easing.InCubic }
+                }
+                SequentialAnimation on rise {
+                    running: sparkGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 480 }
+                    NumberAnimation { from: 40; to: -150; duration: 1800; easing.type: Easing.OutCubic }
+                    PauseAnimation { duration: 1400 }
+                }
+                NumberAnimation on y {
+                    running: sparkGroup.visible
+                    loops: Animation.Infinite
+                    from: root.height * (0.35 + ((index * 29) % 55) / 100)
+                    to: root.height * (0.15 + ((index * 29) % 55) / 100)
+                    duration: 5200 + (index % 4) * 900
+                    easing.type: Easing.InOutSine
+                }
+            }
+        }
+        Repeater {
+            model: 3
+            Rectangle {
+                id: sparkStreak
+                width: 90
+                height: 2
+                radius: 1
+                color: Theme.alpha(Theme.accent, 0.5)
+                y: root.height * (0.2 + index * 0.28)
+                opacity: 0
+                transform: Translate { id: sparkStreakShift }
+                ParallelAnimation {
+                    running: sparkGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 1900 }
+                    NumberAnimation { target: sparkStreakShift; property: "x"; from: -120; to: root.width + 120; duration: 1900; easing.type: Easing.OutCubic }
+                    SequentialAnimation {
+                        NumberAnimation { target: sparkStreak; property: "opacity"; from: 0; to: 0.65; duration: 140 }
+                        NumberAnimation { target: sparkStreak; property: "opacity"; to: 0; duration: 900 }
+                    }
+                }
+            }
+        }
+    }
+
+    // ======================================================== CALICO: estrellas de neon
+    Item {
+        id: starsGroup
+        anchors.fill: parent
+        visible: root.active && Theme.effect === "stars"
+        Repeater {
+            model: 14
+            Item {
+                width: sz
+                height: sz
+                readonly property int sz: 9 + (index % 4) * 3
+                x: ((index * 61 + 13) % 100) / 100 * root.width
+                y: ((index * 43 + 9) % 100) / 100 * root.height
+                property real twinkle: 0.15
+                opacity: twinkle
+                DLIcon {
+                    anchors.fill: parent
+                    name: "stars"
+                    tint: index % 3 === 0 ? Theme.gold : Theme.accent
+                }
+                SequentialAnimation on twinkle {
+                    running: starsGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 380 }
+                    NumberAnimation { from: 0.12; to: 0.8; duration: 1500 + (index % 4) * 420; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 0.8; to: 0.12; duration: 1500 + (index % 4) * 420; easing.type: Easing.InOutSine }
+                }
+            }
+        }
+        Repeater {
+            model: 5
+            Rectangle {
+                width: 5 + (index % 2) * 3
+                height: width
+                radius: width / 2
+                color: Theme.accentSoft
+                x: ((index * 47 + 31) % 100) / 100 * root.width
+                property real rise: 0
+                opacity: 0
+                transform: Translate { y: rise }
+                SequentialAnimation on opacity {
+                    running: starsGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 1100 }
+                    NumberAnimation { from: 0; to: 0.6; duration: 900; easing.type: Easing.OutCubic }
+                    NumberAnimation { from: 0.6; to: 0; duration: 2400; easing.type: Easing.InCubic }
+                }
+                SequentialAnimation on rise {
+                    running: starsGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 1100 }
+                    NumberAnimation { from: 60; to: -180; duration: 3300; easing.type: Easing.OutCubic }
+                    PauseAnimation { duration: 900 }
+                }
+                NumberAnimation on y {
+                    running: starsGroup.visible
+                    loops: Animation.Infinite
+                    from: root.height * 0.8
+                    to: root.height * 0.55
+                    duration: 6400 + (index % 3) * 1000
+                    easing.type: Easing.InOutSine
+                }
+            }
+        }
+    }
 }

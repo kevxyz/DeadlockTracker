@@ -617,7 +617,8 @@ def test_temas_deadlock_catalogo_completo():
 
     js = (QML_DIR / "theme" / "themes.js").read_text(encoding="utf-8")
     ids = ("grey-talon", "rem", "infernus", "haze", "wraith", "seven",
-           "yamato", "kelvin", "dynamo", "ivy", "lady-geist", "holliday")
+           "yamato", "kelvin", "dynamo", "ivy", "lady-geist", "holliday",
+           "abrams", "bebop", "calico")
     for tid in ids:
         assert f'id: "{tid}"' in js, tid
     assert js.count('emblem: "') >= len(ids) and js.count('effect: "') >= len(ids)
@@ -695,6 +696,11 @@ def test_app_vm_tema_se_guarda_y_valida(app_vm):
     assert app_vm.theme == "grey-talon"
     app_vm.setTheme("no-existe")
     assert app_vm.theme == "grey-talon" and seen == ["rem", "grey-talon"]
+    # los temas agregados (Abrams, Bebop, Calico) se guardan y no caen al tema base
+    for extra in ("abrams", "bebop", "calico"):
+        assert extra in THEME_IDS
+        app_vm.setTheme(extra)
+        assert app_vm.theme == extra and app_vm.settings().get_str("theme") == extra
 
 
 def test_traducciones_ingles_completas():

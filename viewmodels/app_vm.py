@@ -26,6 +26,7 @@ MAX_WATCH = 3600
 THEME_IDS = (
     "grey-talon", "rem", "infernus", "haze", "wraith", "seven",
     "yamato", "kelvin", "dynamo", "ivy", "lady-geist", "holliday",
+    "abrams", "bebop", "calico",
 )
 THEME_ALIASES = {"verdigris": "grey-talon"}
 DEFAULT_THEME = "grey-talon"

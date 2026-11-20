@@ -26,7 +26,7 @@ viewmodels/               app_vm, dashboard_vm, history_vm, detail_vm, heroes_vm
 ui/app.py                 arranque, fuentes, i18n (.qm), smoke, benchmark
 ui/icons.py               DLIconProvider: SVG propios con tinte (image://dlicons/...)
 ui/qml/theme/Theme.qml    singleton con TODOS los tokens (color, fuente, duración, texturas)
-ui/qml/theme/themes.js     catálogo de 12 temas de héroes (paleta, retrato, emblema y efecto)
+ui/qml/theme/themes.js     catálogo de 15 temas de héroes (paleta, retrato, emblema y efecto)
 ui/qml/components/        DLSurface (superficie suave con radio), DLButton, DLCard, DLPanel, DLTab, DLStat, DLToast, DLSkeleton,
                           DLThemeCard, DLAnimatedImage, DLLoading, DLLoadScreen, DLBackdrop, DLBackdropFx,
                           DLBadge, DLSwitch, DLSelect, DLTextField, DLHeroPlate, DLSparkline,
@@ -110,12 +110,13 @@ ui/translations/deadlock_en.qm`.
 
 ## Identidad visual y temas
 
-12 temas de héroes de Deadlock, elegibles en Ajustes → Tema y guardados en `theme`:
+15 temas de héroes de Deadlock, elegibles en Ajustes → Tema y guardados en `theme`:
 **Grey Talon** (base verdigris; plumas y flechas), **Rem** (sueño lavanda, luz de vela,
 estrellas y helpers), **Infernus** (llamas y brasas), **Haze** (humo violeta), **Wraith**
 (cartas flotantes), **Seven** (lluvia y rayos), **Yamato** (pétalos y filos), **Kelvin** (nieve,
 escarcha y niebla fría), **Dynamo** (estrellas y órbitas), **Ivy** (hojas y luciérnagas),
-**Lady Geist** (espectros y niebla) y **Holliday** (polvo y chispas). Cada tema define en
+**Lady Geist** (espectros y niebla), **Holliday** (polvo y chispas), **Abrams** (piedra y
+bronce), **Bebop** (acero y chispas) y **Calico** (neón y estrellas). Cada tema define en
 `ui/qml/theme/themes.js` su paleta completa, su héroe (`heroes/<clave>.webp`), su emblema y su
 efecto animado (`DLBackdropFx`). El retrato del héroe aparece en grande en el fondo
 (`DLBackdrop`) y en su tarjeta de Ajustes; para integrarlo sin cortes rectangulares,
