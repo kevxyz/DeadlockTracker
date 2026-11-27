@@ -1128,320 +1128,381 @@
         </message>
         <message>
             <location filename="../qml/screens/FriendsScreen.qml" line="73" />
-        <source>Amigo</source>
-        <translation>Friend</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="205"/>
-        <location filename="../qml/screens/FriendsScreen.qml" line="222"/>
-        <source>Victorias</source>
-        <translation>Wins</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="207"/>
-        <location filename="../qml/screens/FriendsScreen.qml" line="224"/>
-        <location filename="../qml/screens/FriendsScreen.qml" line="384"/>
-        <source>Win rate </source>
-        <translation>Win rate </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="209"/>
-        <location filename="../qml/screens/FriendsScreen.qml" line="226"/>
-        <source>Souls medios </source>
-        <translation>Average souls </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="235"/>
-        <source>Última partida compartida: </source>
-        <translation>Last shared match: </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="244"/>
-        <location filename="../qml/screens/FriendsScreen.qml" line="384"/>
-        <source>Juntos: </source>
-        <translation>Together: </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="245"/>
-        <source>Rivales: </source>
-        <translation>Rivals: </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="246"/>
-        <source>Muertes medias </source>
-        <translation>Average deaths </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="253"/>
-        <source>Últimas partidas compartidas</source>
-        <translation>Recent shared matches</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="269"/>
-        <source>mismo equipo</source>
-        <translation>same team</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="269"/>
-        <source>rivales</source>
-        <translation>rivals</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="308"/>
-        <source>Partidas compartidas: </source>
-        <translation>Shared matches: </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="351"/>
-        <source>Equipo (party)</source>
-        <translation>Team (party)</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="393"/>
-        <source> pts sinergia</source>
-        <translation> pts synergy</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="267"/>
-        <location filename="../qml/screens/FriendsScreen.qml" line="308"/>
-        <source>Tú </source>
-        <translation>You </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="268"/>
-        <location filename="../qml/screens/FriendsScreen.qml" line="308"/>
-        <source>Amigo </source>
-        <translation>Friend </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="309"/>
-        <source>Sin partidas compartidas guardadas todavía</source>
-        <translation>No shared matches saved yet</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="322"/>
-        <source>Comparar</source>
-        <translation>Compare</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="330"/>
-        <source>Ver perfil</source>
-        <translation>View profile</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/FriendsScreen.qml" line="338"/>
-        <source>Quitar</source>
-        <translation>Remove</translation>
-    </message>
-</context>
-<context>
-    <name>HeroesScreen</name>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="28"/>
-        <source>Héroes</source>
-        <translation>Heroes</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="30"/>
-        <source>héroes</source>
-        <translation>heroes</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="30"/>
-        <source>con partidas</source>
-        <translation>with matches</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="31"/>
-        <source>Todos los héroes que has jugado</source>
-        <translation>All heroes you have played</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="37"/>
-        <source>Buscar héroe…</source>
-        <translation>Search hero…</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="61"/>
-        <source>No hay héroes con partidas guardadas.</source>
-        <translation>No heroes with saved matches.</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="62"/>
-        <source>No se pudo consultar la base local. Revisa tu conexión.</source>
-        <translation>Could not query the local database. Check your connection.</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="212"/>
-        <location filename="../qml/screens/HeroesScreen.qml" line="404"/>
-        <source> partida</source>
-        <translation> match</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="212"/>
-        <location filename="../qml/screens/HeroesScreen.qml" line="404"/>
-        <source> partidas</source>
-        <translation> matches</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="257"/>
-        <location filename="../qml/screens/HeroesScreen.qml" line="516"/>
-        <source>KDA</source>
-        <translation>KDA</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="325"/>
-        <source>Ningún héroe coincide con el filtro.</source>
-        <translation>No hero matches the filter.</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="362"/>
-        <source>Volver a héroes</source>
-        <translation>Back to heroes</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="371"/>
-        <source>Filtrar historial con este héroe</source>
-        <translation>Filter history by this hero</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="402"/>
-        <source>Héroe</source>
-        <translation>Hero</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="405"/>
-        <source>victorias</source>
-        <translation>win rate</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="407"/>
-        <source>Cargando ficha…</source>
-        <translation>Loading hero…</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="407"/>
-        <source>Elige un héroe en la rejilla</source>
-        <translation>Pick a hero from the grid</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="478"/>
-        <source>V</source>
-        <translation>W</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="478"/>
-        <source>D</source>
-        <translation>L</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="489"/>
-        <source>Racha actual: </source>
-        <translation>Current streak: </translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="513"/>
-        <source>Winrate</source>
-        <translation>Win rate</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="514"/>
-        <source>K / D / A</source>
-        <translation>K / D / A</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="515"/>
-        <source>Souls / min</source>
-        <translation>Souls / min</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="557"/>
-        <source>Últimas partidas con este héroe</source>
-        <translation>Recent matches with this hero</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HeroesScreen.qml" line="668"/>
-        <source>Sin partidas recientes con este héroe.</source>
-        <translation>No recent matches with this hero.</translation>
-    </message>
-</context>
-<context>
-    <name>HistoryScreen</name>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="63"/>
-        <source>Historial</source>
-        <translation>History</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="64"/>
-        <source>Todas tus partidas guardadas, con filtros y búsqueda</source>
-        <translation>All your saved matches, with filters and search</translation>
-    </message>
-    <message>
-        <source>Buscar héroe…</source>
-        <translation type="vanished">Search hero…</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="112"/>
-        <source>Buscar héroe o jugador…</source>
-        <translation>Search hero or player…</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="155"/>
-        <source>Limpiar</source>
-        <translation>Clear</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="167"/>
-        <source>Filtros guardados</source>
-        <translation>Saved filters</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="173"/>
-        <source>Nombre del filtro</source>
-        <translation>Filter name</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="183"/>
-        <source>Guardar filtro</source>
-        <translation>Save filter</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="199"/>
-        <source>K / D / A</source>
-        <translation>K / D / A</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="200"/>
-        <source>KDA</source>
-        <translation>KDA</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="201"/>
-        <source>Souls</source>
-        <translation>Souls</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="202"/>
-        <source>Duración</source>
-        <translation>Duration</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="217"/>
-        <source>Sin resultados</source>
-        <translation>No results</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="219"/>
-        <source>Ninguna partida coincide con estos filtros.</source>
-        <translation>No match fits these filters.</translation>
-    </message>
-    <message>
-        <location filename="../qml/screens/HistoryScreen.qml" line="219"/>
-        <source>No hay partidas guardadas. Sincroniza desde Ajustes o con el botón de actualizar.</source>
-        <translation>No saved matches. Sync from Settings or with the refresh button.</translation>
-    </message>
-    <message>
+            <source>No se pudo leer la base local.</source>
+            <translation>Could not read the local database.</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="105" />
+            <source>Comparativa</source>
+            <translation>Comparison</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="106" />
+            <source>solo partidas donde aparecéis los dos</source>
+            <translation>only matches where both of you appear</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="118" />
+            <source>Aún no hay partidas compartidas guardadas con este amigo. Abre partidas donde aparezca para cargar la plantilla.</source>
+            <translation>No shared matches saved with this friend yet. Open matches where they appear to load the roster.</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="156" />
+            <location filename="../qml/screens/FriendsScreen.qml" line="157" />
+            <source>Tú</source>
+            <translation>You</translation>
+        </message>
+        <message>
+            <source>Victorias: </source>
+            <translation>Wins: </translation>
+        </message>
+        <message>
+            <source>Souls medios: </source>
+            <translation>Average souls: </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="184" />
+            <location filename="../qml/screens/FriendsScreen.qml" line="185" />
+            <source>Amigo</source>
+            <translation>Friend</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="205" />
+            <location filename="../qml/screens/FriendsScreen.qml" line="222" />
+            <source>Victorias</source>
+            <translation>Wins</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="207" />
+            <location filename="../qml/screens/FriendsScreen.qml" line="224" />
+            <location filename="../qml/screens/FriendsScreen.qml" line="384" />
+            <source>Win rate </source>
+            <translation>Win rate </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="209" />
+            <location filename="../qml/screens/FriendsScreen.qml" line="226" />
+            <source>Souls medios </source>
+            <translation>Average souls </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="235" />
+            <source>Última partida compartida: </source>
+            <translation>Last shared match: </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="244" />
+            <location filename="../qml/screens/FriendsScreen.qml" line="384" />
+            <source>Juntos: </source>
+            <translation>Together: </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="245" />
+            <source>Rivales: </source>
+            <translation>Rivals: </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="246" />
+            <source>Muertes medias </source>
+            <translation>Average deaths </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="253" />
+            <source>Últimas partidas compartidas</source>
+            <translation>Recent shared matches</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="269" />
+            <source>mismo equipo</source>
+            <translation>same team</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="269" />
+            <source>rivales</source>
+            <translation>rivals</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="308" />
+            <source>Partidas compartidas: </source>
+            <translation>Shared matches: </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="351" />
+            <source>Equipo (party)</source>
+            <translation>Team (party)</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="393" />
+            <source> pts sinergia</source>
+            <translation> pts synergy</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="267" />
+            <location filename="../qml/screens/FriendsScreen.qml" line="308" />
+            <source>Tú </source>
+            <translation>You </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="268" />
+            <location filename="../qml/screens/FriendsScreen.qml" line="308" />
+            <source>Amigo </source>
+            <translation>Friend </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="309" />
+            <source>Sin partidas compartidas guardadas todavía</source>
+            <translation>No shared matches saved yet</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="322" />
+            <source>Comparar</source>
+            <translation>Compare</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="330" />
+            <source>Ver perfil</source>
+            <translation>View profile</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/FriendsScreen.qml" line="338" />
+            <source>Quitar</source>
+            <translation>Remove</translation>
+        </message>
+    </context>
+    <context>
+        <name>HeroesScreen</name>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="28" />
+            <source>Héroes</source>
+            <translation>Heroes</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="30" />
+            <source>héroes</source>
+            <translation>heroes</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="30" />
+            <source>con partidas</source>
+            <translation>with matches</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="31" />
+            <source>Todos los héroes que has jugado</source>
+            <translation>All heroes you have played</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="37" />
+            <source>Buscar héroe…</source>
+            <translation>Search hero…</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="61" />
+            <source>No hay héroes con partidas guardadas.</source>
+            <translation>No heroes with saved matches.</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="62" />
+            <source>No se pudo consultar la base local. Revisa tu conexión.</source>
+            <translation>Could not query the local database. Check your connection.</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="77" />
+            <source>Tu pool de héroes</source>
+            <translation>Your hero pool</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="78" />
+            <source>profundidad, héroes cómodos y partidas fuera de pool</source>
+            <translation>depth, comfort heroes and off-pool matches</translation>
+        </message>
+        <message>
+            <source>Profundidad: </source>
+            <translation>Depth: </translation>
+        </message>
+        <message>
+            <source>Cómodos: </source>
+            <translation>Comfort: </translation>
+        </message>
+        <message>
+            <source>Fuera de pool: </source>
+            <translation>Off-pool: </translation>
+        </message>
+        <message>
+            <source> part.</source>
+            <translation> matches</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="142" />
+            <source>Principal: </source>
+            <translation>Main: </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="166" />
+            <source>Flaco: </source>
+            <translation>Weak: </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="182" />
+            <source>Profundidad</source>
+            <translation>Depth</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="183" />
+            <source>Cómodos</source>
+            <translation>Comfort</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="184" />
+            <source>Fuera de pool</source>
+            <translation>Off-pool</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="371" />
+            <location filename="../qml/screens/HeroesScreen.qml" line="584" />
+            <source> partida</source>
+            <translation> match</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="371" />
+            <location filename="../qml/screens/HeroesScreen.qml" line="584" />
+            <source> partidas</source>
+            <translation> matches</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="417" />
+            <location filename="../qml/screens/HeroesScreen.qml" line="696" />
+            <source>KDA</source>
+            <translation>KDA</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="505" />
+            <source>Ningún héroe coincide con el filtro.</source>
+            <translation>No hero matches the filter.</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="542" />
+            <source>Volver a héroes</source>
+            <translation>Back to heroes</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="551" />
+            <source>Filtrar historial con este héroe</source>
+            <translation>Filter history by this hero</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="582" />
+            <source>Héroe</source>
+            <translation>Hero</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="585" />
+            <source>victorias</source>
+            <translation>win rate</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="587" />
+            <source>Cargando ficha…</source>
+            <translation>Loading hero…</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="587" />
+            <source>Elige un héroe en la rejilla</source>
+            <translation>Pick a hero from the grid</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="658" />
+            <source>V</source>
+            <translation>W</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="658" />
+            <source>D</source>
+            <translation>L</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="669" />
+            <source>Racha actual: </source>
+            <translation>Current streak: </translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="693" />
+            <source>Winrate</source>
+            <translation>Win rate</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="694" />
+            <source>K / D / A</source>
+            <translation>K / D / A</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="695" />
+            <source>Souls / min</source>
+            <translation>Souls / min</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="697" />
+            <source>Dominio</source>
+            <translation>Mastery</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="752" />
+            <source>Últimas partidas con este héroe</source>
+            <translation>Recent matches with this hero</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HeroesScreen.qml" line="863" />
+            <source>Sin partidas recientes con este héroe.</source>
+            <translation>No recent matches with this hero.</translation>
+        </message>
+    </context>
+    <context>
+        <name>HistoryScreen</name>
+        <message>
+            <location filename="../qml/screens/HistoryScreen.qml" line="63" />
+            <source>Historial</source>
+            <translation>History</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HistoryScreen.qml" line="64" />
+            <source>Todas tus partidas guardadas, con filtros y búsqueda</source>
+            <translation>All your saved matches, with filters and search</translation>
+        </message>
+        <message>
+            <source>Buscar héroe…</source>
+            <translation>Search hero…</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HistoryScreen.qml" line="112" />
+            <source>Buscar héroe o jugador…</source>
+            <translation>Search hero or player…</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HistoryScreen.qml" line="155" />
+            <source>Limpiar</source>
+            <translation>Clear</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HistoryScreen.qml" line="167" />
+            <source>Filtros guardados</source>
+            <translation>Saved filters</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HistoryScreen.qml" line="173" />
+            <source>Nombre del filtro</source>
+            <translation>Filter name</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HistoryScreen.qml" line="183" />
+            <source>Guardar filtro</source>
+            <translation>Save filter</translation>
+        </message>
+        <message>
+            <location filename="../qml/screens/HistoryScreen.qml" line="199" />
+            <source>K / D / A</source>
+            <translation>K / D / A</translation>
+        </message>
+        <message>
         <location filename="../qml/screens/HistoryScreen.qml" line="220"/>
         <source>No se pudo consultar la base local. Revisa tu conexión.</source>
         <translation>Could not query the local database. Check your connection.</translation>
