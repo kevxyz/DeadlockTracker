@@ -372,3 +372,377 @@ def test_analytics_weekly_kda_agrupa_semanas():
 def test_analytics_heatmap_168_celdas_y_conteo():
     from data import analytics
 
+    cells = analytics.heatmap([])
+    assert len(cells) == 168
+    assert all(c["games"] == 0 and c["winRate"] == -1.0 for c in cells)
+    ts = datetime(2026, 1, 5, 14, 0).timestamp()
+    cells = analytics.heatmap([_row(ts, 1), _row(ts + 60, 0), {"start_time": 0}])
+    hit = cells[datetime.fromtimestamp(ts).weekday() * 24 + 14]
+    assert hit["games"] == 2 and hit["wins"] == 1
+    assert hit["winRate"] == 0.5
+
+
+def test_analytics_last_matches_strip_estados():
+    from data import analytics
+
+    rows = [
+        _row(3000, 1, hero_name="Haze"),
+        _row(2000, 0, hero_name="Abrams"),
+        _row(1000, None, hero_name=""),
+    ]
+    strip = analytics.last_matches_strip(rows, limit=2)
+    assert len(strip) == 2
+    assert strip[0]["known"] is True and strip[0]["won"] is True
+    assert strip[1]["result"] in ("D", "L")
+    full = analytics.last_matches_strip(rows)
+    assert full[2]["known"] is False and full[2]["result"] == "?"
+    assert full[2]["heroName"] == "?"
+
+
+def test_analytics_top_heroes_y_hero_table():
+    from data import analytics
+
+    rows = [
+        _row(1000, 1, hero_id=1, hero_name="Haze"),
+        _row(2000, 0, hero_id=1, hero_name="Haze"),
+        _row(3000, 1, hero_id=2, hero_name="Abrams", net_worth=40000),
+    ]
+    names = {1: "Haze", 2: "Abrams"}
+    top = analytics.top_heroes(rows, names, limit=1)
+    assert len(top) == 1 and top[0]["name"] == "Haze"
+    assert top[0]["games"] == 2 and top[0]["losses"] == 1
+    assert "art" in top[0] and "accent" in top[0]
+    table = analytics.hero_table(rows, names)
+    assert len(table) == 2
+    assert all(k in table[0] for k in ("kText", "dText", "aText", "soulsText", "form", "icon"))
+
+
+def test_analytics_win_probability_y_picks():
+    from data import analytics
+
+    assert analytics.win_probability([]) == 0.5
+    rows = [_row(1000, 1), _row(2000, 1), _row(3000, 0), _row(4000, None)]
+    assert analytics.win_probability(rows, window=5) == pytest.approx(2 / 3, abs=0.001)
+    names = {1: "Haze"}
+    picks = analytics.hero_picks([_row(1000, 1), _row(2000, 1)], names, limit=3)
+    assert len(picks) == 1 and picks[0]["hero"] == "Haze"
+    assert analytics.hero_picks([_row(1000, 1)], names) == []
+
+
+def test_analytics_achievements_y_best_streak():
+    from data import analytics
+
+    rows = [_row(1000 + i * 60, 1) for i in range(10)]
+    unlocked = {a["id"] for a in analytics.achievements(rows, {1: "Haze"})}
+    assert {"first_match", "first_win", "ten_matches", "streak_3", "high_wr"} <= unlocked
+    empty = analytics.achievements([], {})
+    assert empty == []
+    seq = [_row(1000 + i * 60, w) for i, w in enumerate([1, 1, 0, 1, 1, 1, 0, 1])]
+    assert analytics.best_streak(seq) == {"win": 3, "loss": 1}
+    assert analytics.best_streak([{"won": None}]) == {"win": 0, "loss": 0}
+
+
+def test_analytics_metas_semanales():
+    from data import analytics
+
+    now = datetime(2026, 1, 7, 12, 0).timestamp()
+    rows = [_row(now - 2 * 86400, 1), _row(now - 86400, 1)]
+    progress = analytics.weekly_goal_progress(rows, games_goal=2, wins_goal=2, now=now)
+    assert progress["games"] == 2 and progress["wins"] == 2
+    assert progress["gamesPct"] == 1.0 and progress["winsDone"] is True
+    assert progress["done"] is True and progress["enabled"] is True
+    disabled = analytics.weekly_goal_progress([], games_goal=0, wins_goal=0, now=now)
+    assert disabled["enabled"] is False and disabled["done"] is False
+    assert disabled["gamesPct"] == 0.0
+
+
+def test_analytics_informe_semanal_y_vacio():
+    from data import analytics
+
+    now = datetime(2026, 1, 7, 12, 0).timestamp()
+    current = [_row(now - 2 * 86400 + i * 60, 1) for i in range(3)]
+    previous = [_row(now - 9 * 86400 + i * 60, 0) for i in range(3)]
+    report = analytics.weekly_report(current + previous, {1: "Haze"}, now=now)
+    assert report["hasData"] is True and report["games"] == 3
+    assert report["trend"] == "up" and report["deltaText"].startswith("+")
+    assert report["bestHero"]["name"] == "Haze"
+    assert report["lines"]
+    empty = analytics.weekly_report([], {}, now=now)
+    assert empty["hasData"] is False and empty["games"] == 0
+    assert empty["trend"] == "flat" and len(empty["lines"]) == 1
+
+
+def test_analytics_coach_insights_casos():
+    from data import analytics
+
+    assert analytics.coach_insights([], {}) == []
+    assert analytics.coach_insights([_row(1000, 1), _row(2000, 1)], {}, limit=4) == []
+    good = [_row(1000 + i * 60, 1, hero_id=1, hero_name="Haze") for i in range(5)]
+    ids = [c["id"] for c in analytics.coach_insights(good, {1: "Haze"})]
+    assert "best-hero" in ids
+    bad = [_row(1000 + i * 60, 0, hero_id=2, hero_name="Abrams") for i in range(5)]
+    ids = [c["id"] for c in analytics.coach_insights(bad, {2: "Abrams"})]
+    assert "weak-hero" in ids
+
+
+def test_analytics_item_stats_agrupa_y_filtra():
+    from data import analytics
+
+    rows = [
+        {"item_id": 1, "name": "Item A", "slot": "weapon", "cost": 500, "won": 1},
+        {"item_id": 1, "name": "Item A", "won": 0},
+        {"item_id": 2, "name": "Item B", "won": None},
+        {"item_id": "x"},
+    ]
+    stats = analytics.item_stats(rows, min_games=1)
+    by_id = {s["itemId"]: s for s in stats}
+    assert by_id[1]["games"] == 2 and by_id[1]["wins"] == 1
+    assert by_id[1]["winRate"] == 0.5
+    assert 2 not in by_id
+    assert analytics.item_stats(rows, min_games=5) == []
+    assert analytics.item_stats(rows, min_games=1, limit=1)[0]["itemId"] == 1
+
+
+# ---------------------------------------------------------------- game
+def test_game_hero_key_y_alias():
+    from data import game
+
+    assert game.hero_key("Mo & Krill") == "mo-krill"
+    assert game.hero_key("The Doorman") == "doorman"
+    assert game.hero_key(None) == "?"
+    assert game.hero_key("  Haze  ") == "haze"
+
+
+def test_game_queue_label_variantes():
+    from data import game
+
+    assert game.queue_label(4, 4) in ("Pelea callejera", "Street Brawl")
+    assert game.queue_label(1, 4) in ("Clasificatoria", "Ranked")
+    assert game.queue_label(1, 1) in ("Estándar", "Standard")
+    assert game.queue_label(9, 9) == "9 · 9"
+    assert game.queue_label(None, None) in ("Modo no disponible", "Mode unavailable")
+
+
+def test_game_match_mode_kind_variantes():
+    from data import game
+
+    assert game.match_mode_kind(4, 4) == "brawl"
+    assert game.match_mode_kind("street_brawl", 1) == "brawl"
+    assert game.match_mode_kind(1, 4) == "ranked"
+    assert game.match_mode_kind(1, 1) == "normal"
+    assert game.match_mode_kind("normal", "unranked") == "normal"
+    assert game.match_mode_kind(9, 9) == "other"
+
+
+def test_game_equipos_y_mode_key():
+    from data import game
+
+    assert game.team_title(0) == "Hidden King"
+    assert game.team_title(1) == "Archmother"
+    assert game.team_title("x") == "Hidden King"
+    assert game.team_key(0) == "hidden-king" and game.team_key(2) == "archmother"
+    assert game.mode_key(1, 4) == "1:4"
+    assert game.mode_key(None, None) == "None:None"
+
+
+def test_game_hero_visual_y_wiki_art():
+    from data import game
+
+    visual = game.hero_visual("Haze")
+    assert visual["key"] == "haze"
+    assert visual["accent"].startswith("#")
+    unknown = game.hero_visual("Héroe Inexistente XYZ")
+    assert unknown["key"] == "héroe-inexistente-xyz"
+    assert unknown["accent"] == game.DEFAULT_ACCENT
+    assert unknown["art"] == ""
+    assert game.wiki_art("nope", "haze") == ""
+    assert game.wiki_art("icon", "") == ""
+
+
+# ---------------------------------------------------------------- copias
+def test_backup_human_size_unidades():
+    from services import backup_service
+
+    assert backup_service.human_size(0) == "0 B"
+    assert backup_service.human_size(1023) == "1023 B"
+    assert backup_service.human_size(1024) == "1.0 KB"
+    assert backup_service.human_size(1024 * 1024) == "1.0 MB"
+    assert backup_service.human_size(1024 ** 3) == "1.0 GB"
+    assert backup_service.human_size(1024 ** 4) == "1024.0 GB"
+
+
+def test_backup_validate_db_casos(tmp_path):
+    from services import backup_service
+
+    assert backup_service.validate_db(tmp_path / "missing.db") is False
+    empty = tmp_path / "empty.db"
+    empty.write_bytes(b"")
+    assert backup_service.validate_db(empty) is False
+    junk = tmp_path / "junk.db"
+    junk.write_text("no es sqlite", encoding="utf-8")
+    assert backup_service.validate_db(junk) is False
+    other = tmp_path / "other.db"
+    conn = sqlite3.connect(other)
+    conn.execute("CREATE TABLE cosas (id INTEGER)")
+    conn.commit()
+    conn.close()
+    assert backup_service.validate_db(other) is False
+    good = tmp_path / "good.db"
+    conn = sqlite3.connect(good)
+    conn.execute("CREATE TABLE matches (id INTEGER)")
+    conn.commit()
+    conn.close()
+    assert backup_service.validate_db(good) is True
+
+
+def test_backup_crear_listar_y_borrar(tmp_path):
+    from services import backup_service
+
+    db = tmp_path / "deadlock.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE matches (id INTEGER)")
+    conn.execute("INSERT INTO matches VALUES (1)")
+    conn.commit()
+    conn.close()
+    folder = tmp_path / "backups"
+    created = backup_service.create_backup(db, folder)
+    assert Path(created["path"]).is_file()
+    assert created["name"].startswith(backup_service.BACKUP_PREFIX)
+    assert created["size"] > 0 and created["sizeText"].endswith("B")
+    listed = backup_service.list_backups(folder)
+    assert len(listed) == 1 and listed[0]["name"] == created["name"]
+    assert backup_service.delete_backup(created["path"], folder) is True
+    assert backup_service.list_backups(folder) == []
+    assert backup_service.delete_backup(created["path"], folder) is False
+
+
+def test_backup_crear_errores(tmp_path):
+    from services import backup_service
+
+    with pytest.raises(ValueError):
+        backup_service.create_backup(tmp_path / "missing.db", tmp_path)
+    invalid = tmp_path / "bad.db"
+    invalid.write_text("x", encoding="utf-8")
+    with pytest.raises((ValueError, sqlite3.DatabaseError)):
+        backup_service.create_backup(invalid, tmp_path / "b")
+
+
+def test_backup_poda_y_borrado_fuera_de_carpeta(tmp_path):
+    from services import backup_service
+
+    db = tmp_path / "deadlock.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE matches (id INTEGER)")
+    conn.commit()
+    conn.close()
+    folder = tmp_path / "backups"
+    for _ in range(4):
+        backup_service.create_backup(db, folder)
+    assert backup_service.prune_backups(folder, keep=2) == 2
+    assert len(backup_service.list_backups(folder)) == 2
+    outside = tmp_path / "outside.db"
+    outside.write_bytes(b"x")
+    assert backup_service.delete_backup(outside, folder) is False
+    assert backup_service.prune_backups(folder, keep=0) == 2
+    assert backup_service.list_backups(folder) == []
+
+
+def test_backup_restaurar_crea_copia_previa(tmp_path):
+    from services import backup_service
+
+    db = tmp_path / "deadlock.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE matches (id INTEGER)")
+    conn.execute("INSERT INTO matches VALUES (1)")
+    conn.commit()
+    conn.close()
+    folder = tmp_path / "backups"
+    backup = backup_service.create_backup(db, folder)
+    conn = sqlite3.connect(db)
+    conn.execute("INSERT INTO matches VALUES (2)")
+    conn.commit()
+    conn.close()
+    result = backup_service.restore_backup(db, backup["path"], folder)
+    assert result["matches"] == 1
+    assert Path(result["safetyBackup"]).is_file()
+    assert result["restoredFrom"] == backup["name"]
+    with pytest.raises(ValueError):
+        backup_service.restore_backup(db, tmp_path / "nope.db", folder)
+
+
+# ---------------------------------------------------------------- import/export
+def test_importer_int_y_match_row():
+    from services import importer
+
+    assert importer._int("42") == 42
+    assert importer._int("42.7") == 42
+    assert importer._int("") is None and importer._int("abc", 5) == 5
+    assert importer._match_row({}, ACCOUNT, {}) is None
+    assert importer._match_row({"match_id": 0}, ACCOUNT, {}) is None
+    assert importer._match_row("x", ACCOUNT, {}) is None
+    row = importer._match_row({
+        "match_id": 7, "hero": "Haze", "won": 1, "player_team": 0,
+        "kills": "5", "deaths": 2, "assists": 3, "net_worth": 12000,
+    }, ACCOUNT, {"haze": 1})
+    assert row["hero_id"] == 1 and row["won"] == 1
+    assert row["match_result"] == 0 and row["account_id"] == ACCOUNT
+    result_row = importer._match_row({"match_id": 8, "result": "derrota", "player_team": 1}, ACCOUNT, {})
+    assert result_row["won"] == 0 and result_row["match_result"] == 0
+    text_won = importer._match_row({"match_id": 9, "won": "sí"}, ACCOUNT, {})
+    assert text_won["won"] == 1
+
+
+def test_importer_json_lista_y_duplicados(tmp_path):
+    from services import importer
+
+    db = _seed_db(tmp_path / "d.db")
+    payload = [
+        {"match_id": 101, "hero": "Haze", "won": 1, "start_time": 1000,
+         "kills": 3, "deaths": 1, "assists": 4, "net_worth": 10000, "duration_s": 600},
+        {"match_id": 102, "hero_id": 2, "won": 0, "start_time": 2000},
+        {"match_id": -1},
+        "basura",
+    ]
+    source = tmp_path / "m.json"
+    source.write_text(json.dumps(payload), encoding="utf-8")
+    result = importer.import_json(db, source, ACCOUNT)
+    assert result["count"] == 2 and result["skipped"] == 2 and result["new"] == 2
+    again = importer.import_json(db, source, ACCOUNT)
+    assert again["count"] == 2 and again["new"] == 0
+    conn = dt.connect(str(db))
+    assert dt.count_matches(conn, ACCOUNT) == 2
+    conn.close()
+
+
+def test_importer_json_envuelto_y_errores(tmp_path):
+    from services import importer
+
+    db = _seed_db(tmp_path / "d.db")
+    wrapped = {"account_id": ACCOUNT, "matches": [{"match_id": 201, "hero_id": 1, "won": 1}]}
+    source = tmp_path / "wrapped.json"
+    source.write_text(json.dumps(wrapped), encoding="utf-8")
+    result = importer.import_json(db, source)
+    assert result["count"] == 1 and result["account_id"] == ACCOUNT
+    bad = tmp_path / "bad.json"
+    bad.write_text("no json", encoding="utf-8")
+    with pytest.raises(ValueError):
+        importer.import_json(db, bad, ACCOUNT)
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps({"foo": 1}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        importer.import_json(db, other, ACCOUNT)
+    missing = tmp_path / "missing.json"
+    with pytest.raises(ValueError):
+        importer.import_json(db, missing, ACCOUNT)
+
+
+def test_importer_csv_completo_y_heroe_nuevo(tmp_path):
+    from services import importer
+
+    db = _seed_db(tmp_path / "d.db")
+    csv_path = tmp_path / "m.csv"
+    with csv_path.open("w", encoding="utf-8-sig", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["Match ID", "Héroe", "Resultado", "Kills", "Muertes", "Asistencias",
+                         "Souls", "Duración (s)", "Fecha", "Modo", "Abandonó"])
+        writer.writerow([301, "Haze", "Victoria", 7, 2, 5, 21000, 1500, "2026-01-05 18:30", "Ranked", "no"])
