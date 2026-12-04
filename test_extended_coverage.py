@@ -746,3 +746,376 @@ def test_importer_csv_completo_y_heroe_nuevo(tmp_path):
         writer.writerow(["Match ID", "Héroe", "Resultado", "Kills", "Muertes", "Asistencias",
                          "Souls", "Duración (s)", "Fecha", "Modo", "Abandonó"])
         writer.writerow([301, "Haze", "Victoria", 7, 2, 5, 21000, 1500, "2026-01-05 18:30", "Ranked", "no"])
+        writer.writerow([302, "Nuevo Héroe", "Derrota", 1, 6, 0, 8000, 900, "05/01/2026 19:00", "Brawl", "sí"])
+        writer.writerow(["x", "Haze", "Victoria", 1, 1, 1, 1000, 100, "", "", ""])
+    result = importer.import_csv(db, csv_path, ACCOUNT)
+    assert result["count"] == 2 and result["skipped"] == 1 and result["new"] == 2
+    conn = dt.connect(str(db))
+    names = dt.hero_names(conn)
+    assert "Nuevo Héroe" in names.values()
+    rows = dt.load_matches(conn, ACCOUNT)
+    assert len(rows) == 2
+    by_id = {r["match_id"]: r for r in rows}
+    assert by_id[301]["start_time"] > 0 and by_id[302]["abandoned_time_s"] == 1
+    conn.close()
+
+
+def test_importer_csv_vacio_y_sin_jugador(tmp_path):
+    from services import importer
+
+    db = _seed_db(tmp_path / "d.db")
+    empty = tmp_path / "empty.csv"
+    empty.write_text("Match ID,Héroe\n", encoding="utf-8")
+    result = importer.import_csv(db, empty, ACCOUNT)
+    assert result["count"] == 0 and result["new"] == 0
+    no_player_db = dt.connect(str(tmp_path / "no_player.db"))
+    dt.save_heroes(no_player_db, {1: "Haze"})
+    no_player_db.close()
+    data = tmp_path / "data.json"
+    data.write_text(json.dumps([{"match_id": 1, "hero_id": 1, "won": 1}]), encoding="utf-8")
+    with pytest.raises(ValueError):
+        importer.import_json(str(tmp_path / "no_player.db"), data)
+    with pytest.raises(ValueError):
+        importer.import_csv(db, tmp_path / "missing.csv", ACCOUNT)
+
+
+def test_export_service_csv_json_y_summary(tmp_path):
+    from services import export_service
+
+    db = tmp_path / "deadlock.db"
+    build_db(db, count=3)
+    csv_res = export_service.export_csv(str(db), ACCOUNT, tmp_path / "out")
+    assert csv_res["count"] == 3 and Path(csv_res["path"]).is_file()
+    json_res = export_service.export_json(str(db), ACCOUNT, tmp_path / "out")
+    payload = json.loads(Path(json_res["path"]).read_text(encoding="utf-8"))
+    assert json_res["count"] == 3 and payload["account_id"] == ACCOUNT
+    assert len(payload["matches"]) == 3
+    first = payload["matches"][0]
+    assert {"match_id", "hero", "result", "kda", "raw"} <= set(first)
+    assert export_service.match_summary({}) == ""
+    text = export_service.match_summary({
+        "resultText": "Victoria", "heroName": "Haze", "modeLabel": "Ranked",
+        "dateText": "01/01/2026", "durationText": "40:00", "kills": 8, "deaths": 2,
+        "assists": 5, "kdaText": "6.50", "netWorthText": "30.000",
+        "teams": [{"title": "Hidden King", "kills": 20}, {"title": "Archmother", "kills": 12}],
+    })
+    assert "Haze" in text and "Hidden King 20 vs Archmother 12" in text
+    assert text.endswith("Deadlock Tracker")
+
+
+# ---------------------------------------------------------------- temas
+def test_theme_default_y_validacion_minima():
+    from services import custom_theme
+
+    default = custom_theme.default_theme()
+    assert default["id"] == "custom"
+    assert set(custom_theme.COLOR_KEYS) <= set(default["colors"])
+    validated = custom_theme.validate_theme(default)
+    assert validated["colors"] == default["colors"]
+    plain = custom_theme.validate_theme({"name": "  Mi   Tema  ", **default["colors"]})
+    assert plain["name"] == "Mi Tema"
+    with pytest.raises(ValueError):
+        custom_theme.validate_theme(None)
+    with pytest.raises(ValueError):
+        custom_theme.validate_theme({})
+    with pytest.raises(ValueError):
+        custom_theme.validate_theme({"colors": {}})
+
+
+def test_theme_colores_invalidos_y_hex8():
+    from services import custom_theme
+
+    colors = dict(custom_theme.DEFAULT_COLORS)
+    colors["accent"] = "#6FBFA0CC"
+    assert custom_theme.validate_theme(colors)["colors"]["accent"] == "#6FBFA0CC"
+    colors["accent"] = "red"
+    with pytest.raises(ValueError):
+        custom_theme.validate_theme(colors)
+    colors = dict(custom_theme.DEFAULT_COLORS)
+    del colors["panel"]
+    with pytest.raises(ValueError):
+        custom_theme.validate_theme({"colors": colors})
+    long_name = custom_theme.validate_theme({"name": "x" * 80, **custom_theme.DEFAULT_COLORS})
+    assert len(long_name["name"]) == 32
+
+
+def test_theme_guardar_exportar_importar(tmp_path):
+    from services import custom_theme
+
+    path = tmp_path / "custom.json"
+    saved = custom_theme.save_custom_theme(custom_theme.default_theme(), path)
+    assert saved["id"] == "custom"
+    loaded = custom_theme.load_custom_theme(path)
+    assert loaded["colors"] == saved["colors"]
+    exported = custom_theme.export_theme(saved, tmp_path / "export" / "tema.json")
+    assert Path(exported).is_file()
+    imported = custom_theme.import_theme(exported)
+    assert imported == saved
+    default_export = custom_theme.export_theme(None, tmp_path / "default.json")
+    assert custom_theme.import_theme(default_export)["name"] == "Custom"
+    broken = tmp_path / "broken.json"
+    broken.write_text("{", encoding="utf-8")
+    assert custom_theme.load_custom_theme(broken) == {}
+    assert custom_theme.load_custom_theme(tmp_path / "missing.json") == {}
+    with pytest.raises(ValueError):
+        custom_theme.import_theme(broken)
+    with pytest.raises(ValueError):
+        custom_theme.import_theme(tmp_path / "missing.json")
+
+
+# ---------------------------------------------------------------- tarjetas y perfil
+def test_share_card_match_y_sesion():
+    from services import share_card
+
+    card = share_card.card_from_match({
+        "won": True, "heroName": "Haze", "resultText": "Victoria", "modeLabel": "Ranked",
+        "dateText": "01/01/2026", "kills": 8, "deaths": 2, "assists": 5,
+        "kdaText": "6.50", "netWorthText": "30.000", "durationText": "40:00",
+    })
+    assert card["accent"] == "#67BE97" and card["title"] == "Haze"
+    assert len(card["stats"]) == 4
+    assert "K / D / A" == card["stats"][0]["label"]
+    loss = share_card.card_from_match({"won": False})
+    assert loss["accent"] == "#B8483D" and loss["title"] == "Deadlock"
+    empty = share_card.card_from_match(None)
+    assert empty["title"] == "Deadlock"
+    session = share_card.card_from_session({
+        "matches": 12, "winRateText": "58.3%", "kdaText": "4.20",
+        "topHeroes": [{"name": "Haze"}], "lastMatchText": "hoy",
+    }, "Kevin")
+    assert session["title"] == "Kevin" and session["accent"] == "#6FBFA0"
+    assert session["stats"][0]["value"] == "12"
+    assert session["stats"][3]["value"] == "Haze"
+    fallback = share_card.card_from_session({})
+    assert fallback["title"] == "Deadlock Tracker"
+    assert fallback["stats"][3]["value"] == "—"
+
+
+def test_public_profile_html_escapa_y_muestra_datos():
+    from services import public_profile
+
+    html = public_profile.profile_html({
+        "player": {"name": "<script>alert(1)</script>", "handle": "#42"},
+        "summary": {"matches": 7, "winRateText": "57.1%", "kdaText": "3.50", "soulsMinText": "650"},
+        "heroes": [{"name": "Haze", "games": 4, "winRateText": "75.0%", "kdaText": "5.00"}],
+        "recent": [{"dateText": "01/01/2026", "heroName": "Haze", "won": 1,
+                    "resultText": "Victoria", "kills": 8, "deaths": 2, "assists": 5}],
+        "rank": {"name": "Arcanist"},
+        "generatedAt": "01/01/2026 12:00",
+    })
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+    assert "<script>alert(1)</script>" not in html
+    assert "Haze" in html and "Arcanist" in html and "57.1%" in html
+    assert "01/01/2026 12:00" in html
+    minimal = public_profile.profile_html({})
+    assert "<!doctype html>" in minimal and "Deadlock Tracker" in minimal
+    assert public_profile._e(None) == ""
+
+
+def test_public_profile_exporta_archivo(tmp_path):
+    from services import public_profile
+
+    db = tmp_path / "deadlock.db"
+    build_db(db, count=4)
+    result = public_profile.export_profile(str(db), ACCOUNT, "Kevin", tmp_path / "out")
+    path = Path(result["path"])
+    assert path.is_file() and result["matches"] == 4
+    content = path.read_text(encoding="utf-8")
+    assert "Kevin" in content and f"#{ACCOUNT}" in content
+    assert content.count("<tr>") >= 1
+
+
+# ---------------------------------------------------------------- utilidades
+def test_i18n_cambia_idioma_y_vuelve():
+    from services import i18n
+
+    previous = i18n.language()
+    try:
+        assert i18n.set_language("es") == "es"
+        assert i18n.tr("hola", "hello") == "hola"
+        assert i18n.set_language("es-MX") == "es"
+        assert i18n.set_language("fr") == "en"
+        assert i18n.tr("hola", "hello") == "hello"
+        assert i18n.set_language(None) == "en"
+    finally:
+        i18n.set_language(previous)
+
+
+def test_roster_equipos_y_nombres():
+    from data import roster
+
+    assert roster.team_no("team0") == 0
+    assert roster.team_no("Team1") == 1
+    assert roster.team_no(0) == 0 and roster.team_no(2) == 1
+    assert roster.team_no("?") == 1
+    assert roster.team_color(0) == "#E7A04A"
+    assert roster.team_color(1) == "#4E90DB"
+    assert roster.player_name({"name": "  Kevin "}, 1) == "Kevin"
+    assert roster.player_name({"personaname": "Gaben"}, 1) == "Gaben"
+    assert roster.player_name({}, 42) == "#42"
+    assert roster.player_name({}, 0) in ("Jugador privado", "Private player")
+
+
+def test_roster_decorate_roster_ordena_y_decora():
+    from data import roster
+
+    rows = [
+        {"account_id": 2, "hero_id": 1, "team": "team1", "kills": 1, "deaths": 2,
+         "assists": 3, "net_worth": 10000},
+        {"account_id": 1, "hero_id": 2, "team": "team0", "kills": 5, "deaths": 1,
+         "assists": 5, "net_worth": 20000},
+        {"account_id": 3, "hero_id": None, "team": 0, "net_worth": 5000},
+    ]
+    profiles = {1: {"name": "Yo", "avatar_url": "https://example.test/a.png"}}
+    decorated = roster.decorate_roster(rows, profiles, {1: "Haze", 2: "Abrams"}, me=1)
+    assert [p["accountId"] for p in decorated] == [1, 3, 2]
+    me = decorated[0]
+    assert me["isMe"] is True and me["teamTitle"] == "Hidden King"
+    assert me["kdaText"] == "10.00" and me["soulsText"] == "20.000"
+    assert decorated[1]["heroName"] == "?" and decorated[1]["heroId"] == -1
+    assert decorated[2]["teamColor"] == "#4E90DB" and decorated[2]["isMe"] is False
+    assert me["avatar"] == "https://example.test/a.png"
+
+
+def test_database_normalize_tags_limites():
+    from data import database
+
+    assert database.normalize_tags("Ranked, ranked ,, Mid!") == ["ranked", "mid"]
+    assert database.normalize_tags(["a", "A", "b"]) == ["a", "b"]
+    assert database.normalize_tags(None) == []
+    assert database.normalize_tags(123) == []
+    many = database.normalize_tags([f"tag{i}" for i in range(20)])
+    assert len(many) == 8
+    long_tag = database.normalize_tags(["x" * 50])[0]
+    assert len(long_tag) == 24
+
+
+def test_database_match_filter_normaliza_y_roundtrip():
+    from data import database
+
+    f = database.MatchFilter(hero_id=None, result="raro", mode=(1, 4), days=7,
+                             search="  haze  ", sort="nope", tag="Mid!, Lane")
+    n = f.normalized()
+    assert n.result == "all" and n.sort == "date_desc"
+    assert n.search == "haze" and n.tag == "mid lane"
+    restored = database.MatchFilter.from_dict(n.to_dict())
+    assert restored == n
+    assert database.MatchFilter.from_dict({"mode": ["x"], "hero_id": "y", "days": "3"}).mode is None
+    assert database.MatchFilter.from_dict({"mode": [1, 4]}).mode == (1, 4)
+    assert database.MatchFilter.from_dict(None).result == "all"
+
+
+def test_database_notas_y_etiquetas(tmp_path):
+    from data import database
+
+    db = _seed_db(tmp_path / "d.db")
+    conn = database.connect(str(db))
+    assert database.get_match_note(conn, ACCOUNT, 1) == {"note": "", "tags": []}
+    saved = database.save_match_note(conn, ACCOUNT, 1, "  buena partida  ", "Ranked, mid, ranked")
+    assert saved["note"] == "buena partida"
+    assert saved["tags"] == ["ranked", "mid"]
+    assert database.get_match_note(conn, ACCOUNT, 1) == saved
+    database.save_match_note(conn, ACCOUNT, 2, "", ["mid"])
+    database.save_match_note(conn, ACCOUNT, 2, "", ["mid"])
+    tags = dict(database.match_tags(conn, ACCOUNT))
+    assert tags["ranked"] == 1 and tags["mid"] == 2
+    mapping = database.match_notes_map(conn, ACCOUNT)
+    assert mapping[1] == ["ranked", "mid"]
+    deleted = database.save_match_note(conn, ACCOUNT, 1, "", [])
+    assert deleted == {"note": "", "tags": []}
+    assert database.match_notes_map(conn, ACCOUNT) == {2: ["mid"]}
+    conn.close()
+
+
+def test_settings_tipos_y_persistencia(tmp_path):
+    from services import settings
+
+    assert settings._as_bool(True, False) is True
+    assert settings._as_bool("yes", False) is True
+    assert settings._as_bool("0", True) is False
+    assert settings._as_bool(None, True) is True
+    assert settings._as_int("12", 0) == 12
+    assert settings._as_int("x", 7) == 7
+    path = tmp_path / "settings.ini"
+    store = settings.AppSettings(path)
+    store.set("flag", True)
+    store.set("count", 5)
+    store.set("text", "hola")
+    store.sync()
+    reloaded = settings.AppSettings(path)
+    assert reloaded.get_bool("flag") is True
+    assert reloaded.get_int("count") == 5
+    assert reloaded.get_str("text") == "hola"
+    assert reloaded.get_int("missing", 9) == 9
+    assert reloaded.get_str("missing", "def") == "def"
+
+
+def test_cache_human_size():
+    from services import cache
+
+    assert cache.human_size(0) in ("0 B", "0.0 B")
+    text = cache.human_size(2048)
+    assert "KB" in text or "MB" in text
+    assert cache.human_size(1024 ** 3).endswith("GB")
+
+
+def test_deadlock_tracker_formato_y_rachas():
+    assert dt.fmt(None, ".2f") == "-"
+    assert dt.fmt(3.14159, ".2f") == "3.14"
+    assert dt.fmt_pct(None) == "-"
+    assert dt.fmt_pct(0.5) == "50.0%"
+    assert dt.fmt_dur(0) == "0:00"
+    assert dt.fmt_dur(65) == "1:05"
+    assert ":" in dt.fmt_ts(0)
+    assert dt.fmt_ts(1_700_000_000).count("-") == 2
+    assert dt.streak([]) == (None, 0)
+    rows = [_row(1000, 1), _row(2000, 1), _row(3000, 0)]
+    summary = dt.summarize(rows)
+    assert summary["matches"] == 3 and summary["wins"] == 2
+    assert summary["streak"][0] in ("W", "L")
+    heroes = dt.by_hero(rows, {1: "Haze"})
+    assert heroes[0]["hero"] == "Haze" and len(heroes) == 1
+
+
+def test_traducciones_completas_y_assets_nuevos():
+    import xml.etree.ElementTree as ET
+    from services.paths import ASSETS_DIR, QML_DIR
+
+    ts = QML_DIR.parents[1] / "translations" / "deadlock_en.ts"
+    if not ts.is_file():
+        ts = Path("ui/translations/deadlock_en.ts")
+    assert ts.is_file()
+    root = ET.parse(ts).getroot()
+    unfinished = []
+    total = 0
+    for msg in root.iter("message"):
+        translation = msg.find("translation")
+        if translation is None:
+            continue
+        total += 1
+        if translation.get("type") == "unfinished" or not (translation.text or "").strip():
+            unfinished.append(msg.findtext("source"))
+    assert total >= 400
+    assert unfinished == []
+    icons = sorted((ASSETS_DIR / "icons").glob("*.svg"))
+    assert len(icons) >= 62
+    names = {p.stem for p in icons}
+    for name in ("trophy", "medal", "tag", "database", "gauge", "sun", "arrow-up", "arrow-down", "layers"):
+        assert name in names
+
+
+def test_qml_componentes_nuevos_sin_marcadores_rotos():
+    from services.paths import QML_DIR
+
+    components = QML_DIR / "components"
+    ring = (components / "DLScoreRing.qml").read_text(encoding="utf-8")
+    assert "Repeater" in ring and "value" in ring
+    growth = (components / "DLGrowthRow.qml").read_text(encoding="utf-8")
+    assert "DLIcon" in growth and "DLScoreRing" in growth
+    extra = (components / "DLTrendsExtraRow.qml").read_text(encoding="utf-8")
+    assert "DLIcon" in extra and "modes" in extra and "hours" in extra and "tags" in extra
+    for screen_name in ("HistoryScreen.qml", "DetailScreen.qml"):
+        screen = (QML_DIR / "screens" / screen_name).read_text(encoding="utf-8")
+        assert "DLScoreRing" in screen
+    settings = (QML_DIR / "screens" / "SettingsScreen.qml").read_text(encoding="utf-8")
+    assert 'icon: "database"' in settings and 'icon: "restore"' in settings and 'icon: "trash"' in settings
