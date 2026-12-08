@@ -86,6 +86,8 @@ ICONS_SRC: dict[str, str] = {
     "arrow-up": '<path d="M12 19V5M12 5l-5 5M12 5l5 5"/>',
     "arrow-down": '<path d="M12 5v14M12 19l-5-5M12 19l5-5"/>',
     "layers": '<path d="M12 3.5 21 8l-9 4.5L3 8Z"/><path d="M3 12l9 4.5L21 12M3 16l9 4.5L21 16"/>',
+    "patches": '<path d="M5 4.5h11a3 3 0 0 1 3 3v12H7a2 2 0 0 1-2-2Z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
+    "swap": '<path d="M4 8h15M16 5l3 3-3 3M20 16H5M8 13l-3 3 3 3"/>',
 }
 
 

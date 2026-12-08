@@ -34,6 +34,7 @@ from viewmodels.history_vm import HistoryVM
 from viewmodels.settings_vm import SettingsVM
 from viewmodels.trends_vm import TrendsVM
 from viewmodels.friends_vm import FriendsVM
+from viewmodels.patches_vm import PatchesVM
 
 setup_logging()
 QQuickStyle.setStyle("Basic")
@@ -42,7 +43,7 @@ register_fonts()
 app_vm = AppVM(settings=AppSettings(ini))
 vms = {"App": app_vm, "Dashboard": DashboardVM(app_vm), "History": HistoryVM(app_vm),
        "Detail": DetailVM(app_vm), "Heroes": HeroesVM(app_vm), "Trends": TrendsVM(app_vm),
-       "Settings": SettingsVM(app_vm), "Friends": FriendsVM(app_vm)}
+       "Settings": SettingsVM(app_vm), "Friends": FriendsVM(app_vm), "Patches": PatchesVM(app_vm)}
 for name, obj in vms.items():
     qmlRegisterSingletonInstance(type(obj), "Deadlock", 1, 0, name, obj)
 engine = QQmlApplicationEngine()
@@ -172,7 +173,8 @@ all_issues["detail"] = run_screen("detail", 1, open_match=True)
 all_issues["heroes"] = run_screen("heroes", 2)
 all_issues["trends"] = run_screen("trends", 3)
 all_issues["friends"] = run_screen("friends", 4)
-all_issues["settings"] = run_screen("settings", 5)
+all_issues["patches"] = run_screen("patches", 5)
+all_issues["settings"] = run_screen("settings", 6)
 
 # --- ficha de heroe (estado abierto)
 app_vm.setNav(2)
@@ -260,7 +262,7 @@ settle(6)
 before_compact = app_vm.compactMode
 if not before_compact:
     app_vm.setCompactMode(True)
-for nav, name in ((0, "compact_dashboard"), (1, "compact_history"), (5, "compact_settings")):
+for nav, name in ((0, "compact_dashboard"), (1, "compact_history"), (6, "compact_settings")):
     app_vm.setNav(nav)
     settle(12)
     all_issues[name] = audit_current(name)

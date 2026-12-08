@@ -30,11 +30,11 @@ Window {
     readonly property var screens: [
         "screens/DashboardScreen.qml", "screens/HistoryScreen.qml",
         "screens/HeroesScreen.qml", "screens/TrendsScreen.qml",
-        "screens/FriendsScreen.qml", "screens/SettingsScreen.qml"
+        "screens/FriendsScreen.qml", "screens/PatchesScreen.qml", "screens/SettingsScreen.qml"
     ]
     readonly property var sectionTitles: [
         qsTr("Resumen"), qsTr("Historial"), qsTr("Héroes"), qsTr("Tendencias"),
-        qsTr("Amigos"), qsTr("Ajustes")
+        qsTr("Amigos"), qsTr("Parches"), qsTr("Ajustes")
     ]
 
     // tokens de movimiento/efectos enlazados al estado de la app
@@ -272,6 +272,7 @@ Window {
     Shortcut { sequence: "Ctrl+4"; onActivated: App.setNav(3) }
     Shortcut { sequence: "Ctrl+5"; onActivated: App.setNav(4) }
     Shortcut { sequence: "Ctrl+6"; onActivated: App.setNav(5) }
+    Shortcut { sequence: "Ctrl+7"; onActivated: App.setNav(6) }
     Shortcut { sequence: "Ctrl+M"; onActivated: App.toggleMiniMode() }
     Shortcut { sequence: "F5"; onActivated: App.syncNow() }
     Shortcut { sequence: "F3"; onActivated: root.showFps = !root.showFps }

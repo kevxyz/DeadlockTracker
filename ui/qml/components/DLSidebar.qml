@@ -2,7 +2,7 @@ import QtQuick
 import Deadlock 1.0
 import "../theme"
 
-// Navegacion lateral: marca, 5 secciones (Ctrl+1..5), cifra de seccion gigante,
+// Navegacion lateral: marca, 7 secciones (Ctrl+1..7), cifra de seccion gigante,
 // ficha del jugador y pie. `collapsed` la reduce a solo iconos.
 Rectangle {
     id: root
@@ -24,7 +24,8 @@ Rectangle {
         { icon: "heroes", text: qsTr("Héroes"), hint: "Ctrl+3" },
         { icon: "trends", text: qsTr("Tendencias"), hint: "Ctrl+4" },
         { icon: "users", text: qsTr("Amigos"), hint: "Ctrl+5" },
-        { icon: "settings", text: qsTr("Ajustes"), hint: "Ctrl+6" }
+        { icon: "patches", text: qsTr("Parches"), hint: "Ctrl+6" },
+        { icon: "settings", text: qsTr("Ajustes"), hint: "Ctrl+7" }
     ]
 
     // leve degradado vertical y filete derecho

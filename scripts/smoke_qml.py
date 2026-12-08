@@ -39,6 +39,7 @@ from viewmodels.heroes_vm import HeroesVM
 from viewmodels.history_vm import HistoryVM
 from viewmodels.settings_vm import SettingsVM
 from viewmodels.trends_vm import TrendsVM
+from viewmodels.patches_vm import PatchesVM
 
 setup_logging()
 QQuickStyle.setStyle("Basic")
@@ -52,6 +53,7 @@ vms = {
     "Detail": DetailVM(app_vm),
     "Heroes": HeroesVM(app_vm),
     "Trends": TrendsVM(app_vm),
+    "Patches": PatchesVM(app_vm),
     "Settings": SettingsVM(app_vm),
 }
 for name, obj in vms.items():
@@ -66,7 +68,7 @@ if not roots:
     sys.exit(1)
 root = roots[0]
 
-plan = [("dashboard", 0, 1800), ("history", 1, 1500), ("detail", 2, 3600), ("heroes", 3, 1400), ("trends", 4, 1200), ("settings", 5, 900)]
+plan = [("dashboard", 0, 1800), ("history", 1, 1500), ("detail", 2, 3600), ("heroes", 3, 1400), ("trends", 4, 1200), ("patches", 5, 2400), ("settings", 6, 900)]
 index = {"i": 0}
 
 
