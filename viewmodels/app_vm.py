@@ -20,7 +20,7 @@ from services.tasks import Runner, TaskError
 
 log = logging.getLogger("deadlock.app")
 
-NAV_COUNT = 6
+NAV_COUNT = 7
 MIN_WATCH = 60
 MAX_WATCH = 3600
 THEME_IDS = (

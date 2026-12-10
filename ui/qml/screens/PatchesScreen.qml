@@ -250,3 +250,255 @@ Item {
                             spacing: 10
                             Repeater {
                                 model: screen.buffHeroes
+                                delegate: DLPatchHeroTile {
+                                    hero: modelData
+                                    active: String(screen.activeHero.key || "") === String(modelData.key || "")
+                                    onClicked: screen.heroKey = String(modelData.key || "")
+                                }
+                            }
+                        }
+                    }
+
+                    // nerfeados
+                    Column {
+                        visible: screen.nerfHeroes.length > 0
+                        width: parent.width
+                        spacing: 8
+                        Row {
+                            height: 22
+                            spacing: 8
+                            DLIcon {
+                                name: "arrow-down"
+                                size: 16
+                                tint: Theme.lossLight
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                text: qsTr("Nerfeados").toUpperCase() + " · " + screen.nerfHeroes.length
+                                color: Theme.lossLight
+                                font.family: Theme.fBody
+                                font.weight: Font.Bold
+                                font.pixelSize: 13
+                                font.letterSpacing: 1.8
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: 10
+                            Repeater {
+                                model: screen.nerfHeroes
+                                delegate: DLPatchHeroTile {
+                                    hero: modelData
+                                    active: String(screen.activeHero.key || "") === String(modelData.key || "")
+                                    onClicked: screen.heroKey = String(modelData.key || "")
+                                }
+                            }
+                        }
+                    }
+
+                    // mixtos, ajustes y arreglos
+                    Column {
+                        visible: screen.otherHeroes.length > 0
+                        width: parent.width
+                        spacing: 8
+                        Row {
+                            height: 22
+                            spacing: 8
+                            DLIcon {
+                                name: "swap"
+                                size: 16
+                                tint: Theme.gold
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                text: qsTr("Mixtos y ajustes").toUpperCase() + " · " + screen.otherHeroes.length
+                                color: Theme.gold
+                                font.family: Theme.fBody
+                                font.weight: Font.Bold
+                                font.pixelSize: 13
+                                font.letterSpacing: 1.8
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: 10
+                            Repeater {
+                                model: screen.otherHeroes
+                                delegate: DLPatchHeroTile {
+                                    hero: modelData
+                                    active: String(screen.activeHero.key || "") === String(modelData.key || "")
+                                    onClicked: screen.heroKey = String(modelData.key || "")
+                                }
+                            }
+                        }
+                    }
+
+                    // parche solo con cambios generales
+                    Column {
+                        visible: screen.heroCount === 0
+                        width: parent.width
+                        spacing: 10
+                        Text {
+                            width: parent.width
+                            text: qsTr("Este parche no tiene cambios por héroe.")
+                            color: Theme.text
+                            font.family: Theme.fDisplay
+                            font.pixelSize: 24
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: qsTr("Los ajustes generales están en el panel de la derecha. Abre la nota oficial para ver el parche completo.")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 15
+                            lineHeight: 1.2
+                        }
+                    }
+                }
+            }
+
+            // ------------------------------------------------- detalle del heroe
+            DLPanel {
+                id: detail
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: Math.min(380, Math.round(mainRow.width * 0.38))
+                title: screen.detailIsHero ? String(screen.activeHero.name || qsTr("Héroe")) : qsTr("Cambios generales")
+                subtitle: screen.detailIsHero ? qsTr("%1 cambios").arg(screen.activeHero.total || 0) : ""
+                icon: screen.detailIsHero ? "heroes" : "patches"
+
+                Item {
+                    anchors.fill: parent
+
+                    Item {
+                        id: artBox
+                        x: 0; y: 0
+                        width: parent.width
+                        height: screen.detailIsHero ? 128 : 40
+
+                        DLAnimatedImage {
+                            anchors.fill: parent
+                            visible: screen.detailIsHero && String(screen.activeHero.art || "") !== ""
+                            source: screen.detailIsHero ? String(screen.activeHero.art || "") : ""
+                            fillMode: Image.PreserveAspectFit
+                            hAlign: Image.AlignHCenter
+                            vAlign: Image.AlignBottom
+                            hovered: false
+                            zoomOnHover: false
+                        }
+                        DLIcon {
+                            visible: !screen.detailIsHero
+                            name: "patches"
+                            size: 28
+                            tint: Theme.accent
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        Rectangle {
+                            visible: screen.detailIsHero
+                            x: 0; y: 0
+                            width: dirRow.implicitWidth + 18
+                            height: 26
+                            radius: 13
+                            color: Theme.alpha(screen.toneColor(screen.activeTone), 0.18)
+                            border.color: Theme.alpha(screen.toneColor(screen.activeTone), 0.55)
+                            border.width: 1
+                            Row {
+                                id: dirRow
+                                anchors.centerIn: parent
+                                spacing: 5
+                                DLIcon {
+                                    name: screen.toneIcon(screen.activeTone)
+                                    size: 14
+                                    tint: screen.toneColor(screen.activeTone)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Text {
+                                    text: screen.toneLabel(screen.activeTone)
+                                    color: screen.toneColor(screen.activeTone)
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 13
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                            }
+                        }
+                    }
+
+                    Flickable {
+                        id: linesFlick
+                        anchors.top: artBox.bottom
+                        anchors.topMargin: 8
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: linkBtn.top
+                        anchors.bottomMargin: 10
+                        clip: true
+                        contentWidth: width
+                        contentHeight: linesCol.height
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        Column {
+                            id: linesCol
+                            width: parent.width
+                            spacing: 7
+
+                            Repeater {
+                                model: screen.activeLines
+                                Item {
+                                    id: lineItem
+                                    width: linesCol.width
+                                    height: Math.max(22, lineText.height + 2)
+                                    Rectangle {
+                                        x: 0; y: 2
+                                        width: 3
+                                        height: lineItem.height - 4
+                                        radius: 1.5
+                                        color: screen.kindColor(modelData.kind)
+                                    }
+                                    Text {
+                                        id: lineText
+                                        x: 11
+                                        width: lineItem.width - 11
+                                        wrapMode: Text.WordWrap
+                                        text: String(modelData.text || "")
+                                        color: modelData.kind === "buff" || modelData.kind === "nerf"
+                                            ? Theme.text : Theme.textDim
+                                        font.family: Theme.fBody
+                                        font.pixelSize: 14
+                                        lineHeight: 1.15
+                                    }
+                                }
+                            }
+                            Text {
+                                visible: screen.activeLines.length === 0
+                                width: parent.width
+                                text: qsTr("Sin cambios para mostrar.")
+                                color: Theme.textMute
+                                font.family: Theme.fBody
+                                font.pixelSize: 14
+                            }
+                        }
+                    }
+
+                    DLButton {
+                        id: linkBtn
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        compact: true
+                        icon: "globe"
+                        text: qsTr("Ver nota oficial")
+                        enabled: screen.ready && String(screen.patch.link || "") !== ""
+                        onClicked: Patches.openSelected()
+                    }
+                }
+            }
+        }
+    }
+}
