@@ -798,382 +798,405 @@
     <message>
         <location filename="../qml/screens/DashboardScreen.qml" line="670"/>
         <source>Probabilidad de victoria: </source>
-            <source>Derrota</source>
-            <translation>Loss</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="632" />
-            <source>Los 20 resultados más recientes, del más nuevo al más antiguo</source>
-            <translation>The 20 most recent results, newest to oldest</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="647" />
-            <source>Inicio</source>
-            <translation>Start</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="648" />
-            <source>Ahora</source>
-            <translation>Now</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="656" />
-            <source>Nuevas metricas</source>
-            <translation>New metrics</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="657" />
-            <source>rachas, logros y recomendaciones</source>
-            <translation>streaks, achievements and recommendations</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="664" />
-            <source>Racha actual: </source>
-            <translation>Current streak: </translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="664" />
-            <source>Mejor racha: </source>
-            <translation>Best streak: </translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="670" />
-            <source>Probabilidad de victoria: </source>
-            <translation>Win probability: </translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="676" />
-            <source>Logros: </source>
-            <translation>Achievements: </translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="682" />
-            <source>Heroes recomendados: </source>
-            <translation>Recommended heroes: </translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="695" />
-            <source>Mejores héroes</source>
-            <translation>Top heroes</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="696" />
-            <source>por partidas jugadas</source>
-            <translation>by matches played</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="750" />
-            <source> partida</source>
-            <translation> match</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DashboardScreen.qml" line="750" />
-            <source> partidas</source>
-            <translation> matches</translation>
-        </message>
-    </context>
-    <context>
-        <name>DetailScreen</name>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="81" />
-            <source>Armas</source>
-            <translation>Weapons</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="82" />
-            <source>Vitalidad</source>
-            <translation>Vitality</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="83" />
-            <source>Espíritu</source>
-            <translation>Spirit</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="84" />
-            <source>Otros</source>
-            <translation>Other</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="117" />
-            <source>Historial</source>
-            <translation>History</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="127" />
-            <source>Detalle de partida</source>
-            <translation>Match detail</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="133" />
-            <source>Cerrar comparación</source>
-            <translation>Close compare</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="133" />
-            <source>Comparar</source>
-            <translation>Compare</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="143" />
-            <source>Exportar PNG</source>
-            <translation>Export PNG</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="149" />
-            <source>Copiar resumen</source>
-            <translation>Copy summary</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="169" />
-            <source>No se pudo descargar el detalle (sin conexión). El historial local sigue disponible.</source>
-            <translation>Could not download the details (offline). Local history is still available.</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="171" />
-            <source>Elige una partida en el Resumen o en el Historial.</source>
-            <translation>Pick a match in Overview or History.</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="296" />
-            <source>V</source>
-            <translation>W</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="296" />
-            <source>D</source>
-            <translation>L</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="332" />
-            <source>Bajas</source>
-            <translation>Kills</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="333" />
-            <source>Muertes</source>
-            <translation>Deaths</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="334" />
-            <source>Asistencias</source>
-            <translation>Assists</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="335" />
-            <source>KDA</source>
-            <translation>KDA</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="368" />
-            <source>SOULS</source>
-            <translation>SOULS</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="386" />
-            <source>SOULS / MIN</source>
-            <translation>SOULS / MIN</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="404" />
-            <source>DURACIÓN</source>
-            <translation>DURATION</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="432" />
-            <source>Souls a lo largo de la partida</source>
-            <translation>Souls over the match</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="433" />
-            <source>Nota: </source>
-            <translation>Rating: </translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="452" />
-            <source>La API no devolvió la línea de tiempo de esta partida. Prueba a reintentar más tarde.</source>
-            <translation>The API did not return the timeline for this match. Try again later.</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="474" />
-            <source>Daño</source>
-            <translation>Damage</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="475" />
-            <source>al final de la partida</source>
-            <translation>at the end of the match</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="538" />
-            <source>Estadísticas</source>
-            <translation>Statistics</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="539" />
-            <source>finales</source>
-            <translation>final values</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="590" />
-            <source>Objetos</source>
-            <translation>Items</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="592" />
-            <source> objeto</source>
-            <translation> item</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="592" />
-            <source> objetos</source>
-            <translation> items</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="737" />
-            <source>Esta partida no tiene objetos en el catálogo local.</source>
-            <translation>This match has no items in the local catalog.</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="738" />
-            <source>La API no devolvió las compras de esta partida. Se reintentará al volver a abrirla.</source>
-            <translation>The API did not return the purchases for this match. It will retry when you open it again.</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="757" />
-            <source>Comparar jugadores</source>
-            <translation>Compare players</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="759" />
-            <source>Tú frente a </source>
-            <translation>You vs </translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="760" />
-            <source>Elige un jugador en cualquiera de los equipos</source>
-            <translation>Pick a player on either team</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="794" />
-            <source>Sin datos</source>
-            <translation>No data</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="819" />
-            <source>Ningún jugador seleccionado</source>
-            <translation>No player selected</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="831" />
-            <source>Usa el modo Comparar y pulsa una fila del equipo</source>
-            <translation>Use Compare mode and click a row on a team</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="841" />
-            <source>Ver perfil</source>
-            <translation>View profile</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="865" />
-            <source>Nota y etiquetas</source>
-            <translation>Note and tags</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="866" />
-            <source>Nota privada y etiquetas para filtrar en el Historial</source>
-            <translation>Private note and tags to filter in History</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="880" />
-            <source>Nota de la partida</source>
-            <translation>Match note</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="887" />
-            <source>Etiquetas (separadas por coma)</source>
-            <translation>Tags (comma separated)</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="896" />
-            <source>Guardando…</source>
-            <translation>Saving…</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="896" />
-            <source>Guardar nota</source>
-            <translation>Save note</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="904" />
-            <source>Compartir tarjeta PNG</source>
-            <translation>Share card PNG</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="923" />
-            <source>Equipos</source>
-            <translation>Teams</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="782" />
-            <location filename="../qml/screens/DetailScreen.qml" line="782" />
-            <location filename="../qml/screens/DetailScreen.qml" line="1140" />
-            <source>Tú</source>
-            <translation>You</translation>
-        </message>
-        <message>
-            <source>Amber vs Sapphire</source>
-            <translation>Amber vs Sapphire</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="925" />
-            <source>bajas</source>
-            <translation>kills</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="1039" />
-            <source>VICTORIA</source>
-            <translation>WIN</translation>
-        </message>
-        <message>
-            <source>TÚ</source>
-            <translation>YOU</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/DetailScreen.qml" line="1187" />
-            <source>La API no devolvió la lista de jugadores de esta partida.</source>
-            <translation>The API did not return the player list for this match.</translation>
-        </message>
-    </context>
-    <context>
-        <name>FriendsScreen</name>
-        <message>
-            <location filename="../qml/screens/FriendsScreen.qml" line="23" />
-            <source>Amigos</source>
-            <translation>Friends</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/FriendsScreen.qml" line="24" />
-            <source>Sigue a otros jugadores y compara vuestras partidas compartidas</source>
-            <translation>Follow other players and compare your shared matches</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/FriendsScreen.qml" line="40" />
-            <source>ID, SteamID64, [U:1:N] o URL de Steam del amigo</source>
-            <translation>Friend ID, SteamID64, [U:1:N] or Steam URL</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/FriendsScreen.qml" line="52" />
-            <source>Añadir amigo</source>
-            <translation>Add friend</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/FriendsScreen.qml" line="72" />
-            <source>Todavía no sigues a nadie. Añade un amigo por su ID o URL de Steam.</source>
-            <translation>You are not following anyone yet. Add a friend by ID or Steam URL.</translation>
-        </message>
-        <message>
-            <location filename="../qml/screens/FriendsScreen.qml" line="73" />
+        <translation>Win probability: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="676"/>
+        <source>Logros: </source>
+        <translation>Achievements: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="682"/>
+        <source>Heroes recomendados: </source>
+        <translation>Recommended heroes: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="695"/>
+        <source>Mejores héroes</source>
+        <translation>Top heroes</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="696"/>
+        <source>por partidas jugadas</source>
+        <translation>by matches played</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="750"/>
+        <source> partida</source>
+        <translation> match</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DashboardScreen.qml" line="750"/>
+        <source> partidas</source>
+        <translation> matches</translation>
+    </message>
+</context>
+<context>
+    <name>DetailScreen</name>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="81"/>
+        <source>Armas</source>
+        <translation>Weapons</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="82"/>
+        <source>Vitalidad</source>
+        <translation>Vitality</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="83"/>
+        <source>Espíritu</source>
+        <translation>Spirit</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="84"/>
+        <source>Otros</source>
+        <translation>Other</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="117"/>
+        <source>Historial</source>
+        <translation>History</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="127"/>
+        <source>Detalle de partida</source>
+        <translation>Match detail</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="133"/>
+        <source>Cerrar comparación</source>
+        <translation>Close compare</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="133"/>
+        <source>Comparar</source>
+        <translation>Compare</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="143"/>
+        <source>Exportar PNG</source>
+        <translation>Export PNG</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="149"/>
+        <source>Copiar resumen</source>
+        <translation>Copy summary</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="169"/>
+        <source>No se pudo descargar el detalle (sin conexión). El historial local sigue disponible.</source>
+        <translation>Could not download the details (offline). Local history is still available.</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="171"/>
+        <source>Elige una partida en el Resumen o en el Historial.</source>
+        <translation>Pick a match in Overview or History.</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="296"/>
+        <source>V</source>
+        <translation>W</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="296"/>
+        <source>D</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="332"/>
+        <source>Bajas</source>
+        <translation>Kills</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="333"/>
+        <source>Muertes</source>
+        <translation>Deaths</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="334"/>
+        <source>Asistencias</source>
+        <translation>Assists</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="335"/>
+        <source>KDA</source>
+        <translation>KDA</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="368"/>
+        <source>SOULS</source>
+        <translation>SOULS</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="386"/>
+        <source>SOULS / MIN</source>
+        <translation>SOULS / MIN</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="404"/>
+        <source>DURACIÓN</source>
+        <translation>DURATION</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="432"/>
+        <source>Souls a lo largo de la partida</source>
+        <translation>Souls over the match</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="433"/>
+        <source>Nota: </source>
+        <translation>Rating: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="452"/>
+        <source>La API no devolvió la línea de tiempo de esta partida. Prueba a reintentar más tarde.</source>
+        <translation>The API did not return the timeline for this match. Try again later.</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="474"/>
+        <source>Daño</source>
+        <translation>Damage</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="475"/>
+        <source>al final de la partida</source>
+        <translation>at the end of the match</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="538"/>
+        <source>Estadísticas</source>
+        <translation>Statistics</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="539"/>
+        <source>finales</source>
+        <translation>final values</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="590"/>
+        <source>Objetos</source>
+        <translation>Items</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="592"/>
+        <source> objeto</source>
+        <translation> item</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="592"/>
+        <source> objetos</source>
+        <translation> items</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="737"/>
+        <source>Esta partida no tiene objetos en el catálogo local.</source>
+        <translation>This match has no items in the local catalog.</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="738"/>
+        <source>La API no devolvió las compras de esta partida. Se reintentará al volver a abrirla.</source>
+        <translation>The API did not return the purchases for this match. It will retry when you open it again.</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="757"/>
+        <source>Comparar jugadores</source>
+        <translation>Compare players</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="759"/>
+        <source>Tú frente a </source>
+        <translation>You vs </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="760"/>
+        <source>Elige un jugador en cualquiera de los equipos</source>
+        <translation>Pick a player on either team</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="794"/>
+        <source>Sin datos</source>
+        <translation>No data</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="819"/>
+        <source>Ningún jugador seleccionado</source>
+        <translation>No player selected</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="831"/>
+        <source>Usa el modo Comparar y pulsa una fila del equipo</source>
+        <translation>Use Compare mode and click a row on a team</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="841"/>
+        <source>Ver perfil</source>
+        <translation>View profile</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="865"/>
+        <source>Nota y etiquetas</source>
+        <translation>Note and tags</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="866"/>
+        <source>Nota privada y etiquetas para filtrar en el Historial</source>
+        <translation>Private note and tags to filter in History</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="880"/>
+        <source>Nota de la partida</source>
+        <translation>Match note</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="887"/>
+        <source>Etiquetas (separadas por coma)</source>
+        <translation>Tags (comma separated)</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="896"/>
+        <source>Guardando…</source>
+        <translation>Saving…</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="896"/>
+        <source>Guardar nota</source>
+        <translation>Save note</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="904"/>
+        <source>Compartir tarjeta PNG</source>
+        <translation>Share card PNG</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="923"/>
+        <source>Equipos</source>
+        <translation>Teams</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="782"/>
+        <location filename="../qml/screens/DetailScreen.qml" line="782"/>
+        <location filename="../qml/screens/DetailScreen.qml" line="1140"/>
+        <source>Tú</source>
+        <translation>You</translation>
+    </message>
+    <message>
+        <source>Amber vs Sapphire</source>
+        <translation type="vanished">Amber vs Sapphire</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="925"/>
+        <source>bajas</source>
+        <translation>kills</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="1039"/>
+        <source>VICTORIA</source>
+        <translation>WIN</translation>
+    </message>
+    <message>
+        <source>TÚ</source>
+        <translation type="vanished">YOU</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/DetailScreen.qml" line="1187"/>
+        <source>La API no devolvió la lista de jugadores de esta partida.</source>
+        <translation>The API did not return the player list for this match.</translation>
+    </message>
+</context>
+<context>
+    <name>FriendsScreen</name>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="23"/>
+        <source>Amigos</source>
+        <translation>Friends</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="24"/>
+        <source>Sigue a otros jugadores y compara vuestras partidas compartidas</source>
+        <translation>Follow other players and compare your shared matches</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="40"/>
+        <source>ID, SteamID64, [U:1:N] o URL de Steam del amigo</source>
+        <translation>Friend ID, SteamID64, [U:1:N] or Steam URL</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="52"/>
+        <source>Añadir amigo</source>
+        <translation>Add friend</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="72"/>
+        <source>Todavía no sigues a nadie. Añade un amigo por su ID o URL de Steam.</source>
+        <translation>You are not following anyone yet. Add a friend by ID or Steam URL.</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="73"/>
+        <source>No se pudo leer la base local.</source>
+        <translation>Could not read the local database.</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="105"/>
+        <source>Comparativa</source>
+        <translation>Comparison</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="106"/>
+        <source>solo partidas donde aparecéis los dos</source>
+        <translation>only matches where both of you appear</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="118"/>
+        <source>Aún no hay partidas compartidas guardadas con este amigo. Abre partidas donde aparezca para cargar la plantilla.</source>
+        <translation>No shared matches saved with this friend yet. Open matches where they appear to load the roster.</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="156"/>
+        <location filename="../qml/screens/FriendsScreen.qml" line="157"/>
+        <source>Tú</source>
+        <translation>You</translation>
+    </message>
+    <message>
+        <source>Victorias: </source>
+        <translation type="vanished">Wins: </translation>
+    </message>
+    <message>
+        <source>Souls medios: </source>
+        <translation type="vanished">Average souls: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="184"/>
+        <location filename="../qml/screens/FriendsScreen.qml" line="185"/>
+        <source>Amigo</source>
+        <translation>Friend</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="205"/>
+        <location filename="../qml/screens/FriendsScreen.qml" line="222"/>
+        <source>Victorias</source>
+        <translation>Wins</translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="207"/>
+        <location filename="../qml/screens/FriendsScreen.qml" line="224"/>
+        <location filename="../qml/screens/FriendsScreen.qml" line="384"/>
+        <source>Win rate </source>
+        <translation>Win rate </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="209"/>
+        <location filename="../qml/screens/FriendsScreen.qml" line="226"/>
+        <source>Souls medios </source>
+        <translation>Average souls </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="235"/>
+        <source>Última partida compartida: </source>
+        <translation>Last shared match: </translation>
+    </message>
+    <message>
+        <location filename="../qml/screens/FriendsScreen.qml" line="244"/>
             <source>No se pudo leer la base local.</source>
             <translation>Could not read the local database.</translation>
         </message>
