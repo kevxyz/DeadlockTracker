@@ -391,7 +391,8 @@ _REGLAS = [
     '@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}',
     # Modern visual system — layered surfaces, crisp controls and restrained occult glow
     '.stApp{background:' + FONDO_PAGINA + ';background-attachment:fixed;color:var(--crema);}',
-    '[data-testid="stHeader"]{background:rgba(16,19,17,.76)!important;backdrop-filter:blur(18px);border-bottom:1px solid rgba(145,179,154,.14);}',
+    '[data-testid="stHeader"]{display:none!important;}',
+    '[data-testid="stToolbar"]{display:none!important;}',
     '[data-testid="stMainBlockContainer"]{max-width:1480px;padding-top:1.25rem;padding-bottom:5.5rem;}',
     '[data-testid="stMain"]::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-image:linear-gradient(rgba(145,179,154,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(145,179,154,.022) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,#000,transparent 72%);}',
     'h1,h2,h3{letter-spacing:.015em;}',
