@@ -693,3 +693,91 @@ def test_main_escribe_webp_acentos_y_avisa_de_fallos(tmp_path, monkeypatch, caps
     assert set(datos) == {"lady-geist", "otro-heroe"} and datos["lady-geist"]["nombre"] == "Lady Geist"
     assert datos["otro-heroe"]["acento"] == "#112233"  # el acento de un héroe anterior no se pierde
     assert "Vacio.png" in capsys.readouterr().err
+
+# ============================================================
+# Tests para rank_tab_html
+# ============================================================
+def test_rank_tab_html_none_es():
+    """Sin datos: muestra 'Rango no disponible' en espanol."""
+    html = ds.rank_tab_html(None, "es")
+    assert "Rango no disponible" in html
+    assert 'class="rank-vacio"' in html
+
+
+def test_rank_tab_html_none_en():
+    """Sin datos: muestra 'Rank unavailable' en ingles."""
+    html = ds.rank_tab_html(None, "en")
+    assert "Rank unavailable" in html
+    assert 'class="rank-vacio"' in html
+
+
+def test_rank_tab_html_con_rango_completo():
+    """Con rango: imagen grande, nombre grande, fila progresion, percentil."""
+    rank_data = {
+        "rank": "Mystic II",
+        "rank_badge_url": "https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp",
+        "rank_percentile": 12.5,
+        "match_id": 42,
+        "neighbors": {
+            "anterior": {"label": "Mystic I", "badge_url": "https://api.deadlock-api.com/v1/assets/ranks/5/1/image?format=webp"},
+            "actual": {"label": "Mystic II", "badge_url": "https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp"},
+            "siguiente": {"label": "Mystic III", "badge_url": "https://api.deadlock-api.com/v1/assets/ranks/5/3/image?format=webp"},
+        },
+    }
+    html = ds.rank_tab_html(rank_data, "es")
+    # Imagen grande del rango actual
+    assert 'class="rank-imagen-grande"' in html
+    assert "Mystic II" in html
+    # Nombre grande
+    assert 'class="rank-nombre-grande"' in html
+    # Percentil
+    assert "Top 12.5%" in html
+    # Fila progresion
+    assert 'class="rank-fila-progresion"' in html
+    # Anterior, actual, siguiente
+    assert "Mystic I" in html
+    assert "Mystic III" in html
+    # Info de partida
+    assert "Desde la partida #42" in html
+
+
+def test_rank_tab_html_sin_percentil():
+    """Sin percentil: no muestra 'Top X%'."""
+    rank_data = {
+        "rank": "Obscurus",
+        "rank_badge_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank00_lg.webp",
+        "rank_percentile": None,
+        "match_id": None,
+        "neighbors": {"anterior": None, "actual": None, "siguiente": None},
+    }
+    html = ds.rank_tab_html(rank_data, "es")
+    assert "Top" not in html
+    assert "Obscurus" in html
+
+
+def test_rank_tab_html_sin_badge_url_fallback():
+    """Sin badge URL valida: muestra inicial del rango."""
+    rank_data = {
+        "rank": "Mystic II",
+        "rank_badge_url": None,
+        "rank_percentile": None,
+        "match_id": None,
+        "neighbors": {"anterior": None, "actual": None, "siguiente": None},
+    }
+    html = ds.rank_tab_html(rank_data, "es")
+    assert 'class="rank-imagen-fallback"' in html
+    assert "M" in html  # inicial de Mystic
+
+
+def test_rank_tab_html_sin_vecinos():
+    """Sin vecinos: fila progresion vacia."""
+    rank_data = {
+        "rank": "Mystic II",
+        "rank_badge_url": "https://api.deadlock-api.com/v1/assets/ranks/5/2/image?format=webp",
+        "rank_percentile": None,
+        "match_id": None,
+        "neighbors": {},
+    }
+    html = ds.rank_tab_html(rank_data, "es")
+    assert 'class="rank-fila-progresion"' in html
+    assert "Mystic II" in html

@@ -80,6 +80,7 @@ TEXTS = {
         "heroes_tab": "Héroes",
         "matches_tab": "Partidas",
         "players_tab": "Jugadores",
+        "rank_tab": "Rango",
         "trend_not_enough": "Hacen falta al menos {minimum} partidas para ver tendencias.",
         "trend_window": "Ventana móvil (partidas)",
         "trend_wr": "Win rate móvil ({window} partidas)",
@@ -182,6 +183,11 @@ TEXTS = {
         "rank_at_match": "Rango registrado al inicio de la partida",
         "rank_unknown": "Rango no disponible",
         "rank_fetch_error": "No se pudo cargar el rango más reciente ({error}).",
+        "rank_anterior": "Anterior",
+        "rank_actual": "Actual",
+        "rank_siguiente": "Siguiente",
+        "rank_sin_datos": "Aún no se ha registrado un rango para este jugador.",
+        "rank_partida": "Desde la partida",
         "player_card": "Jugador {account_id}",
         "encounter_games": "partidas",
         "encounter_record": "Tu récord",
@@ -251,6 +257,7 @@ TEXTS = {
         "heroes_tab": "Heroes",
         "matches_tab": "Matches",
         "players_tab": "Players",
+        "rank_tab": "Rank",
         "trend_not_enough": "At least {minimum} matches are needed to show trends.",
         "trend_window": "Rolling window (matches)",
         "trend_wr": "Rolling win rate ({window} matches)",
@@ -353,6 +360,11 @@ TEXTS = {
         "rank_at_match": "Rank recorded at match start",
         "rank_unknown": "Rank unavailable",
         "rank_fetch_error": "Could not load the latest rank ({error}).",
+        "rank_anterior": "Previous",
+        "rank_actual": "Current",
+        "rank_siguiente": "Next",
+        "rank_sin_datos": "No rank has been recorded for this player yet.",
+        "rank_partida": "From match",
         "player_card": "Player {account_id}",
         "encounter_games": "matches",
         "encounter_record": "Your record",
@@ -920,6 +932,83 @@ def aggregate_encounters(
     return grouped, covered
 
 
+def _rank_badge_url_from_rank(display_rank: int) -> str | None:
+    """Badge URL para un número de rango (display_rank) dado directamente."""
+    if display_rank == 0:
+        return "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank00_lg.webp"
+    if display_rank < 10:
+        return None
+    tier, subrank = divmod(display_rank, 10)
+    if 1 <= tier <= 11 and 1 <= subrank <= 6:
+        return f"https://api.deadlock-api.com/v1/assets/ranks/{tier}/{subrank}/image?format=webp"
+    return None
+
+
+def _rank_neighbor_rank(display_rank: int, direction: int) -> int | None:
+    """Dado un display_rank y una dirección (-1 anterior, +1 siguiente),
+    devuelve el display_rank del rango vecino válido saltando subranks inválidos.
+    Devuelve None si no existe vecino en esa dirección."""
+    if direction == -1:
+        if display_rank <= 0:
+            return None
+        if display_rank == 1:
+            return 0  # Obscurus
+        if display_rank < 10:
+            return None  # rangos 2-9 no existen
+        tier, subrank = divmod(display_rank, 10)
+        if subrank > 1:
+            return display_rank - 1
+        # subrank == 1: saltar al último subrank del tier anterior
+        if tier == 1:
+            return 0  # Obscurus
+        return (tier - 1) * 10 + 6
+    else:  # direction == 1
+        if display_rank >= 116:
+            return None
+        if display_rank == 0:
+            return 11  # Initiate I
+        if display_rank < 10:
+            return None  # rangos 1-9 no existen
+        tier, subrank = divmod(display_rank, 10)
+        if subrank < 6:
+            return display_rank + 1
+        # subrank == 6: saltar al primer subrank del tier siguiente
+        if tier >= 11:
+            return None  # Eternus VI es el último
+        return (tier + 1) * 10 + 1
+
+
+def _rank_neighbors(display_rank: int | None) -> dict:
+    """Dado un display_rank, devuelve info de anterior / actual / siguiente."""
+    if display_rank is None:
+        return {"anterior": None, "actual": None, "siguiente": None}
+
+    actual_label = _rank_label(display_rank)
+    actual_badge = _rank_badge_url_from_rank(display_rank)
+
+    anterior = None
+    ar = _rank_neighbor_rank(display_rank, -1)
+    if ar is not None:
+        anterior = {
+            "label": _rank_label(ar),
+            "badge_url": _rank_badge_url_from_rank(ar),
+        }
+
+    siguiente = None
+    sr = _rank_neighbor_rank(display_rank, 1)
+    if sr is not None:
+        siguiente = {
+            "label": _rank_label(sr),
+            "badge_url": _rank_badge_url_from_rank(sr),
+        }
+
+    return {
+        "anterior": anterior,
+        "actual": {"label": actual_label, "badge_url": actual_badge},
+        "siguiente": siguiente,
+    }
+
+
 def latest_player_rank(rows: list, matches: list, account_id: int) -> dict | None:
     """Return the newest recorded rank for this player in the supplied match rosters."""
     matches_by_id = {
@@ -947,11 +1036,22 @@ def latest_player_rank(rows: list, matches: list, account_id: int) -> dict | Non
             continue
         rank = _player_rank(player)
         if rank:
+            value = next(
+                (
+                    player.get(key)
+                    for key in ("player_rank_initial_display_rank", "starting_rank", "rank")
+                    if isinstance(player.get(key), (int, float, str))
+                ),
+                None,
+            )
+            number = _number(value)
+            display_rank = int(number) if number is not None and number.is_integer() else None
             return {
                 "rank": rank,
                 "rank_badge_url": _rank_badge_url(player),
                 "rank_percentile": _rank_percentile(player),
                 "match_id": int(match_id),
+                "display_rank": display_rank,
             }
     return None
 
@@ -2124,6 +2224,15 @@ def _show_wiki_fallback_notice(language: str, message_key: str, error: dt.ApiErr
 
 
 def _select_player_profile(account_id: int, language: str) -> None:
+    # Initialize navigation history if not present
+    if "player_history" not in st.session_state:
+        st.session_state.player_history = []
+
+    # Save current view before switching (if we're already on a player profile)
+    current_player = st.session_state.get("player")
+    if current_player is not None and current_player != str(account_id):
+        st.session_state.player_history.append(current_player)
+
     st.session_state["player"] = str(account_id)
     st.session_state["auto-sync-player"] = True
     st.session_state["period-days"] = 0
@@ -2495,8 +2604,8 @@ def render(conn) -> None:
         tx(language, "matches_tab"),
         tx(language, "players_tab"),
     ]
-    tab_trend, tab_activity, tab_heroes, tab_matches, tab_players = st.tabs(
-        tab_names,
+    tab_trend, tab_activity, tab_heroes, tab_matches, tab_players, tab_rank = st.tabs(
+        tab_names + [tx(language, "rank_tab")],
         key="dashboard-tabs",
         on_change="rerun",
     )
@@ -2881,6 +2990,15 @@ def render(conn) -> None:
 
     if tab_players.open:
         with tab_players:
+            # Back button if we have navigation history
+            if st.session_state.get("player_history"):
+                col_back, _ = st.columns([1, 10])
+                with col_back:
+                    if st.button("← Atrás", help="Ver perfil anterior"):
+                        prev = st.session_state.player_history.pop()
+                        st.session_state.player = prev
+                        st.rerun()
+
             st.caption(tx(language, "players_intro"))
             roster_rows = rows[:100]
             roster_ids = tuple(
@@ -2987,6 +3105,38 @@ def render(conn) -> None:
                             )
                 else:
                     column.info(tx(language, "no_encounters"))
+
+    if tab_rank.open:
+        with tab_rank:
+            roster_rows = rows[:100]
+            roster_ids = tuple(
+                int(row["match_id"])
+                for row in roster_rows
+                if row.get("match_id") is not None
+            )
+            try:
+                with st.spinner(tx(language, "players_loading")):
+                    rosters = _cached_player_rosters(roster_ids) if roster_ids else []
+            except (dt.ApiError, ValueError) as err:
+                st.warning(tx(
+                    language,
+                    "players_fetch_error",
+                    error=_localized_error(err, language),
+                ))
+                rosters = []
+            latest = latest_player_rank(roster_rows, rosters, account_id)
+            if latest:
+                display_rank = latest.get("display_rank")
+                latest["neighbors"] = _rank_neighbors(display_rank)
+                st.markdown(
+                    diseno.rank_tab_html(latest, language),
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    diseno.rank_tab_html(None, language),
+                    unsafe_allow_html=True,
+                )
 
 
 def main() -> None:
