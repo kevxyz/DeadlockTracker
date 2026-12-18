@@ -480,9 +480,9 @@ def test_qml_expone_las_funciones_nuevas():
     from services.paths import QML_DIR
 
     main = (QML_DIR / "Main.qml").read_text(encoding="utf-8")
-    assert "miniPanel" in main and "FriendsScreen.qml" in main and "Ctrl+M" in main and "Ctrl+6" in main
+    assert "miniPanel" in main and "FriendsScreen.qml" in main and "Ctrl+M" in main and "Ctrl+6" in main and "Ctrl+7" in main and "PatchesScreen.qml" in main
     sidebar = (QML_DIR / "components" / "DLSidebar.qml").read_text(encoding="utf-8")
-    assert "Amigos" in sidebar and "Ctrl+6" in sidebar
+    assert "Amigos" in sidebar and "Parches" in sidebar and "Ctrl+7" in sidebar
     theme = (QML_DIR / "theme" / "Theme.qml").read_text(encoding="utf-8")
     assert "applyCustomTheme" in theme
     settings = (QML_DIR / "screens" / "SettingsScreen.qml").read_text(encoding="utf-8")
@@ -505,13 +505,15 @@ def test_qml_expone_las_funciones_nuevas():
     assert "Friends.enter" in friends and "Friends.compareData" in friends
 
 
-def test_navegacion_seis_secciones(app_vm):
+def test_navegacion_siete_secciones(app_vm):
     app_vm.setNav(4)
     assert app_vm.navIndex == 4
     app_vm.setNav(5)
     assert app_vm.navIndex == 5
+    app_vm.setNav(6)
+    assert app_vm.navIndex == 6
     app_vm.setNav(99)
-    assert app_vm.navIndex == 5
+    assert app_vm.navIndex == 6
     app_vm.setNav(0)
     assert app_vm.navIndex == 0
 
