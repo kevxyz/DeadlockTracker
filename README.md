@@ -18,11 +18,11 @@ núcleo existente (`deadlock_tracker.py`: API, SQLite, estadísticas). El dashbo
 desktop_app.py            entrada fina -> ui.app.main()   (--smoke, --benchmark)
 deadlock_tracker.py       núcleo existente (API, SQLite, stats)  [reutilizado]
 data/                     database.py (WAL, índices, filtros, paginado), models.py
-                          (MatchListModel/HeroListModel), analytics.py, game.py
+                          (MatchListModel/HeroListModel), analytics.py, game.py, patches.py
 services/                 paths, settings (INI), logging rotativo, tasks (QThreadPool),
-                          cache (TTL), sync_service, export_service
+                          cache (TTL), sync_service, export_service, patches_service
 viewmodels/               app_vm, dashboard_vm, history_vm, detail_vm, heroes_vm,
-                          trends_vm, settings_vm, loaders  (QObject tipados)
+                          trends_vm, friends_vm, patches_vm, settings_vm, loaders  (QObject tipados)
 ui/app.py                 arranque, fuentes, i18n (.qm), smoke, benchmark
 ui/icons.py               DLIconProvider: SVG propios con tinte (image://dlicons/...)
 ui/qml/theme/Theme.qml    singleton con TODOS los tokens (color, fuente, duración, texturas)
@@ -173,7 +173,14 @@ capturas: `desktop_app.py --capture screenshots` (la carpeta no se versiona).
 5. **Tendencias**: winrate y souls/min con media móvil (5/10/20), KDA semanal (16 semanas),
    mapa de calor día × hora y **progreso de rango** (badge por partida clasificatoria,
    guardado en la sincronización).
-6. **Ajustes**: selector de **Tema** (12 tarjetas con retrato del héroe, emblema, paleta y
+6. **Parches**: últimos 5 parches oficiales (feed `/v2/patches` de deadlock-api: Steam News
+   y foro, con caché de 6 h). Cada parche separa a los héroes en **Mejorados** (verde, flecha
+   arriba), **Nerfeados** (rojo, flecha abajo) y **Mixtos y ajustes** (oro/gris), con retrato,
+   cantidad de cambios y detalle línea por línea al pulsar un héroe; chips de resumen
+   (`buffs`, `nerfs`, `ajustes`, `arreglos`, `héroes`) y botón para abrir la nota oficial.
+   La clasificación de cada línea (buff / nerf / ajuste / arreglo) se hace en `data/patches.py`
+   con reglas de texto (cooldown, daño, salud, radio, duración, «no longer», «fixed»...).
+7. **Ajustes**: selector de **Tema** (12 tarjetas con retrato del héroe, emblema, paleta y
    tono; se aplica al instante), jugador/cuenta (ID, SteamID64, `[U:1:N]` o URL), "Volver a mi perfil",
    sincronización automática, idioma (English / Español), Reducir movimiento, Modo
    rendimiento, Vista compacta, borrar caché, exportar CSV/JSON, abrir carpeta. Además: **Ventana y sistema**
@@ -191,7 +198,7 @@ fatales → toast animado con barra de tiempo.
 
 ### Atajos y ventana
 
-`Ctrl+1..5` cambia de pantalla · `F5` sincroniza · `F3` muestra FPS/frame time ·
+`Ctrl+1..7` cambia de pantalla · `F5` sincroniza · `F3` muestra FPS/frame time ·
 `F11` maximiza/restaura · `Alt+F4` cierra (o oculta en la bandeja si está activado). El botón
 de la barra de título contrae/expande el menú a iconos. Ventana
 sin marco con `startSystemMove` / `startSystemResize`, doble clic en la barra maximiza,
