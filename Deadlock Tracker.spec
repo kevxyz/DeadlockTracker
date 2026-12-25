@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(SPECPATH)
 
 datas = []
-for rel in ("ui/qml", "ui/translations", "assets/fonts", "assets/icons", "assets/textures", "assets/heroes", "assets/teams", "assets/themes"):
+for rel in ("ui/qml", "ui/translations", "assets/fonts", "assets/icons", "assets/textures", "assets/heroes", "assets/teams", "assets/themes", "assets/api", "assets/sounds"):
     src = ROOT / rel
     if src.is_dir():
         datas.append((str(src), rel))
@@ -18,7 +18,7 @@ EXCLUDES = [
     "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtWebEngineQuick",
     "PySide6.QtWebEngineQuickDelegatesQml", "PySide6.QtPdf", "PySide6.QtPdfQuick",
     "PySide6.QtPdfWidgets", "PySide6.QtCharts", "PySide6.QtGraphs", "PySide6.QtGraphsWidgets",
-    "PySide6.QtQuick3D", "PySide6.QtMultimedia", "PySide6.QtMultimediaWidgets", "PySide6.QtSql",
+    "PySide6.QtQuick3D", "PySide6.QtMultimediaWidgets", "PySide6.QtSql",
     "PySide6.QtTest", "PySide6.QtDesigner", "PySide6.QtHelp", "PySide6.QtUiTools",
     "tkinter", "matplotlib", "pandas", "streamlit", "numpy", "scipy", "unittest", "pydoc",
 ]
