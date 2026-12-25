@@ -1,0 +1,886 @@
+[
+ {
+  "id": 1,
+  "name": "Infernus",
+  "class_name": "hero_inferno",
+  "slug": "inferno",
+  "color": "#C93C26",
+  "files": {
+   "card": "assets/api/heroes/inferno_card.webp",
+   "small": "assets/api/heroes/inferno_small.webp",
+   "critical": "assets/api/heroes/inferno_critical.webp",
+   "gloat": "assets/api/heroes/inferno_gloat.webp",
+   "background": "assets/api/heroes/inferno_background.webp",
+   "name": "assets/api/heroes/inferno_name.svg"
+  }
+ },
+ {
+  "id": 2,
+  "name": "Seven",
+  "class_name": "hero_gigawatt",
+  "slug": "gigawatt",
+  "color": "#CC861E",
+  "files": {
+   "card": "assets/api/heroes/gigawatt_card.webp",
+   "small": "assets/api/heroes/gigawatt_small.webp",
+   "critical": "assets/api/heroes/gigawatt_critical.webp",
+   "gloat": "assets/api/heroes/gigawatt_gloat.webp",
+   "background": "assets/api/heroes/gigawatt_background.webp",
+   "name": "assets/api/heroes/gigawatt_name.svg"
+  }
+ },
+ {
+  "id": 3,
+  "name": "Vindicta",
+  "class_name": "hero_hornet",
+  "slug": "hornet",
+  "color": "#A2C7E5",
+  "files": {
+   "card": "assets/api/heroes/hornet_card.webp",
+   "small": "assets/api/heroes/hornet_small.webp",
+   "critical": "assets/api/heroes/hornet_critical.webp",
+   "gloat": "assets/api/heroes/hornet_gloat.webp",
+   "background": "assets/api/heroes/hornet_background.webp",
+   "name": "assets/api/heroes/hornet_name.svg"
+  }
+ },
+ {
+  "id": 4,
+  "name": "Lady Geist",
+  "class_name": "hero_ghost",
+  "slug": "ghost",
+  "color": "#218440",
+  "files": {
+   "card": "assets/api/heroes/ghost_card.webp",
+   "small": "assets/api/heroes/ghost_small.webp",
+   "critical": "assets/api/heroes/ghost_critical.webp",
+   "gloat": "assets/api/heroes/ghost_gloat.webp",
+   "background": "assets/api/heroes/ghost_background.webp",
+   "name": "assets/api/heroes/ghost_name.svg"
+  }
+ },
+ {
+  "id": 6,
+  "name": "Abrams",
+  "class_name": "hero_atlas",
+  "slug": "atlas",
+  "color": "#2092AE",
+  "files": {
+   "card": "assets/api/heroes/atlas_card.webp",
+   "small": "assets/api/heroes/atlas_small.webp",
+   "critical": "assets/api/heroes/atlas_critical.webp",
+   "gloat": "assets/api/heroes/atlas_gloat.webp",
+   "background": "assets/api/heroes/atlas_background.webp",
+   "name": "assets/api/heroes/atlas_name.svg"
+  }
+ },
+ {
+  "id": 7,
+  "name": "Wraith",
+  "class_name": "hero_wraith",
+  "slug": "wraith",
+  "color": "#944D78",
+  "files": {
+   "card": "assets/api/heroes/wraith_card.webp",
+   "small": "assets/api/heroes/wraith_small.webp",
+   "critical": "assets/api/heroes/wraith_critical.webp",
+   "gloat": "assets/api/heroes/wraith_gloat.webp",
+   "background": "assets/api/heroes/wraith_background.webp",
+   "name": "assets/api/heroes/wraith_name.svg"
+  }
+ },
+ {
+  "id": 8,
+  "name": "McGinnis",
+  "class_name": "hero_forge",
+  "slug": "forge",
+  "color": "#23549D",
+  "files": {
+   "card": "assets/api/heroes/forge_card.webp",
+   "small": "assets/api/heroes/forge_small.webp",
+   "critical": "assets/api/heroes/forge_critical.webp",
+   "gloat": "assets/api/heroes/forge_gloat.webp",
+   "background": "assets/api/heroes/forge_background.webp",
+   "name": "assets/api/heroes/forge_name.svg"
+  }
+ },
+ {
+  "id": 10,
+  "name": "Paradox",
+  "class_name": "hero_chrono",
+  "slug": "chrono",
+  "color": "#983952",
+  "files": {
+   "card": "assets/api/heroes/chrono_card.webp",
+   "small": "assets/api/heroes/chrono_small.webp",
+   "critical": "assets/api/heroes/chrono_critical.webp",
+   "gloat": "assets/api/heroes/chrono_gloat.webp",
+   "background": "assets/api/heroes/chrono_background.webp",
+   "name": "assets/api/heroes/chrono_name.svg"
+  }
+ },
+ {
+  "id": 11,
+  "name": "Dynamo",
+  "class_name": "hero_dynamo",
+  "slug": "dynamo",
+  "color": "#D0B945",
+  "files": {
+   "card": "assets/api/heroes/dynamo_card.webp",
+   "small": "assets/api/heroes/dynamo_small.webp",
+   "critical": "assets/api/heroes/dynamo_critical.webp",
+   "gloat": "assets/api/heroes/dynamo_gloat.webp",
+   "background": "assets/api/heroes/dynamo_background.webp",
+   "name": "assets/api/heroes/dynamo_name.svg"
+  }
+ },
+ {
+  "id": 12,
+  "name": "Kelvin",
+  "class_name": "hero_kelvin",
+  "slug": "kelvin",
+  "color": "#74ABBC",
+  "files": {
+   "card": "assets/api/heroes/kelvin_card.webp",
+   "small": "assets/api/heroes/kelvin_small.webp",
+   "critical": "assets/api/heroes/kelvin_critical.webp",
+   "gloat": "assets/api/heroes/kelvin_gloat.webp",
+   "background": "assets/api/heroes/kelvin_background.webp",
+   "name": "assets/api/heroes/kelvin_name.svg"
+  }
+ },
+ {
+  "id": 13,
+  "name": "Haze",
+  "class_name": "hero_haze",
+  "slug": "haze",
+  "color": "#AC6133",
+  "files": {
+   "card": "assets/api/heroes/haze_card.webp",
+   "small": "assets/api/heroes/haze_small.webp",
+   "critical": "assets/api/heroes/haze_critical.webp",
+   "gloat": "assets/api/heroes/haze_gloat.webp",
+   "background": "assets/api/heroes/haze_background.webp",
+   "name": "assets/api/heroes/haze_name.svg"
+  }
+ },
+ {
+  "id": 14,
+  "name": "Holliday",
+  "class_name": "hero_astro",
+  "slug": "astro",
+  "color": "#A35A1B",
+  "files": {
+   "card": "assets/api/heroes/astro_card.webp",
+   "small": "assets/api/heroes/astro_small.webp",
+   "critical": "assets/api/heroes/astro_critical.webp",
+   "gloat": "assets/api/heroes/astro_gloat.webp",
+   "background": "assets/api/heroes/astro_background.webp",
+   "name": "assets/api/heroes/astro_name.svg"
+  }
+ },
+ {
+  "id": 15,
+  "name": "Bebop",
+  "class_name": "hero_bebop",
+  "slug": "bebop",
+  "color": "#9F4734",
+  "files": {
+   "card": "assets/api/heroes/bebop_card.webp",
+   "small": "assets/api/heroes/bebop_small.webp",
+   "critical": "assets/api/heroes/bebop_critical.webp",
+   "gloat": "assets/api/heroes/bebop_gloat.webp",
+   "background": "assets/api/heroes/bebop_background.webp",
+   "name": "assets/api/heroes/bebop_name.svg"
+  }
+ },
+ {
+  "id": 16,
+  "name": "Calico",
+  "class_name": "hero_nano",
+  "slug": "nano",
+  "color": "#572798",
+  "files": {
+   "card": "assets/api/heroes/nano_card.webp",
+   "small": "assets/api/heroes/nano_small.webp",
+   "critical": "assets/api/heroes/nano_critical.webp",
+   "gloat": "assets/api/heroes/nano_gloat.webp",
+   "background": "assets/api/heroes/nano_background.webp",
+   "name": "assets/api/heroes/nano_name.svg"
+  }
+ },
+ {
+  "id": 17,
+  "name": "Grey Talon",
+  "class_name": "hero_orion",
+  "slug": "orion",
+  "color": "#5EB083",
+  "files": {
+   "card": "assets/api/heroes/orion_card.webp",
+   "small": "assets/api/heroes/orion_small.webp",
+   "critical": "assets/api/heroes/orion_critical.webp",
+   "gloat": "assets/api/heroes/orion_gloat.webp",
+   "background": "assets/api/heroes/orion_background.webp",
+   "name": "assets/api/heroes/orion_name.svg"
+  }
+ },
+ {
+  "id": 18,
+  "name": "Mo & Krill",
+  "class_name": "hero_krill",
+  "slug": "krill",
+  "color": "#C58428",
+  "files": {
+   "card": "assets/api/heroes/krill_card.webp",
+   "small": "assets/api/heroes/krill_small.webp",
+   "critical": "assets/api/heroes/krill_critical.webp",
+   "gloat": "assets/api/heroes/krill_gloat.webp",
+   "background": "assets/api/heroes/krill_background.webp",
+   "name": "assets/api/heroes/krill_name.svg"
+  }
+ },
+ {
+  "id": 19,
+  "name": "Shiv",
+  "class_name": "hero_shiv",
+  "slug": "shiv",
+  "color": "#E52A68",
+  "files": {
+   "card": "assets/api/heroes/shiv_card.webp",
+   "small": "assets/api/heroes/shiv_small.webp",
+   "critical": "assets/api/heroes/shiv_critical.webp",
+   "gloat": "assets/api/heroes/shiv_gloat.webp",
+   "background": "assets/api/heroes/shiv_background.webp",
+   "name": "assets/api/heroes/shiv_name.svg"
+  }
+ },
+ {
+  "id": 20,
+  "name": "Ivy",
+  "class_name": "hero_tengu",
+  "slug": "tengu",
+  "color": "#9D8CA9",
+  "files": {
+   "card": "assets/api/heroes/tengu_card.webp",
+   "small": "assets/api/heroes/tengu_small.webp",
+   "critical": "assets/api/heroes/tengu_critical.webp",
+   "gloat": "assets/api/heroes/tengu_gloat.webp",
+   "background": "assets/api/heroes/tengu_background.webp",
+   "name": "assets/api/heroes/tengu_name.svg"
+  }
+ },
+ {
+  "id": 21,
+  "name": "Kali",
+  "class_name": "hero_kali",
+  "slug": "kali",
+  "color": "#D7AE61",
+  "files": {
+   "card": "assets/api/heroes/kali_card.webp",
+   "small": "assets/api/heroes/kali_small.webp"
+  }
+ },
+ {
+  "id": 25,
+  "name": "Warden",
+  "class_name": "hero_warden",
+  "slug": "warden",
+  "color": "#4D68A3",
+  "files": {
+   "card": "assets/api/heroes/warden_card.webp",
+   "small": "assets/api/heroes/warden_small.webp",
+   "critical": "assets/api/heroes/warden_critical.webp",
+   "gloat": "assets/api/heroes/warden_gloat.webp",
+   "background": "assets/api/heroes/warden_background.webp",
+   "name": "assets/api/heroes/warden_name.svg"
+  }
+ },
+ {
+  "id": 27,
+  "name": "Yamato",
+  "class_name": "hero_yamato",
+  "slug": "yamato",
+  "color": "#625789",
+  "files": {
+   "card": "assets/api/heroes/yamato_card.webp",
+   "small": "assets/api/heroes/yamato_small.webp",
+   "critical": "assets/api/heroes/yamato_critical.webp",
+   "gloat": "assets/api/heroes/yamato_gloat.webp",
+   "background": "assets/api/heroes/yamato_background.webp",
+   "name": "assets/api/heroes/yamato_name.svg"
+  }
+ },
+ {
+  "id": 31,
+  "name": "Lash",
+  "class_name": "hero_lash",
+  "slug": "lash",
+  "color": "#4174BB",
+  "files": {
+   "card": "assets/api/heroes/lash_card.webp",
+   "small": "assets/api/heroes/lash_small.webp",
+   "critical": "assets/api/heroes/lash_critical.webp",
+   "gloat": "assets/api/heroes/lash_gloat.webp",
+   "background": "assets/api/heroes/lash_background.webp",
+   "name": "assets/api/heroes/lash_name.svg"
+  }
+ },
+ {
+  "id": 35,
+  "name": "Viscous",
+  "class_name": "hero_viscous",
+  "slug": "viscous",
+  "color": "#319826",
+  "files": {
+   "card": "assets/api/heroes/viscous_card.webp",
+   "small": "assets/api/heroes/viscous_small.webp",
+   "critical": "assets/api/heroes/viscous_critical.webp",
+   "gloat": "assets/api/heroes/viscous_gloat.webp",
+   "background": "assets/api/heroes/viscous_background.webp",
+   "name": "assets/api/heroes/viscous_name.svg"
+  }
+ },
+ {
+  "id": 38,
+  "name": "Gunslinger",
+  "class_name": "hero_gunslinger",
+  "slug": "gunslinger",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/gunslinger_card.webp",
+   "small": "assets/api/heroes/gunslinger_small.webp"
+  }
+ },
+ {
+  "id": 39,
+  "name": "The Boss",
+  "class_name": "hero_yakuza",
+  "slug": "yakuza",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/yakuza_card.webp",
+   "small": "assets/api/heroes/yakuza_small.webp"
+  }
+ },
+ {
+  "id": 48,
+  "name": "Wrecker",
+  "class_name": "hero_wrecker",
+  "slug": "wrecker",
+  "color": "#7F2DB1",
+  "files": {
+   "card": "assets/api/heroes/wrecker_card.webp",
+   "small": "assets/api/heroes/wrecker_small.webp"
+  }
+ },
+ {
+  "id": 49,
+  "name": "Rutger",
+  "class_name": "hero_rutger",
+  "slug": "rutger",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/rutger_card.webp",
+   "small": "assets/api/heroes/rutger_small.webp"
+  }
+ },
+ {
+  "id": 50,
+  "name": "Pocket",
+  "class_name": "hero_synth",
+  "slug": "synth",
+  "color": "#858617",
+  "files": {
+   "card": "assets/api/heroes/synth_card.webp",
+   "small": "assets/api/heroes/synth_small.webp",
+   "critical": "assets/api/heroes/synth_critical.webp",
+   "gloat": "assets/api/heroes/synth_gloat.webp",
+   "background": "assets/api/heroes/synth_background.webp",
+   "name": "assets/api/heroes/synth_name.svg"
+  }
+ },
+ {
+  "id": 51,
+  "name": "Thumper",
+  "class_name": "hero_thumper",
+  "slug": "thumper",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/thumper_card.webp",
+   "small": "assets/api/heroes/thumper_small.webp"
+  }
+ },
+ {
+  "id": 52,
+  "name": "Mirage",
+  "class_name": "hero_mirage",
+  "slug": "mirage",
+  "color": "#6A2E68",
+  "files": {
+   "card": "assets/api/heroes/mirage_card.webp",
+   "small": "assets/api/heroes/mirage_small.webp",
+   "critical": "assets/api/heroes/mirage_critical.webp",
+   "gloat": "assets/api/heroes/mirage_gloat.webp",
+   "background": "assets/api/heroes/mirage_background.webp",
+   "name": "assets/api/heroes/mirage_name.svg"
+  }
+ },
+ {
+  "id": 53,
+  "name": "Fathom",
+  "class_name": "hero_slork",
+  "slug": "slork",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/slork_card.webp",
+   "small": "assets/api/heroes/slork_small.webp"
+  }
+ },
+ {
+  "id": 54,
+  "name": "Cadence",
+  "class_name": "hero_cadence",
+  "slug": "cadence",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/cadence_card.webp",
+   "small": "assets/api/heroes/cadence_small.webp"
+  }
+ },
+ {
+  "id": 56,
+  "name": "Bomber",
+  "class_name": "hero_bomber",
+  "slug": "bomber",
+  "color": null,
+  "files": {}
+ },
+ {
+  "id": 57,
+  "name": "Shield Guy",
+  "class_name": "hero_shieldguy",
+  "slug": "shieldguy",
+  "color": null,
+  "files": {}
+ },
+ {
+  "id": 58,
+  "name": "Vyper",
+  "class_name": "hero_viper",
+  "slug": "viper",
+  "color": "#A7AD00",
+  "files": {
+   "card": "assets/api/heroes/viper_card.webp",
+   "small": "assets/api/heroes/viper_small.webp",
+   "critical": "assets/api/heroes/viper_critical.webp",
+   "gloat": "assets/api/heroes/viper_gloat.webp",
+   "background": "assets/api/heroes/viper_background.webp",
+   "name": "assets/api/heroes/viper_name.svg"
+  }
+ },
+ {
+  "id": 59,
+  "name": "Vandal",
+  "class_name": "hero_vandal",
+  "slug": "vandal",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/vandal_card.webp",
+   "small": "assets/api/heroes/vandal_small.webp"
+  }
+ },
+ {
+  "id": 60,
+  "name": "Sinclair",
+  "class_name": "hero_magician",
+  "slug": "magician",
+  "color": "#6B6B6B",
+  "files": {
+   "card": "assets/api/heroes/magician_card.webp",
+   "small": "assets/api/heroes/magician_small.webp",
+   "critical": "assets/api/heroes/magician_critical.webp",
+   "gloat": "assets/api/heroes/magician_gloat.webp",
+   "background": "assets/api/heroes/magician_background.webp",
+   "name": "assets/api/heroes/magician_name.svg"
+  }
+ },
+ {
+  "id": 61,
+  "name": "Trapper",
+  "class_name": "hero_trapper",
+  "slug": "trapper",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/trapper_card.webp",
+   "small": "assets/api/heroes/trapper_small.webp"
+  }
+ },
+ {
+  "id": 62,
+  "name": "Raven",
+  "class_name": "hero_operative",
+  "slug": "operative",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/operative_card.webp",
+   "small": "assets/api/heroes/operative_small.webp"
+  }
+ },
+ {
+  "id": 63,
+  "name": "Mina",
+  "class_name": "hero_vampirebat",
+  "slug": "vampirebat",
+  "color": "#A9171E",
+  "files": {
+   "card": "assets/api/heroes/vampirebat_card.webp",
+   "small": "assets/api/heroes/vampirebat_small.webp",
+   "critical": "assets/api/heroes/vampirebat_critical.webp",
+   "gloat": "assets/api/heroes/vampirebat_gloat.webp",
+   "background": "assets/api/heroes/vampirebat_background.webp",
+   "name": "assets/api/heroes/vampirebat_name.svg"
+  }
+ },
+ {
+  "id": 64,
+  "name": "Drifter",
+  "class_name": "hero_drifter",
+  "slug": "drifter",
+  "color": "#9D2C2B",
+  "files": {
+   "card": "assets/api/heroes/drifter_card.webp",
+   "small": "assets/api/heroes/drifter_small.webp",
+   "critical": "assets/api/heroes/drifter_critical.webp",
+   "gloat": "assets/api/heroes/drifter_gloat.webp",
+   "background": "assets/api/heroes/drifter_background.webp",
+   "name": "assets/api/heroes/drifter_name.svg"
+  }
+ },
+ {
+  "id": 65,
+  "name": "Venator",
+  "class_name": "hero_priest",
+  "slug": "priest",
+  "color": "#BD3599",
+  "files": {
+   "card": "assets/api/heroes/priest_card.webp",
+   "small": "assets/api/heroes/priest_small.webp",
+   "critical": "assets/api/heroes/priest_critical.webp",
+   "gloat": "assets/api/heroes/priest_gloat.webp",
+   "background": "assets/api/heroes/priest_background.webp",
+   "name": "assets/api/heroes/priest_name.svg"
+  }
+ },
+ {
+  "id": 66,
+  "name": "Victor",
+  "class_name": "hero_frank",
+  "slug": "frank",
+  "color": "#658B6F",
+  "files": {
+   "card": "assets/api/heroes/frank_card.webp",
+   "small": "assets/api/heroes/frank_small.webp",
+   "critical": "assets/api/heroes/frank_critical.webp",
+   "gloat": "assets/api/heroes/frank_gloat.webp",
+   "background": "assets/api/heroes/frank_background.webp",
+   "name": "assets/api/heroes/frank_name.svg"
+  }
+ },
+ {
+  "id": 67,
+  "name": "Paige",
+  "class_name": "hero_bookworm",
+  "slug": "bookworm",
+  "color": "#258F63",
+  "files": {
+   "card": "assets/api/heroes/bookworm_card.webp",
+   "small": "assets/api/heroes/bookworm_small.webp",
+   "critical": "assets/api/heroes/bookworm_critical.webp",
+   "gloat": "assets/api/heroes/bookworm_gloat.webp",
+   "background": "assets/api/heroes/bookworm_background.webp",
+   "name": "assets/api/heroes/bookworm_name.svg"
+  }
+ },
+ {
+  "id": 68,
+  "name": "Boho",
+  "class_name": "hero_boho",
+  "slug": "boho",
+  "color": null,
+  "files": {
+   "small": "assets/api/heroes/boho_small.webp"
+  }
+ },
+ {
+  "id": 69,
+  "name": "The Doorman",
+  "class_name": "hero_doorman",
+  "slug": "doorman",
+  "color": "#B77528",
+  "files": {
+   "card": "assets/api/heroes/doorman_card.webp",
+   "small": "assets/api/heroes/doorman_small.webp",
+   "critical": "assets/api/heroes/doorman_critical.webp",
+   "gloat": "assets/api/heroes/doorman_gloat.webp",
+   "background": "assets/api/heroes/doorman_background.webp",
+   "name": "assets/api/heroes/doorman_name.svg"
+  }
+ },
+ {
+  "id": 70,
+  "name": "Skyrunner",
+  "class_name": "hero_skyrunner",
+  "slug": "skyrunner",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/skyrunner_card.webp",
+   "small": "assets/api/heroes/skyrunner_small.webp"
+  }
+ },
+ {
+  "id": 71,
+  "name": "Swan",
+  "class_name": "hero_swan",
+  "slug": "swan",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/swan_card.webp",
+   "small": "assets/api/heroes/swan_small.webp"
+  }
+ },
+ {
+  "id": 72,
+  "name": "Billy",
+  "class_name": "hero_punkgoat",
+  "slug": "punkgoat",
+  "color": "#D4AD0E",
+  "files": {
+   "card": "assets/api/heroes/punkgoat_card.webp",
+   "small": "assets/api/heroes/punkgoat_small.webp",
+   "critical": "assets/api/heroes/punkgoat_critical.webp",
+   "gloat": "assets/api/heroes/punkgoat_gloat.webp",
+   "background": "assets/api/heroes/punkgoat_background.webp",
+   "name": "assets/api/heroes/punkgoat_name.svg"
+  }
+ },
+ {
+  "id": 73,
+  "name": "Druid",
+  "class_name": "hero_druid",
+  "slug": "druid",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/druid_card.webp",
+   "small": "assets/api/heroes/druid_small.webp"
+  }
+ },
+ {
+  "id": 74,
+  "name": "Graf",
+  "class_name": "hero_graf",
+  "slug": "graf",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/graf_card.webp",
+   "small": "assets/api/heroes/graf_small.webp"
+  }
+ },
+ {
+  "id": 75,
+  "name": "Fortuna",
+  "class_name": "hero_fortuna",
+  "slug": "fortuna",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/fortuna_card.webp",
+   "small": "assets/api/heroes/fortuna_small.webp"
+  }
+ },
+ {
+  "id": 76,
+  "name": "Graves",
+  "class_name": "hero_necro",
+  "slug": "necro",
+  "color": "#D9F334",
+  "files": {
+   "card": "assets/api/heroes/necro_card.webp",
+   "small": "assets/api/heroes/necro_small.webp",
+   "critical": "assets/api/heroes/necro_critical.webp",
+   "gloat": "assets/api/heroes/necro_gloat.webp",
+   "background": "assets/api/heroes/necro_background.webp",
+   "name": "assets/api/heroes/necro_name.svg"
+  }
+ },
+ {
+  "id": 77,
+  "name": "Apollo",
+  "class_name": "hero_fencer",
+  "slug": "fencer",
+  "color": "#FF3333",
+  "files": {
+   "card": "assets/api/heroes/fencer_card.webp",
+   "small": "assets/api/heroes/fencer_small.webp",
+   "critical": "assets/api/heroes/fencer_critical.webp",
+   "gloat": "assets/api/heroes/fencer_gloat.webp",
+   "background": "assets/api/heroes/fencer_background.webp",
+   "name": "assets/api/heroes/fencer_name.svg"
+  }
+ },
+ {
+  "id": 78,
+  "name": "Deadman Danny",
+  "class_name": "hero_deadpack",
+  "slug": "deadpack",
+  "color": "#CE8D2A",
+  "files": {
+   "card": "assets/api/heroes/deadpack_card.webp",
+   "small": "assets/api/heroes/deadpack_small.webp",
+   "critical": "assets/api/heroes/deadpack_critical.webp",
+   "gloat": "assets/api/heroes/deadpack_gloat.webp",
+   "background": "assets/api/heroes/deadpack_background.webp",
+   "name": "assets/api/heroes/deadpack_name.svg"
+  }
+ },
+ {
+  "id": 79,
+  "name": "Rem",
+  "class_name": "hero_familiar",
+  "slug": "familiar",
+  "color": "#5383D1",
+  "files": {
+   "card": "assets/api/heroes/familiar_card.webp",
+   "small": "assets/api/heroes/familiar_small.webp",
+   "critical": "assets/api/heroes/familiar_critical.webp",
+   "gloat": "assets/api/heroes/familiar_gloat.webp",
+   "background": "assets/api/heroes/familiar_background.webp",
+   "name": "assets/api/heroes/familiar_name.svg"
+  }
+ },
+ {
+  "id": 80,
+  "name": "Silver",
+  "class_name": "hero_werewolf",
+  "slug": "werewolf",
+  "color": "#BFBC9F",
+  "files": {
+   "card": "assets/api/heroes/werewolf_card.webp",
+   "small": "assets/api/heroes/werewolf_small.webp",
+   "critical": "assets/api/heroes/werewolf_critical.webp",
+   "gloat": "assets/api/heroes/werewolf_gloat.webp",
+   "background": "assets/api/heroes/werewolf_background.webp",
+   "name": "assets/api/heroes/werewolf_name.svg"
+  }
+ },
+ {
+  "id": 81,
+  "name": "Celeste",
+  "class_name": "hero_unicorn",
+  "slug": "unicorn",
+  "color": "#BBA9E1",
+  "files": {
+   "card": "assets/api/heroes/unicorn_card.webp",
+   "small": "assets/api/heroes/unicorn_small.webp",
+   "critical": "assets/api/heroes/unicorn_critical.webp",
+   "gloat": "assets/api/heroes/unicorn_gloat.webp",
+   "background": "assets/api/heroes/unicorn_background.webp",
+   "name": "assets/api/heroes/unicorn_name.svg"
+  }
+ },
+ {
+  "id": 82,
+  "name": "Opera",
+  "class_name": "hero_opera",
+  "slug": "opera",
+  "color": null,
+  "files": {}
+ },
+ {
+  "id": 83,
+  "name": "hero_testhero",
+  "class_name": "hero_testhero",
+  "slug": "testhero",
+  "color": null,
+  "files": {
+   "card": "assets/api/heroes/testhero_card.webp",
+   "small": "assets/api/heroes/testhero_small.webp",
+   "critical": "assets/api/heroes/testhero_critical.webp",
+   "gloat": "assets/api/heroes/testhero_gloat.webp",
+   "name": "assets/api/heroes/testhero_name.svg"
+  }
+ },
+ {
+  "id": 84,
+  "name": "Rat King",
+  "class_name": "hero_ratking",
+  "slug": "ratking",
+  "color": "#733033",
+  "files": {
+   "card": "assets/api/heroes/ratking_card.webp",
+   "small": "assets/api/heroes/ratking_small.webp",
+   "critical": "assets/api/heroes/ratking_critical.webp",
+   "gloat": "assets/api/heroes/ratking_gloat.webp",
+   "background": "assets/api/heroes/ratking_background.webp",
+   "name": "assets/api/heroes/ratking_name.svg"
+  }
+ },
+ {
+  "id": 85,
+  "name": "Solomon",
+  "class_name": "hero_chessmaster",
+  "slug": "chessmaster",
+  "color": "#AA9E7E",
+  "files": {
+   "card": "assets/api/heroes/chessmaster_card.webp",
+   "small": "assets/api/heroes/chessmaster_small.webp",
+   "critical": "assets/api/heroes/chessmaster_critical.webp",
+   "gloat": "assets/api/heroes/chessmaster_gloat.webp",
+   "background": "assets/api/heroes/chessmaster_background.webp",
+   "name": "assets/api/heroes/chessmaster_name.svg"
+  }
+ },
+ {
+  "id": 86,
+  "name": "Violet",
+  "class_name": "hero_artist",
+  "slug": "artist",
+  "color": "#653cbc",
+  "files": {
+   "card": "assets/api/heroes/artist_card.webp",
+   "small": "assets/api/heroes/artist_small.webp",
+   "critical": "assets/api/heroes/artist_critical.webp",
+   "gloat": "assets/api/heroes/artist_gloat.webp",
+   "background": "assets/api/heroes/artist_background.webp",
+   "name": "assets/api/heroes/artist_name.svg"
+  }
+ },
+ {
+  "id": 87,
+  "name": "Nurse Harrow",
+  "class_name": "hero_nurse",
+  "slug": "nurse",
+  "color": "#55C9BA",
+  "files": {
+   "card": "assets/api/heroes/nurse_card.webp",
+   "small": "assets/api/heroes/nurse_small.webp",
+   "critical": "assets/api/heroes/nurse_critical.webp",
+   "gloat": "assets/api/heroes/nurse_gloat.webp",
+   "background": "assets/api/heroes/nurse_background.webp",
+   "name": "assets/api/heroes/nurse_name.svg"
+  }
+ },
+ {
+  "id": 88,
+  "name": "Baba",
+  "class_name": "hero_baba",
+  "slug": "baba",
+  "color": "#895672",
+  "files": {
+   "card": "assets/api/heroes/baba_card.webp",
+   "small": "assets/api/heroes/baba_small.webp",
+   "critical": "assets/api/heroes/baba_critical.webp",
+   "gloat": "assets/api/heroes/baba_gloat.webp",
+   "background": "assets/api/heroes/baba_background.webp",
+   "name": "assets/api/heroes/baba_name.svg"
+  }
+ }
+]

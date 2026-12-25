@@ -1,0 +1,4796 @@
+{
+ "2521299219": {
+  "name": "Soul Urn",
+  "type": "ability",
+  "class_name": "ability_golden_idol",
+  "file": "assets/api/items/2521299219.webp"
+ },
+ "875395762": {
+  "name": "citadel_ability_zipline_boost",
+  "type": "ability",
+  "class_name": "citadel_ability_zipline_boost",
+  "file": "assets/api/items/875395762.webp"
+ },
+ "1443159618": {
+  "name": "",
+  "type": "ability",
+  "class_name": "citadel_ability_sprint",
+  "file": "assets/api/items/1443159618.svg"
+ },
+ "384715776": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_genericperson",
+  "file": "assets/api/items/384715776.webp"
+ },
+ "2826225210": {
+  "name": "weapon_alternative_rmb_activate",
+  "type": "weapon",
+  "class_name": "weapon_alternative_rmb_activate",
+  "file": "assets/api/items/2826225210.webp"
+ },
+ "1983361803": {
+  "name": "weapon_alternative_rmb+lmb_activate",
+  "type": "weapon",
+  "class_name": "weapon_alternative_rmb+lmb_activate",
+  "file": "assets/api/items/1983361803.webp"
+ },
+ "2470199706": {
+  "name": "citadel_weapon_rutger_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_rutger_set",
+  "file": "assets/api/items/2470199706.webp"
+ },
+ "1115497205": {
+  "name": "citadel_weapon_kali_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_kali_set",
+  "file": "assets/api/items/1115497205.webp"
+ },
+ "2790538565": {
+  "name": "citadel_weapon_gunslinger_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_gunslinger_set",
+  "file": "assets/api/items/2790538565.webp"
+ },
+ "2772141905": {
+  "name": "citadel_weapon_yakuza_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_yakuza_set",
+  "file": "assets/api/items/2772141905.webp"
+ },
+ "3033433915": {
+  "name": "citadel_weapon_architect_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_architect_set",
+  "file": "assets/api/items/3033433915.webp"
+ },
+ "2914777625": {
+  "name": "citadel_weapon_thumper_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_thumper_set",
+  "file": "assets/api/items/2914777625.webp"
+ },
+ "677666973": {
+  "name": "ability_melee_butcher",
+  "type": "ability",
+  "class_name": "ability_melee_butcher",
+  "file": "assets/api/items/677666973.webp"
+ },
+ "2950623773": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_kali",
+  "file": "assets/api/items/2950623773.webp"
+ },
+ "755819616": {
+  "name": "citadel_ability_melee_butcher",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_butcher",
+  "file": "assets/api/items/755819616.webp"
+ },
+ "3299584775": {
+  "name": "citadel_ability_melee_gunslinger",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_gunslinger",
+  "file": "assets/api/items/3299584775.webp"
+ },
+ "3571834135": {
+  "name": "citadel_ability_melee_yakuza",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_yakuza",
+  "file": "assets/api/items/3571834135.webp"
+ },
+ "1208692244": {
+  "name": "citadel_ability_melee_thumper",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_thumper",
+  "file": "assets/api/items/1208692244.webp"
+ },
+ "3123925900": {
+  "name": "citadel_ability_melee_architect",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_architect",
+  "file": "assets/api/items/3123925900.webp"
+ },
+ "4182904284": {
+  "name": "rutger_rocket",
+  "type": "ability",
+  "class_name": "rutger_rocket",
+  "file": "assets/api/items/4182904284.webp"
+ },
+ "639385332": {
+  "name": "rutger_force_field",
+  "type": "ability",
+  "class_name": "rutger_force_field",
+  "file": "assets/api/items/639385332.webp"
+ },
+ "1613872264": {
+  "name": "rutger_cheat_death",
+  "type": "ability",
+  "class_name": "rutger_cheat_death",
+  "file": "assets/api/items/1613872264.webp"
+ },
+ "363299194": {
+  "name": "rutger_pulse",
+  "type": "ability",
+  "class_name": "rutger_pulse",
+  "file": "assets/api/items/363299194.webp"
+ },
+ "4260284622": {
+  "name": "citadel_ability_kali_spinning_blade",
+  "type": "ability",
+  "class_name": "citadel_ability_kali_spinning_blade",
+  "file": "assets/api/items/4260284622.webp"
+ },
+ "21628267": {
+  "name": "ability_kali_dust_storm",
+  "type": "ability",
+  "class_name": "ability_kali_dust_storm",
+  "file": "assets/api/items/21628267.webp"
+ },
+ "3219375905": {
+  "name": "citadel_ability_kali_disruptive_charge",
+  "type": "ability",
+  "class_name": "citadel_ability_kali_disruptive_charge",
+  "file": "assets/api/items/3219375905.webp"
+ },
+ "488392205": {
+  "name": "ability_kali_trappers_bolo",
+  "type": "ability",
+  "class_name": "ability_kali_trappers_bolo",
+  "file": "assets/api/items/488392205.webp"
+ },
+ "2219528978": {
+  "name": "gunslinger_rapid_fire",
+  "type": "ability",
+  "class_name": "gunslinger_rapid_fire",
+  "file": "assets/api/items/2219528978.webp"
+ },
+ "809682515": {
+  "name": "gunslinger_rocket_launcher",
+  "type": "ability",
+  "class_name": "gunslinger_rocket_launcher",
+  "file": "assets/api/items/809682515.webp"
+ },
+ "3359246481": {
+  "name": "gunslinger_tenacity",
+  "type": "ability",
+  "class_name": "gunslinger_tenacity",
+  "file": "assets/api/items/3359246481.webp"
+ },
+ "948328221": {
+  "name": "gunslinger_sleep_bomb",
+  "type": "ability",
+  "class_name": "gunslinger_sleep_bomb",
+  "file": "assets/api/items/948328221.webp"
+ },
+ "2984400727": {
+  "name": "yakuza_kobun",
+  "type": "ability",
+  "class_name": "yakuza_kobun",
+  "file": "assets/api/items/2984400727.webp"
+ },
+ "3577477084": {
+  "name": "yakuza_shakedown_target",
+  "type": "ability",
+  "class_name": "yakuza_shakedown_target",
+  "file": "assets/api/items/3577477084.webp"
+ },
+ "3108273022": {
+  "name": "yakuza_shakedown",
+  "type": "ability",
+  "class_name": "yakuza_shakedown",
+  "file": "assets/api/items/3108273022.webp"
+ },
+ "3908497730": {
+  "name": "yakuza_setting_sun",
+  "type": "ability",
+  "class_name": "yakuza_setting_sun",
+  "file": "assets/api/items/3908497730.webp"
+ },
+ "1685078091": {
+  "name": "yakuza_gang_activity_cancel",
+  "type": "ability",
+  "class_name": "yakuza_gang_activity_cancel",
+  "file": "assets/api/items/1685078091.webp"
+ },
+ "1584495732": {
+  "name": "yakuza_protection_racket",
+  "type": "ability",
+  "class_name": "yakuza_protection_racket",
+  "file": "assets/api/items/1584495732.webp"
+ },
+ "348689004": {
+  "name": "thumper_ability_1",
+  "type": "ability",
+  "class_name": "thumper_ability_1",
+  "file": "assets/api/items/348689004.webp"
+ },
+ "2086284285": {
+  "name": "thumper_ability_2",
+  "type": "ability",
+  "class_name": "thumper_ability_2",
+  "file": "assets/api/items/2086284285.webp"
+ },
+ "2489807574": {
+  "name": "thumper_ability_3",
+  "type": "ability",
+  "class_name": "thumper_ability_3",
+  "file": "assets/api/items/2489807574.webp"
+ },
+ "2563620507": {
+  "name": "thumper_ability_4",
+  "type": "ability",
+  "class_name": "thumper_ability_4",
+  "file": "assets/api/items/2563620507.webp"
+ },
+ "2976789773": {
+  "name": "citadel_weapon_bosstier2_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_bosstier2_set",
+  "file": "assets/api/items/2976789773.webp"
+ },
+ "3317486525": {
+  "name": "citadel_weapon_bosstier3_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_bosstier3_set",
+  "file": "assets/api/items/3317486525.webp"
+ },
+ "1792983333": {
+  "name": "Rocket Barrage",
+  "type": "ability",
+  "class_name": "citadel_ability_tier2boss_rocket_barrage",
+  "file": "assets/api/items/1792983333.webp"
+ },
+ "4101890370": {
+  "name": "Laser",
+  "type": "ability",
+  "class_name": "citadel_ability_tier2boss_laser_beam",
+  "file": "assets/api/items/4101890370.webp"
+ },
+ "1233550373": {
+  "name": "Stomp",
+  "type": "ability",
+  "class_name": "citadel_ability_tier2boss_stomp",
+  "file": "assets/api/items/1233550373.webp"
+ },
+ "1083734528": {
+  "name": "citadel_ability_tier2boss_aoe_wave",
+  "type": "ability",
+  "class_name": "citadel_ability_tier2boss_aoe_wave",
+  "file": "assets/api/items/1083734528.webp"
+ },
+ "337723920": {
+  "name": "Patron Laser",
+  "type": "ability",
+  "class_name": "citadel_ability_tier3boss_laser_beam",
+  "file": "assets/api/items/337723920.webp"
+ },
+ "1440185561": {
+  "name": "Patron",
+  "type": "ability",
+  "class_name": "citadel_ability_tier3boss_aoe_wave",
+  "file": "assets/api/items/1440185561.webp"
+ },
+ "10116178": {
+  "name": "Patron",
+  "type": "ability",
+  "class_name": "citadel_ability_tier3boss_drop_bombs",
+  "file": "assets/api/items/10116178.webp"
+ },
+ "1681330920": {
+  "name": "Patron",
+  "type": "ability",
+  "class_name": "citadel_ability_tier3boss_rocket_barrage",
+  "file": "assets/api/items/1681330920.webp"
+ },
+ "239553513": {
+  "name": "vanguard_aoe_buff",
+  "type": "ability",
+  "class_name": "vanguard_aoe_buff",
+  "file": "assets/api/items/239553513.webp"
+ },
+ "2082220949": {
+  "name": "Doc's Orders",
+  "type": "weapon",
+  "class_name": "citadel_weapon_astro_set",
+  "file": "assets/api/items/2082220949.webp"
+ },
+ "519260576": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_astro",
+  "file": "assets/api/items/519260576.webp"
+ },
+ "1235098866": {
+  "name": "Powder Keg",
+  "type": "ability",
+  "class_name": "ability_explosive_barrel",
+  "file": "assets/api/items/1235098866.webp"
+ },
+ "2240607294": {
+  "name": "Bounce Pad",
+  "type": "ability",
+  "class_name": "ability_bounce_pad",
+  "file": "assets/api/items/2240607294.webp"
+ },
+ "3190606822": {
+  "name": "Spirit Lasso",
+  "type": "ability",
+  "class_name": "ability_gravity_lasso",
+  "file": "assets/api/items/3190606822.webp"
+ },
+ "4179229681": {
+  "name": "Crackshot",
+  "type": "ability",
+  "class_name": "ability_crackshot",
+  "file": "assets/api/items/4179229681.webp"
+ },
+ "3609948706": {
+  "name": "Case Closed",
+  "type": "weapon",
+  "class_name": "citadel_weapon_bull_set",
+  "file": "assets/api/items/3609948706.webp"
+ },
+ "3415298717": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_bull",
+  "file": "assets/api/items/3415298717.webp"
+ },
+ "2824119765": {
+  "name": "Shoulder Charge",
+  "type": "ability",
+  "class_name": "citadel_ability_bull_charge",
+  "file": "assets/api/items/2824119765.webp"
+ },
+ "715762406": {
+  "name": "Infernal Resilience",
+  "type": "ability",
+  "class_name": "citadel_ability_passive_beefy",
+  "file": "assets/api/items/715762406.webp"
+ },
+ "509856396": {
+  "name": "Seismic Impact",
+  "type": "ability",
+  "class_name": "citadel_ability_bull_leap",
+  "file": "assets/api/items/509856396.webp"
+ },
+ "4072270083": {
+  "name": "Siphon Life",
+  "type": "ability",
+  "class_name": "citadel_ability_bull_heal",
+  "file": "assets/api/items/4072270083.webp"
+ },
+ "3764085067": {
+  "name": "Humble Pie",
+  "type": "weapon",
+  "class_name": "citadel_weapon_bebop_set",
+  "file": "assets/api/items/3764085067.webp"
+ },
+ "2373292985": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_bebop",
+  "file": "assets/api/items/2373292985.webp"
+ },
+ "3089858203": {
+  "name": "Exploding Uppercut",
+  "type": "ability",
+  "class_name": "citadel_ability_uppercut",
+  "file": "assets/api/items/3089858203.webp"
+ },
+ "2521902222": {
+  "name": "Sticky Bomb",
+  "type": "ability",
+  "class_name": "citadel_ability_sticky_bomb",
+  "file": "assets/api/items/2521902222.webp"
+ },
+ "3832675871": {
+  "name": "Hyper Beam",
+  "type": "ability",
+  "class_name": "citadel_ability_bebop_laser_beam",
+  "file": "assets/api/items/3832675871.webp"
+ },
+ "1928108461": {
+  "name": "Grapple Arm",
+  "type": "ability",
+  "class_name": "citadel_ability_hook",
+  "file": "assets/api/items/1928108461.webp"
+ },
+ "3303049331": {
+  "name": "Sticky Bomb",
+  "type": "ability",
+  "class_name": "ability_bebop_stickybomb2",
+  "file": "assets/api/items/3303049331.webp"
+ },
+ "2605652378": {
+  "name": "citadel_weapon_bomber_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_bomber_set",
+  "file": "assets/api/items/2605652378.webp"
+ },
+ "1759542823": {
+  "name": "ability_melee_bomber",
+  "type": "ability",
+  "class_name": "ability_melee_bomber",
+  "file": "assets/api/items/1759542823.webp"
+ },
+ "3338528319": {
+  "name": "ability_charged_bomb",
+  "type": "ability",
+  "class_name": "ability_charged_bomb",
+  "file": "assets/api/items/3338528319.webp"
+ },
+ "511336372": {
+  "name": "ability_charged_bomb_throw",
+  "type": "ability",
+  "class_name": "ability_charged_bomb_throw",
+  "file": "assets/api/items/511336372.webp"
+ },
+ "3875361929": {
+  "name": "ability_bomber_ability02",
+  "type": "ability",
+  "class_name": "ability_bomber_ability02",
+  "file": "assets/api/items/3875361929.webp"
+ },
+ "4081662205": {
+  "name": "ability_bomber_ability03",
+  "type": "ability",
+  "class_name": "ability_bomber_ability03",
+  "file": "assets/api/items/4081662205.webp"
+ },
+ "3232290270": {
+  "name": "ability_bomber_ult",
+  "type": "ability",
+  "class_name": "ability_bomber_ult",
+  "file": "assets/api/items/3232290270.webp"
+ },
+ "3155417712": {
+  "name": "citadel_weapon_cadence_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_cadence_set",
+  "file": "assets/api/items/3155417712.webp"
+ },
+ "852374872": {
+  "name": "citadel_ability_melee_cadence",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_cadence",
+  "file": "assets/api/items/852374872.webp"
+ },
+ "1157620447": {
+  "name": "cadence_ability_anthem",
+  "type": "ability",
+  "class_name": "cadence_ability_anthem",
+  "file": "assets/api/items/1157620447.webp"
+ },
+ "957095276": {
+  "name": "cadence_ability_lullaby",
+  "type": "ability",
+  "class_name": "cadence_ability_lullaby",
+  "file": "assets/api/items/957095276.webp"
+ },
+ "421275722": {
+  "name": "cadence_ability_silencecontraptions",
+  "type": "ability",
+  "class_name": "cadence_ability_silencecontraptions",
+  "file": "assets/api/items/421275722.webp"
+ },
+ "3356256357": {
+  "name": "cadence_ability_grandfinale",
+  "type": "ability",
+  "class_name": "cadence_ability_grandfinale",
+  "file": "assets/api/items/3356256357.webp"
+ },
+ "599532073": {
+  "name": "cadence_ability_crescendo",
+  "type": "ability",
+  "class_name": "cadence_ability_crescendo",
+  "file": "assets/api/items/599532073.webp"
+ },
+ "2390964381": {
+  "name": "Trade Secret",
+  "type": "weapon",
+  "class_name": "citadel_weapon_chrono_set",
+  "file": "assets/api/items/2390964381.webp"
+ },
+ "3672737523": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_chrono",
+  "file": "assets/api/items/3672737523.webp"
+ },
+ "58655583": {
+  "name": "Pulse Grenade",
+  "type": "ability",
+  "class_name": "citadel_ability_chrono_pulse_grenade",
+  "file": "assets/api/items/58655583.webp"
+ },
+ "1366719170": {
+  "name": "Time Wall",
+  "type": "ability",
+  "class_name": "citadel_ability_chrono_time_wall",
+  "file": "assets/api/items/1366719170.webp"
+ },
+ "1128670012": {
+  "name": "Kinetic Carbine",
+  "type": "ability",
+  "class_name": "citadel_ability_chrono_kinetic_carbine",
+  "file": "assets/api/items/1128670012.webp"
+ },
+ "2917891787": {
+  "name": "Paradoxical Swap",
+  "type": "ability",
+  "class_name": "citadel_ability_chrono_swap",
+  "file": "assets/api/items/2917891787.webp"
+ },
+ "602440127": {
+  "name": "The Vonnegun",
+  "type": "weapon",
+  "class_name": "citadel_weapon_sumo_set",
+  "file": "assets/api/items/602440127.webp"
+ },
+ "855695370": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_sumo",
+  "file": "assets/api/items/855695370.webp"
+ },
+ "3760705623": {
+  "name": "Kinetic Pulse",
+  "type": "ability",
+  "class_name": "citadel_ability_stomp",
+  "file": "assets/api/items/3760705623.webp"
+ },
+ "2031714424": {
+  "name": "Quantum Entanglement",
+  "type": "ability",
+  "class_name": "citadel_ability_void_sphere",
+  "file": "assets/api/items/2031714424.webp"
+ },
+ "3954890388": {
+  "name": "citadel_ability_charged_tackle",
+  "type": "ability",
+  "class_name": "citadel_ability_charged_tackle",
+  "file": "assets/api/items/3954890388.webp"
+ },
+ "492030745": {
+  "name": "Rejuvenating Aurora",
+  "type": "ability",
+  "class_name": "citadel_ability_nikuman",
+  "file": "assets/api/items/492030745.webp"
+ },
+ "249410288": {
+  "name": "Singularity",
+  "type": "ability",
+  "class_name": "citadel_ability_self_vacuum",
+  "file": "assets/api/items/249410288.webp"
+ },
+ "1975078202": {
+  "name": "Services Rendered",
+  "type": "weapon",
+  "class_name": "citadel_weapon_engineer_set",
+  "file": "assets/api/items/1975078202.webp"
+ },
+ "2660222379": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_engineer",
+  "file": "assets/api/items/2660222379.webp"
+ },
+ "2142734020": {
+  "name": "Medicinal Specter",
+  "type": "ability",
+  "class_name": "citadel_ability_mobile_resupply",
+  "file": "assets/api/items/2142734020.webp"
+ },
+ "3133377790": {
+  "name": "Mini Turret",
+  "type": "ability",
+  "class_name": "citadel_ability_shieldedsentry",
+  "file": "assets/api/items/3133377790.webp"
+ },
+ "1725685134": {
+  "name": "Spectral Wall",
+  "type": "ability",
+  "class_name": "citadel_ability_fissure_wall",
+  "file": "assets/api/items/1725685134.webp"
+ },
+ "318567870": {
+  "name": "citadel_ability_fissure_wall_trigger",
+  "type": "ability",
+  "class_name": "citadel_ability_fissure_wall_trigger",
+  "file": "assets/api/items/318567870.webp"
+ },
+ "1690335039": {
+  "name": "citadel_ability_fissure_wall_cancel",
+  "type": "ability",
+  "class_name": "citadel_ability_fissure_wall_cancel",
+  "file": "assets/api/items/1690335039.webp"
+ },
+ "3503044146": {
+  "name": "Heavy Barrage",
+  "type": "ability",
+  "class_name": "citadel_ability_rocket_barrage",
+  "file": "assets/api/items/3503044146.webp"
+ },
+ "1150061901": {
+  "name": "citadel_weapon_genericperson_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_genericperson_set",
+  "file": "assets/api/items/1150061901.webp"
+ },
+ "1558668879": {
+  "name": "Johann's Gift",
+  "type": "weapon",
+  "class_name": "citadel_weapon_ghost_set",
+  "file": "assets/api/items/1558668879.webp"
+ },
+ "2500675101": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_ghost",
+  "file": "assets/api/items/2500675101.webp"
+ },
+ "715325746": {
+  "name": "Essence Bomb",
+  "type": "ability",
+  "class_name": "ability_blood_bomb",
+  "file": "assets/api/items/715325746.webp"
+ },
+ "3230530872": {
+  "name": "Malice",
+  "type": "ability",
+  "class_name": "ability_blood_shards",
+  "file": "assets/api/items/3230530872.webp"
+ },
+ "218284420": {
+  "name": "Life Drain",
+  "type": "ability",
+  "class_name": "ability_life_drain",
+  "file": "assets/api/items/218284420.webp"
+ },
+ "2364803451": {
+  "name": "ability_death_tax",
+  "type": "ability",
+  "class_name": "ability_death_tax",
+  "file": "assets/api/items/2364803451.webp"
+ },
+ "1307289689": {
+  "name": "Soul Exchange",
+  "type": "ability",
+  "class_name": "ability_health_swap",
+  "file": "assets/api/items/1307289689.webp"
+ },
+ "2695625322": {
+  "name": "Cold Calculus",
+  "type": "weapon",
+  "class_name": "citadel_weapon_gigawatt_set",
+  "file": "assets/api/items/2695625322.webp"
+ },
+ "2372182196": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_gigawatt",
+  "file": "assets/api/items/2372182196.webp"
+ },
+ "1065103387": {
+  "name": "Lightning Ball",
+  "type": "ability",
+  "class_name": "citadel_ability_lightning_ball",
+  "file": "assets/api/items/1065103387.webp"
+ },
+ "1074714947": {
+  "name": "Static Charge",
+  "type": "ability",
+  "class_name": "citadel_ability_static_charge",
+  "file": "assets/api/items/1074714947.webp"
+ },
+ "1939833676": {
+  "name": "Static Charge",
+  "type": "ability",
+  "class_name": "citadel_ability_static_charge_v2",
+  "file": "assets/api/items/1939833676.webp"
+ },
+ "3534969709": {
+  "name": "citadel_ability_chain_lightning",
+  "type": "ability",
+  "class_name": "citadel_ability_chain_lightning",
+  "file": "assets/api/items/3534969709.webp"
+ },
+ "539192269": {
+  "name": "Power Surge",
+  "type": "ability",
+  "class_name": "ability_power_surge",
+  "file": "assets/api/items/539192269.webp"
+ },
+ "2061574352": {
+  "name": "Storm Cloud",
+  "type": "ability",
+  "class_name": "citadel_ability_storm_cloud",
+  "file": "assets/api/items/2061574352.webp"
+ },
+ "2679155647": {
+  "name": "Censure & Penance",
+  "type": "weapon",
+  "class_name": "citadel_weapon_haze_set",
+  "file": "assets/api/items/2679155647.webp"
+ },
+ "3104292528": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_haze",
+  "file": "assets/api/items/3104292528.webp"
+ },
+ "2948410412": {
+  "name": "Sleep Dagger",
+  "type": "ability",
+  "class_name": "ability_sleep_dagger",
+  "file": "assets/api/items/2948410412.webp"
+ },
+ "2414191464": {
+  "name": "Smoke Bomb",
+  "type": "ability",
+  "class_name": "ability_smoke_bomb",
+  "file": "assets/api/items/2414191464.webp"
+ },
+ "1080948381": {
+  "name": "Fixation",
+  "type": "ability",
+  "class_name": "ability_stacking_damage",
+  "file": "assets/api/items/1080948381.webp"
+ },
+ "731943444": {
+  "name": "Bullet Dance",
+  "type": "ability",
+  "class_name": "ability_bullet_flurry",
+  "file": "assets/api/items/731943444.webp"
+ },
+ "3510968490": {
+  "name": "Wallflower's Revenge",
+  "type": "weapon",
+  "class_name": "citadel_weapon_hornet_set",
+  "file": "assets/api/items/3510968490.webp"
+ },
+ "1619999260": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_hornet",
+  "file": "assets/api/items/1619999260.webp"
+ },
+ "537527508": {
+  "name": "Stake",
+  "type": "ability",
+  "class_name": "citadel_ability_hornet_chain",
+  "file": "assets/api/items/537527508.webp"
+ },
+ "1796564033": {
+  "name": "Flight",
+  "type": "ability",
+  "class_name": "citadel_ability_hornet_leap",
+  "file": "assets/api/items/1796564033.webp"
+ },
+ "2048438176": {
+  "name": "Crow Familiar",
+  "type": "ability",
+  "class_name": "citadel_ability_hornet_sting",
+  "file": "assets/api/items/2048438176.webp"
+ },
+ "775377419": {
+  "name": "Assassinate",
+  "type": "ability",
+  "class_name": "citadel_ability_hornet_snipe",
+  "file": "assets/api/items/775377419.webp"
+ },
+ "556186193": {
+  "name": "Incendiary Remarks",
+  "type": "weapon",
+  "class_name": "citadel_weapon_inferno_set",
+  "file": "assets/api/items/556186193.webp"
+ },
+ "750371308": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_inferno",
+  "file": "assets/api/items/750371308.webp"
+ },
+ "1142270357": {
+  "name": "Concussive Combustion",
+  "type": "ability",
+  "class_name": "ability_fire_bomb",
+  "file": "assets/api/items/1142270357.webp"
+ },
+ "3516947824": {
+  "name": "Flame Dash",
+  "type": "ability",
+  "class_name": "ability_flame_dash",
+  "file": "assets/api/items/3516947824.webp"
+ },
+ "491391007": {
+  "name": "Napalm",
+  "type": "ability",
+  "class_name": "ability_incendiary_projectile",
+  "file": "assets/api/items/491391007.webp"
+ },
+ "1593133799": {
+  "name": "Afterburn",
+  "type": "ability",
+  "class_name": "ability_afterburn",
+  "file": "assets/api/items/1593133799.webp"
+ },
+ "3576988085": {
+  "name": "Expedition's End",
+  "type": "weapon",
+  "class_name": "citadel_weapon_kelvin_set",
+  "file": "assets/api/items/3576988085.webp"
+ },
+ "3403409980": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_kelvin",
+  "file": "assets/api/items/3403409980.webp"
+ },
+ "2351041382": {
+  "name": "Arctic Beam",
+  "type": "ability",
+  "class_name": "ability_icebeam",
+  "file": "assets/api/items/2351041382.webp"
+ },
+ "1963397252": {
+  "name": "Ice Path",
+  "type": "ability",
+  "class_name": "ability_icepath",
+  "file": "assets/api/items/1963397252.webp"
+ },
+ "18921423": {
+  "name": "Frost Grenade",
+  "type": "ability",
+  "class_name": "ability_ice_grenade",
+  "file": "assets/api/items/18921423.webp"
+ },
+ "3826390464": {
+  "name": "Frozen Shelter",
+  "type": "ability",
+  "class_name": "ability_ice_dome",
+  "file": "assets/api/items/3826390464.webp"
+ },
+ "852962635": {
+  "name": "Frozen Shelter",
+  "type": "ability",
+  "class_name": "ability_ice_dome_trigger",
+  "file": "assets/api/items/852962635.webp"
+ },
+ "2896288811": {
+  "name": "Tale of The Tape",
+  "type": "weapon",
+  "class_name": "citadel_weapon_lash_set",
+  "file": "assets/api/items/2896288811.webp"
+ },
+ "3283820257": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_lash",
+  "file": "assets/api/items/3283820257.webp"
+ },
+ "2670099061": {
+  "name": "Grapple",
+  "type": "ability",
+  "class_name": "citadel_ability_lash",
+  "file": "assets/api/items/2670099061.webp"
+ },
+ "3561817145": {
+  "name": "Ground Strike",
+  "type": "ability",
+  "class_name": "citadel_ability_lash_down_strike",
+  "file": "assets/api/items/3561817145.webp"
+ },
+ "397010810": {
+  "name": "Death Slam",
+  "type": "ability",
+  "class_name": "citadel_ability_lash_ultimate",
+  "file": "assets/api/items/397010810.webp"
+ },
+ "519124136": {
+  "name": "Flog",
+  "type": "ability",
+  "class_name": "ability_lash_flog",
+  "file": "assets/api/items/519124136.webp"
+ },
+ "2942562744": {
+  "name": "Promises Kept",
+  "type": "weapon",
+  "class_name": "citadel_weapon_mirage_set",
+  "file": "assets/api/items/2942562744.webp"
+ },
+ "511524160": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_mirage",
+  "file": "assets/api/items/511524160.webp"
+ },
+ "1336069669": {
+  "name": "Dust Devil",
+  "type": "ability",
+  "class_name": "mirage_tornado",
+  "file": "assets/api/items/1336069669.webp"
+ },
+ "2221949202": {
+  "name": "Djinn's Mark",
+  "type": "ability",
+  "class_name": "mirage_sand_phantom",
+  "file": "assets/api/items/2221949202.webp"
+ },
+ "3733594387": {
+  "name": "Fire Scarabs",
+  "type": "ability",
+  "class_name": "mirage_fire_beetles",
+  "file": "assets/api/items/3733594387.webp"
+ },
+ "2604653402": {
+  "name": "Traveler",
+  "type": "ability",
+  "class_name": "mirage_teleport",
+  "file": "assets/api/items/2604653402.webp"
+ },
+ "1895060499": {
+  "name": "Yellow Canary",
+  "type": "weapon",
+  "class_name": "citadel_weapon_digger_set",
+  "file": "assets/api/items/1895060499.webp"
+ },
+ "1400683724": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_digger",
+  "file": "assets/api/items/1400683724.webp"
+ },
+ "1454278799": {
+  "name": "Scorn",
+  "type": "ability",
+  "class_name": "ability_intimidate",
+  "file": "assets/api/items/1454278799.webp"
+ },
+ "2406758797": {
+  "name": "Burrow",
+  "type": "ability",
+  "class_name": "ability_burrow",
+  "file": "assets/api/items/2406758797.webp"
+ },
+ "1914797280": {
+  "name": "Sand Blast",
+  "type": "ability",
+  "class_name": "ability_throw_sand",
+  "file": "assets/api/items/1914797280.webp"
+ },
+ "1917840730": {
+  "name": "Combo",
+  "type": "ability",
+  "class_name": "ability_ult_combo",
+  "file": "assets/api/items/1917840730.webp"
+ },
+ "1273162367": {
+  "name": "Yellow Canary",
+  "type": "weapon",
+  "class_name": "citadel_weapon_digger_set2",
+  "file": "assets/api/items/1273162367.webp"
+ },
+ "3108987282": {
+  "name": "Sweetest Lie",
+  "type": "weapon",
+  "class_name": "citadel_weapon_nano_set",
+  "file": "assets/api/items/3108987282.webp"
+ },
+ "3386449071": {
+  "name": "Sweetest Lie",
+  "type": "weapon",
+  "class_name": "citadel_weapon_nano_alt",
+  "file": "assets/api/items/3386449071.webp"
+ },
+ "3861289372": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_nano",
+  "file": "assets/api/items/3861289372.webp"
+ },
+ "3377867107": {
+  "name": "Sekhmet's Spirit",
+  "type": "ability",
+  "class_name": "ability_perched_predator",
+  "file": "assets/api/items/3377867107.webp"
+ },
+ "3380228790": {
+  "name": "ability_perched_predator_trigger",
+  "type": "ability",
+  "class_name": "ability_perched_predator_trigger",
+  "file": "assets/api/items/3380228790.webp"
+ },
+ "1565699451": {
+  "name": "ability_rolling_fireball",
+  "type": "ability",
+  "class_name": "ability_rolling_fireball",
+  "file": "assets/api/items/1565699451.webp"
+ },
+ "3467292895": {
+  "name": "Pounce",
+  "type": "ability",
+  "class_name": "ability_nano_pounce",
+  "file": "assets/api/items/3467292895.webp"
+ },
+ "1430464147": {
+  "name": "ability_nano_pounce_instant",
+  "type": "ability",
+  "class_name": "ability_nano_pounce_instant",
+  "file": "assets/api/items/1430464147.webp"
+ },
+ "755723302": {
+  "name": "Nekomata Ward",
+  "type": "ability",
+  "class_name": "ability_nano_proximity_ritual",
+  "file": "assets/api/items/755723302.webp"
+ },
+ "4081368554": {
+  "name": "Queen of Shadows",
+  "type": "ability",
+  "class_name": "ability_nano_shadow_step",
+  "file": "assets/api/items/4081368554.webp"
+ },
+ "1009029159": {
+  "name": "Ava",
+  "type": "ability",
+  "class_name": "ability_nano_catform",
+  "file": "assets/api/items/1009029159.webp"
+ },
+ "847436099": {
+  "name": "ability_nano_catform_trigger",
+  "type": "ability",
+  "class_name": "ability_nano_catform_trigger",
+  "file": "assets/api/items/847436099.webp"
+ },
+ "4131517918": {
+  "name": "Gloom Bombs",
+  "type": "ability",
+  "class_name": "ability_nano_clustergrenade",
+  "file": "assets/api/items/4131517918.webp"
+ },
+ "2054144742": {
+  "name": "Return to Shadows",
+  "type": "ability",
+  "class_name": "ability_nano_shadow_pulse",
+  "file": "assets/api/items/2054144742.webp"
+ },
+ "1426567660": {
+  "name": "Leaping Slash",
+  "type": "ability",
+  "class_name": "ability_nano_dash",
+  "file": "assets/api/items/1426567660.webp"
+ },
+ "2402901451": {
+  "name": "The Mourning Comes",
+  "type": "weapon",
+  "class_name": "citadel_weapon_archer_set",
+  "file": "assets/api/items/2402901451.webp"
+ },
+ "4220996204": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_archer",
+  "file": "assets/api/items/4220996204.webp"
+ },
+ "548943648": {
+  "name": "Charged Shot",
+  "type": "ability",
+  "class_name": "ability_charged_shot",
+  "file": "assets/api/items/548943648.webp"
+ },
+ "3452399392": {
+  "name": "Rain of Arrows",
+  "type": "ability",
+  "class_name": "ability_power_jump",
+  "file": "assets/api/items/3452399392.webp"
+ },
+ "512733154": {
+  "name": "Spirit Snare",
+  "type": "ability",
+  "class_name": "ability_immobilize_trap",
+  "file": "assets/api/items/512733154.webp"
+ },
+ "3242902780": {
+  "name": "Guided Owl",
+  "type": "ability",
+  "class_name": "ability_guided_arrow",
+  "file": "assets/api/items/3242902780.webp"
+ },
+ "3121968594": {
+  "name": "Busted Flush",
+  "type": "weapon",
+  "class_name": "citadel_weapon_shiv_set",
+  "file": "assets/api/items/3121968594.webp"
+ },
+ "225271804": {
+  "name": "Busted Flush",
+  "type": "weapon",
+  "class_name": "citadel_weapon_shiv_alt",
+  "file": "assets/api/items/225271804.webp"
+ },
+ "11664367": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_shiv",
+  "file": "assets/api/items/11664367.webp"
+ },
+ "2460791803": {
+  "name": "Serrated Knives",
+  "type": "ability",
+  "class_name": "citadel_ability_shiv_dagger",
+  "file": "assets/api/items/2460791803.webp"
+ },
+ "1458044103": {
+  "name": "Slice and Dice",
+  "type": "ability",
+  "class_name": "citadel_ability_shiv_dash",
+  "file": "assets/api/items/1458044103.webp"
+ },
+ "1537272748": {
+  "name": "Bloodletting",
+  "type": "ability",
+  "class_name": "citadel_ability_shiv_defer_damage",
+  "file": "assets/api/items/1537272748.webp"
+ },
+ "1835738020": {
+  "name": "Killing Blow",
+  "type": "ability",
+  "class_name": "citadel_ability_shiv_killing_blow",
+  "file": "assets/api/items/1835738020.webp"
+ },
+ "215719738": {
+  "name": "citadel_weapon_shieldguy_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_shieldguy_set",
+  "file": "assets/api/items/215719738.webp"
+ },
+ "17949280": {
+  "name": "ability_melee_shieldguy",
+  "type": "ability",
+  "class_name": "ability_melee_shieldguy",
+  "file": "assets/api/items/17949280.webp"
+ },
+ "2935955509": {
+  "name": "ability_shieldguy_ability01",
+  "type": "ability",
+  "class_name": "ability_shieldguy_ability01",
+  "file": "assets/api/items/2935955509.webp"
+ },
+ "2322200384": {
+  "name": "ability_shieldguy_ability02",
+  "type": "ability",
+  "class_name": "ability_shieldguy_ability02",
+  "file": "assets/api/items/2322200384.webp"
+ },
+ "1105433407": {
+  "name": "ability_shieldguy_ability03",
+  "type": "ability",
+  "class_name": "ability_shieldguy_ability03",
+  "file": "assets/api/items/1105433407.webp"
+ },
+ "2824729668": {
+  "name": "ability_shieldguy_ult",
+  "type": "ability",
+  "class_name": "ability_shieldguy_ult",
+  "file": "assets/api/items/2824729668.webp"
+ },
+ "2080724972": {
+  "name": "Riptide",
+  "type": "weapon",
+  "class_name": "citadel_weapon_slork_set",
+  "file": "assets/api/items/2080724972.webp"
+ },
+ "3383556212": {
+  "name": "The Black Sheep",
+  "type": "weapon",
+  "class_name": "citadel_weapon_synth_set",
+  "file": "assets/api/items/3383556212.webp"
+ },
+ "1976701714": {
+  "name": "Flying Cloak",
+  "type": "ability",
+  "class_name": "synth_plasma_flux",
+  "file": "assets/api/items/1976701714.webp"
+ },
+ "15584241": {
+  "name": "synth_plasma_flux_trigger",
+  "type": "ability",
+  "class_name": "synth_plasma_flux_trigger",
+  "file": "assets/api/items/15584241.webp"
+ },
+ "3747867012": {
+  "name": "Enchanter's Satchel",
+  "type": "ability",
+  "class_name": "synth_pulse",
+  "file": "assets/api/items/3747867012.webp"
+ },
+ "938149308": {
+  "name": "Barrage",
+  "type": "ability",
+  "class_name": "synth_barrage",
+  "file": "assets/api/items/938149308.webp"
+ },
+ "2954330093": {
+  "name": "Affliction",
+  "type": "ability",
+  "class_name": "synth_affliction",
+  "file": "assets/api/items/2954330093.webp"
+ },
+ "1961353863": {
+  "name": "Protector's Hand",
+  "type": "weapon",
+  "class_name": "citadel_weapon_tengu_set",
+  "file": "assets/api/items/1961353863.webp"
+ },
+ "2840115251": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_tengu",
+  "file": "assets/api/items/2840115251.webp"
+ },
+ "1531378655": {
+  "name": "Kudzu Connection",
+  "type": "ability",
+  "class_name": "citadel_ability_tangotether",
+  "file": "assets/api/items/1531378655.webp"
+ },
+ "3491113888": {
+  "name": "citadel_ability_tangotether_trigger",
+  "type": "ability",
+  "class_name": "citadel_ability_tangotether_trigger",
+  "file": "assets/api/items/3491113888.webp"
+ },
+ "4111222521": {
+  "name": "Entangling Thorns",
+  "type": "ability",
+  "class_name": "citadel_ability_tengu_urn",
+  "file": "assets/api/items/4111222521.webp"
+ },
+ "3642273386": {
+  "name": "Stone Form",
+  "type": "ability",
+  "class_name": "citadel_ability_tengu_stone_form",
+  "file": "assets/api/items/3642273386.webp"
+ },
+ "1247583368": {
+  "name": "Air Drop",
+  "type": "ability",
+  "class_name": "citadel_ability_tengu_airlift",
+  "file": "assets/api/items/1247583368.webp"
+ },
+ "3413773852": {
+  "name": "Deep Sea Interpreter",
+  "type": "weapon",
+  "class_name": "citadel_weapon_viscous_set",
+  "file": "assets/api/items/3413773852.webp"
+ },
+ "3819944797": {
+  "name": "Deep Sea Interpreter",
+  "type": "weapon",
+  "class_name": "citadel_weapon_viscous_set_2",
+  "file": "assets/api/items/3819944797.webp"
+ },
+ "3914911135": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_viscous",
+  "file": "assets/api/items/3914911135.webp"
+ },
+ "3247040238": {
+  "name": "Splatter",
+  "type": "ability",
+  "class_name": "viscous_goo_grenade",
+  "file": "assets/api/items/3247040238.webp"
+ },
+ "3788152387": {
+  "name": "The Cube",
+  "type": "ability",
+  "class_name": "viscous_restorative_goo",
+  "file": "assets/api/items/3788152387.webp"
+ },
+ "4206531918": {
+  "name": "Goo Ball",
+  "type": "ability",
+  "class_name": "viscous_goo_bowling_ball",
+  "file": "assets/api/items/4206531918.webp"
+ },
+ "1020817390": {
+  "name": "Puddle Punch",
+  "type": "ability",
+  "class_name": "viscous_telepunch",
+  "file": "assets/api/items/1020817390.webp"
+ },
+ "816395058": {
+  "name": "Freedom's Cost",
+  "type": "weapon",
+  "class_name": "citadel_weapon_warden_set",
+  "file": "assets/api/items/816395058.webp"
+ },
+ "3433765565": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_warden",
+  "file": "assets/api/items/3433765565.webp"
+ },
+ "1656913918": {
+  "name": "Binding Word",
+  "type": "ability",
+  "class_name": "ability_warden_lock_down",
+  "file": "assets/api/items/1656913918.webp"
+ },
+ "2751689917": {
+  "name": "Willpower",
+  "type": "ability",
+  "class_name": "ability_warden_high_alert",
+  "file": "assets/api/items/2751689917.webp"
+ },
+ "2656490109": {
+  "name": "Alchemical Flask",
+  "type": "ability",
+  "class_name": "ability_warden_crowd_control",
+  "file": "assets/api/items/2656490109.webp"
+ },
+ "2702908623": {
+  "name": "Last Stand",
+  "type": "ability",
+  "class_name": "ability_warden_riot_protocol",
+  "file": "assets/api/items/2702908623.webp"
+ },
+ "1427059555": {
+  "name": "The Rake",
+  "type": "weapon",
+  "class_name": "citadel_weapon_wraith_set",
+  "file": "assets/api/items/1427059555.webp"
+ },
+ "1192327851": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "citadel_ability_melee_wraith",
+  "file": "assets/api/items/1192327851.webp"
+ },
+ "2981692841": {
+  "name": "Telekinesis",
+  "type": "ability",
+  "class_name": "citadel_ability_psychic_lift",
+  "file": "assets/api/items/2981692841.webp"
+ },
+ "4147641675": {
+  "name": "Project Mind",
+  "type": "ability",
+  "class_name": "citadel_ability_projectmind",
+  "file": "assets/api/items/4147641675.webp"
+ },
+ "1842576017": {
+  "name": "Full Auto",
+  "type": "ability",
+  "class_name": "citadel_ability_wraith_rapidfire",
+  "file": "assets/api/items/1842576017.webp"
+ },
+ "1999680326": {
+  "name": "Card Trick",
+  "type": "ability",
+  "class_name": "citadel_ability_card_toss",
+  "file": "assets/api/items/1999680326.webp"
+ },
+ "495487721": {
+  "name": "The Butcher's Hand",
+  "type": "weapon",
+  "class_name": "citadel_weapon_wrecker_set",
+  "file": "assets/api/items/495487721.webp"
+ },
+ "2697859853": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_wrecker",
+  "file": "assets/api/items/2697859853.webp"
+ },
+ "4062064977": {
+  "name": "Wrecking Ball",
+  "type": "ability",
+  "class_name": "ability_wrecking_ball",
+  "file": "assets/api/items/4062064977.webp"
+ },
+ "4016285240": {
+  "name": "ability_wrecking_ball_throw",
+  "type": "ability",
+  "class_name": "ability_wrecking_ball_throw",
+  "file": "assets/api/items/4016285240.webp"
+ },
+ "208809857": {
+  "name": "Consume",
+  "type": "ability",
+  "class_name": "ability_wrecker_salvage",
+  "file": "assets/api/items/208809857.webp"
+ },
+ "3422822440": {
+  "name": "Bio Blast",
+  "type": "ability",
+  "class_name": "ability_scrap_blast",
+  "file": "assets/api/items/3422822440.webp"
+ },
+ "100068731": {
+  "name": "Magnetic Flux",
+  "type": "ability",
+  "class_name": "ability_wrecker_ultimate",
+  "file": "assets/api/items/100068731.webp"
+ },
+ "2493171901": {
+  "name": "Astral Walk",
+  "type": "ability",
+  "class_name": "ability_wrecker_teleport",
+  "file": "assets/api/items/2493171901.webp"
+ },
+ "3426178920": {
+  "name": "Overload",
+  "type": "ability",
+  "class_name": "citadel_ability_wrecker_garbage_suck",
+  "file": "assets/api/items/3426178920.webp"
+ },
+ "2153275594": {
+  "name": "Wrecking Ball",
+  "type": "ability",
+  "class_name": "citadel_ability_wrecker_bouldergrenade",
+  "file": "assets/api/items/2153275594.webp"
+ },
+ "440716503": {
+  "name": "Sister's Lament",
+  "type": "weapon",
+  "class_name": "citadel_weapon_yamato_set",
+  "file": "assets/api/items/440716503.webp"
+ },
+ "2725537392": {
+  "name": "Sister's Lament",
+  "type": "weapon",
+  "class_name": "citadel_weapon_yamato_alt",
+  "file": "assets/api/items/2725537392.webp"
+ },
+ "3334760137": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_yamato",
+  "file": "assets/api/items/3334760137.webp"
+ },
+ "3255651252": {
+  "name": "Power Slash",
+  "type": "ability",
+  "class_name": "citadel_ability_power_slash",
+  "file": "assets/api/items/3255651252.webp"
+ },
+ "2566573207": {
+  "name": "Flying Slash",
+  "type": "ability",
+  "class_name": "citadel_ability_flying_strike",
+  "file": "assets/api/items/2566573207.webp"
+ },
+ "2366960452": {
+  "name": "Crimson Slash",
+  "type": "ability",
+  "class_name": "citadel_ability_healing_slash",
+  "file": "assets/api/items/2366960452.webp"
+ },
+ "3319782965": {
+  "name": "Shadow Transformation",
+  "type": "ability",
+  "class_name": "citadel_ability_infinity_slash",
+  "file": "assets/api/items/3319782965.webp"
+ },
+ "988091080": {
+  "name": "The Rattler",
+  "type": "weapon",
+  "class_name": "citadel_weapon_viper_set",
+  "file": "assets/api/items/988091080.webp"
+ },
+ "1015591692": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_viper",
+  "file": "assets/api/items/1015591692.webp"
+ },
+ "1322882622": {
+  "name": "Hook Blade",
+  "type": "ability",
+  "class_name": "ability_viper_hookdagger",
+  "file": "assets/api/items/1322882622.webp"
+ },
+ "1469918191": {
+  "name": "Slither",
+  "type": "ability",
+  "class_name": "ability_viper_snakedash",
+  "file": "assets/api/items/1469918191.webp"
+ },
+ "3428732129": {
+  "name": "Lethal Venom",
+  "type": "ability",
+  "class_name": "ability_viper_venom",
+  "file": "assets/api/items/3428732129.webp"
+ },
+ "2052252881": {
+  "name": "Petrify",
+  "type": "ability",
+  "class_name": "ability_viper_ult",
+  "file": "assets/api/items/2052252881.webp"
+ },
+ "645773760": {
+  "name": "Screwjab Dagger",
+  "type": "ability",
+  "class_name": "ability_viper_debuffdagger",
+  "file": "assets/api/items/645773760.webp"
+ },
+ "1594727071": {
+  "name": "Petrifying Bola",
+  "type": "ability",
+  "class_name": "ability_viper_petrifybola",
+  "file": "assets/api/items/1594727071.webp"
+ },
+ "2207852489": {
+  "name": "citadel_weapon_vandal_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_vandal_set",
+  "file": "assets/api/items/2207852489.webp"
+ },
+ "2067539397": {
+  "name": "ability_melee_vandal",
+  "type": "ability",
+  "class_name": "ability_melee_vandal",
+  "file": "assets/api/items/2067539397.webp"
+ },
+ "1288133032": {
+  "name": "citadel_ability_vandal_surge",
+  "type": "ability",
+  "class_name": "citadel_ability_vandal_surge",
+  "file": "assets/api/items/1288133032.webp"
+ },
+ "2833514487": {
+  "name": "ability_vandal_pillar",
+  "type": "ability",
+  "class_name": "ability_vandal_pillar",
+  "file": "assets/api/items/2833514487.webp"
+ },
+ "371372145": {
+  "name": "ability_haunt",
+  "type": "ability",
+  "class_name": "ability_haunt",
+  "file": "assets/api/items/371372145.webp"
+ },
+ "916959628": {
+  "name": "citadel_ability_vandal_overflow",
+  "type": "ability",
+  "class_name": "citadel_ability_vandal_overflow",
+  "file": "assets/api/items/916959628.webp"
+ },
+ "2014234803": {
+  "name": "The Prestige",
+  "type": "weapon",
+  "class_name": "citadel_weapon_magician_set",
+  "file": "assets/api/items/2014234803.webp"
+ },
+ "3610020756": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_magician",
+  "file": "assets/api/items/3610020756.webp"
+ },
+ "3156905386": {
+  "name": "Vexing Bolt",
+  "type": "ability",
+  "class_name": "ability_magician_magicbolt",
+  "file": "assets/api/items/3156905386.webp"
+ },
+ "3706135393": {
+  "name": "Misdirection",
+  "type": "ability",
+  "class_name": "citadel_ability_magewalk",
+  "file": "assets/api/items/3706135393.webp"
+ },
+ "994831172": {
+  "name": "Rabbit Hex",
+  "type": "ability",
+  "class_name": "ability_magician_animalcurse",
+  "file": "assets/api/items/994831172.webp"
+ },
+ "2524015798": {
+  "name": "The Great Homunculus!",
+  "type": "ability",
+  "class_name": "ability_magician_shadowclone",
+  "file": "assets/api/items/2524015798.webp"
+ },
+ "28521455": {
+  "name": "ability_magician_magicbolt_trigger",
+  "type": "ability",
+  "class_name": "ability_magician_magicbolt_trigger",
+  "file": "assets/api/items/28521455.webp"
+ },
+ "12456023": {
+  "name": "Spectral Assistant",
+  "type": "ability",
+  "class_name": "ability_magician_cloneturret",
+  "file": "assets/api/items/12456023.webp"
+ },
+ "653642027": {
+  "name": "Spectral Assistant",
+  "type": "ability",
+  "class_name": "ability_magician_cloneturret_trigger",
+  "file": "assets/api/items/653642027.webp"
+ },
+ "1410779535": {
+  "name": "Captive Audience",
+  "type": "ability",
+  "class_name": "ability_magician_stage",
+  "file": "assets/api/items/1410779535.webp"
+ },
+ "3113315799": {
+  "name": "Grand Finale!",
+  "type": "ability",
+  "class_name": "ability_magician_bigbolt",
+  "file": "assets/api/items/3113315799.webp"
+ },
+ "895140205": {
+  "name": "Escape Artist",
+  "type": "ability",
+  "class_name": "ability_magician_escape",
+  "file": "assets/api/items/895140205.webp"
+ },
+ "191022746": {
+  "name": "Audience Participation",
+  "type": "ability",
+  "class_name": "ability_magician_copyult",
+  "file": "assets/api/items/191022746.webp"
+ },
+ "2142213586": {
+  "name": "Rabbit Hex",
+  "type": "ability",
+  "class_name": "ability_magician_animalhexarea",
+  "file": "assets/api/items/2142213586.webp"
+ },
+ "2390247986": {
+  "name": "Civil Servant",
+  "type": "weapon",
+  "class_name": "citadel_weapon_trapper_set",
+  "file": "assets/api/items/2390247986.webp"
+ },
+ "4050229048": {
+  "name": "ability_melee_trapper",
+  "type": "ability",
+  "class_name": "ability_melee_trapper",
+  "file": "assets/api/items/4050229048.webp"
+ },
+ "2675680636": {
+  "name": "Bottled Phantasmicide",
+  "type": "ability",
+  "class_name": "ability_trapper_poisonjar",
+  "file": "assets/api/items/2675680636.webp"
+ },
+ "2876116869": {
+  "name": "Crawling Plague",
+  "type": "ability",
+  "class_name": "ability_trapper_spiderwave",
+  "file": "assets/api/items/2876116869.webp"
+ },
+ "3322902852": {
+  "name": "Pest Barrier",
+  "type": "ability",
+  "class_name": "ability_trapper_spidershield",
+  "file": "assets/api/items/3322902852.webp"
+ },
+ "1289909147": {
+  "name": "Spectral Silk",
+  "type": "ability",
+  "class_name": "ability_trapper_fear",
+  "file": "assets/api/items/1289909147.webp"
+ },
+ "3360792911": {
+  "name": "Silktrap",
+  "type": "ability",
+  "class_name": "ability_trapper_webwall",
+  "file": "assets/api/items/3360792911.webp"
+ },
+ "1502050181": {
+  "name": "ability_trapper_fear1",
+  "type": "ability",
+  "class_name": "ability_trapper_fear1",
+  "file": "assets/api/items/1502050181.webp"
+ },
+ "3294175151": {
+  "name": "Umbrella Gun",
+  "type": "weapon",
+  "class_name": "citadel_weapon_operative_set",
+  "file": "assets/api/items/3294175151.webp"
+ },
+ "4210991587": {
+  "name": "Umbrella Maneuver",
+  "type": "ability",
+  "class_name": "operative_umbrella_maneuver",
+  "file": "assets/api/items/4210991587.webp"
+ },
+ "1773588524": {
+  "name": "Blindside",
+  "type": "ability",
+  "class_name": "operative_blindside",
+  "file": "assets/api/items/1773588524.webp"
+ },
+ "1101238302": {
+  "name": "Revelation",
+  "type": "ability",
+  "class_name": "operative_revelation",
+  "file": "assets/api/items/1101238302.webp"
+ },
+ "3318975115": {
+  "name": "citadel_weapon_gunslinger2_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_gunslinger2_set",
+  "file": "assets/api/items/3318975115.webp"
+ },
+ "2995140627": {
+  "name": "Flame Imp",
+  "type": "ability",
+  "class_name": "ability_gunslinger_spreadingfire",
+  "file": "assets/api/items/2995140627.webp"
+ },
+ "2610344982": {
+  "name": "Sleight of Hand",
+  "type": "ability",
+  "class_name": "ability_empowerbullet",
+  "file": "assets/api/items/2610344982.webp"
+ },
+ "1224888294": {
+  "name": "Hellfire Salvo",
+  "type": "ability",
+  "class_name": "ability_gunslinger_demon_carbine",
+  "file": "assets/api/items/1224888294.webp"
+ },
+ "3248109871": {
+  "name": "Demontrigger Blitz",
+  "type": "ability",
+  "class_name": "ability_gunslinger_salvo",
+  "file": "assets/api/items/3248109871.webp"
+ },
+ "2839987102": {
+  "name": "Infernal Brand",
+  "type": "ability",
+  "class_name": "gunslinger_demonMark",
+  "file": "assets/api/items/2839987102.webp"
+ },
+ "289749826": {
+  "name": "gunslinger_knockbackblast",
+  "type": "ability",
+  "class_name": "gunslinger_knockbackblast",
+  "file": "assets/api/items/289749826.webp"
+ },
+ "2502155040": {
+  "name": "New Money",
+  "type": "weapon",
+  "class_name": "citadel_weapon_vampirebat_set",
+  "file": "assets/api/items/2502155040.webp"
+ },
+ "1372322902": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_vampirebat",
+  "file": "assets/api/items/1372322902.webp"
+ },
+ "2398133749": {
+  "name": "Sanguine Retreat",
+  "type": "ability",
+  "class_name": "ability_vampirebat_batblink",
+  "file": "assets/api/items/2398133749.webp"
+ },
+ "1233782561": {
+  "name": "Love Bites",
+  "type": "ability",
+  "class_name": "ability_vampirebat_lovebites",
+  "file": "assets/api/items/1233782561.webp"
+ },
+ "3379486147": {
+  "name": "Nox Nostra",
+  "type": "ability",
+  "class_name": "ability_vampirebat_batswarm",
+  "file": "assets/api/items/3379486147.webp"
+ },
+ "2173193859": {
+  "name": "ability_vampirebat_batblink_trigger",
+  "type": "ability",
+  "class_name": "ability_vampirebat_batblink_trigger",
+  "file": "assets/api/items/2173193859.webp"
+ },
+ "760825750": {
+  "name": "ability_vampirebat_batcloud",
+  "type": "ability",
+  "class_name": "ability_vampirebat_batcloud",
+  "file": "assets/api/items/760825750.webp"
+ },
+ "193508101": {
+  "name": "Rake",
+  "type": "ability",
+  "class_name": "ability_vampirebat_steallife",
+  "file": "assets/api/items/193508101.webp"
+ },
+ "57866690": {
+  "name": "New Money",
+  "type": "weapon",
+  "class_name": "citadel_weapon_vampirebat_set2",
+  "file": "assets/api/items/57866690.webp"
+ },
+ "1590129566": {
+  "name": "citadel_weapon_boho_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_boho_set",
+  "file": "assets/api/items/1590129566.webp"
+ },
+ "1318429798": {
+  "name": "ability_melee_boho",
+  "type": "ability",
+  "class_name": "ability_melee_boho",
+  "file": "assets/api/items/1318429798.webp"
+ },
+ "370209602": {
+  "name": "ability_boho_damageshare",
+  "type": "ability",
+  "class_name": "ability_boho_damageshare",
+  "file": "assets/api/items/370209602.webp"
+ },
+ "2000761890": {
+  "name": "ability_boho_bouncyprojectile",
+  "type": "ability",
+  "class_name": "ability_boho_bouncyprojectile",
+  "file": "assets/api/items/2000761890.webp"
+ },
+ "3962304265": {
+  "name": "ability_boho_doublehit",
+  "type": "ability",
+  "class_name": "ability_boho_doublehit",
+  "file": "assets/api/items/3962304265.webp"
+ },
+ "759370291": {
+  "name": "ability_boho_channeltether",
+  "type": "ability",
+  "class_name": "ability_boho_channeltether",
+  "file": "assets/api/items/759370291.webp"
+ },
+ "1831181190": {
+  "name": "ability_boho_skipgrenade",
+  "type": "ability",
+  "class_name": "ability_boho_skipgrenade",
+  "file": "assets/api/items/1831181190.webp"
+ },
+ "3793541808": {
+  "name": "ability_boho_ability02",
+  "type": "ability",
+  "class_name": "ability_boho_ability02",
+  "file": "assets/api/items/3793541808.webp"
+ },
+ "2674556961": {
+  "name": "ability_boho_ability03",
+  "type": "ability",
+  "class_name": "ability_boho_ability03",
+  "file": "assets/api/items/2674556961.webp"
+ },
+ "1069317536": {
+  "name": "ability_boho_ability04",
+  "type": "ability",
+  "class_name": "ability_boho_ability04",
+  "file": "assets/api/items/1069317536.webp"
+ },
+ "1815345037": {
+  "name": "ability_boho_ridebroom",
+  "type": "ability",
+  "class_name": "ability_boho_ridebroom",
+  "file": "assets/api/items/1815345037.webp"
+ },
+ "1761919638": {
+  "name": "citadel_weapon_swan_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_swan_set",
+  "file": "assets/api/items/1761919638.webp"
+ },
+ "2605250528": {
+  "name": "ability_melee_swan",
+  "type": "ability",
+  "class_name": "ability_melee_swan",
+  "file": "assets/api/items/2605250528.webp"
+ },
+ "2619369142": {
+  "name": "ability_swan_featherboomerang",
+  "type": "ability",
+  "class_name": "ability_swan_featherboomerang",
+  "file": "assets/api/items/2619369142.webp"
+ },
+ "682591488": {
+  "name": "Jeté",
+  "type": "ability",
+  "class_name": "ability_swan_leap",
+  "file": "assets/api/items/682591488.webp"
+ },
+ "1418303954": {
+  "name": "Acrobat",
+  "type": "ability",
+  "class_name": "ability_swan_acrobat",
+  "file": "assets/api/items/1418303954.webp"
+ },
+ "1048488396": {
+  "name": "ability_swan_ult",
+  "type": "ability",
+  "class_name": "ability_swan_ult",
+  "file": "assets/api/items/1048488396.webp"
+ },
+ "3977811669": {
+  "name": "citadel_weapon_skyrunner_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_skyrunner_set",
+  "file": "assets/api/items/3977811669.webp"
+ },
+ "1274698030": {
+  "name": "ability_melee_skyrunner",
+  "type": "ability",
+  "class_name": "ability_melee_skyrunner",
+  "file": "assets/api/items/1274698030.webp"
+ },
+ "228680142": {
+  "name": "Flakshot",
+  "type": "ability",
+  "class_name": "ability_skyrunner_flakshot",
+  "file": "assets/api/items/228680142.webp"
+ },
+ "3449758496": {
+  "name": "ability_skyrunner_magic_beam",
+  "type": "ability",
+  "class_name": "ability_skyrunner_magic_beam",
+  "file": "assets/api/items/3449758496.webp"
+ },
+ "201562678": {
+  "name": "Lifethread",
+  "type": "ability",
+  "class_name": "ability_skyrunner_swingline",
+  "file": "assets/api/items/201562678.webp"
+ },
+ "425769687": {
+  "name": "ability_skyrunner_ult",
+  "type": "ability",
+  "class_name": "ability_skyrunner_ult",
+  "file": "assets/api/items/425769687.webp"
+ },
+ "2330506722": {
+  "name": "citadel_weapon_skyrunner_alt",
+  "type": "weapon",
+  "class_name": "citadel_weapon_skyrunner_alt",
+  "file": "assets/api/items/2330506722.webp"
+ },
+ "122168569": {
+  "name": "citadel_weapon_druid_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_druid_set",
+  "file": "assets/api/items/122168569.webp"
+ },
+ "3204148430": {
+  "name": "ability_melee_druid",
+  "type": "ability",
+  "class_name": "ability_melee_druid",
+  "file": "assets/api/items/3204148430.webp"
+ },
+ "3923533266": {
+  "name": "ability_druid_leech_seed",
+  "type": "ability",
+  "class_name": "ability_druid_leech_seed",
+  "file": "assets/api/items/3923533266.webp"
+ },
+ "2082403219": {
+  "name": "ability_druid_helicopter_seeds",
+  "type": "ability",
+  "class_name": "ability_druid_helicopter_seeds",
+  "file": "assets/api/items/2082403219.webp"
+ },
+ "2510227556": {
+  "name": "ability_druid_ult",
+  "type": "ability",
+  "class_name": "ability_druid_ult",
+  "file": "assets/api/items/2510227556.webp"
+ },
+ "581038282": {
+  "name": "citadel_weapon_graf_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_graf_set",
+  "file": "assets/api/items/581038282.webp"
+ },
+ "2614530871": {
+  "name": "ability_melee_graf",
+  "type": "ability",
+  "class_name": "ability_melee_graf",
+  "file": "assets/api/items/2614530871.webp"
+ },
+ "2627122290": {
+  "name": "ability_graf_ability01",
+  "type": "ability",
+  "class_name": "ability_graf_ability01",
+  "file": "assets/api/items/2627122290.webp"
+ },
+ "4197612718": {
+  "name": "ability_graf_ability02",
+  "type": "ability",
+  "class_name": "ability_graf_ability02",
+  "file": "assets/api/items/4197612718.webp"
+ },
+ "2949458312": {
+  "name": "ability_graf_ability03",
+  "type": "ability",
+  "class_name": "ability_graf_ability03",
+  "file": "assets/api/items/2949458312.webp"
+ },
+ "2561043068": {
+  "name": "ability_graf_ult",
+  "type": "ability",
+  "class_name": "ability_graf_ult",
+  "file": "assets/api/items/2561043068.webp"
+ },
+ "3877402249": {
+  "name": "citadel_weapon_fortuna_set",
+  "type": "weapon",
+  "class_name": "citadel_weapon_fortuna_set",
+  "file": "assets/api/items/3877402249.webp"
+ },
+ "1388731643": {
+  "name": "ability_melee_fortuna",
+  "type": "ability",
+  "class_name": "ability_melee_fortuna",
+  "file": "assets/api/items/1388731643.webp"
+ },
+ "309803113": {
+  "name": "ability_fortuna_ability01",
+  "type": "ability",
+  "class_name": "ability_fortuna_ability01",
+  "file": "assets/api/items/309803113.webp"
+ },
+ "3803152704": {
+  "name": "ability_fortuna_ability02",
+  "type": "ability",
+  "class_name": "ability_fortuna_ability02",
+  "file": "assets/api/items/3803152704.webp"
+ },
+ "620778714": {
+  "name": "ability_fortuna_ability03",
+  "type": "ability",
+  "class_name": "ability_fortuna_ability03",
+  "file": "assets/api/items/620778714.webp"
+ },
+ "3632058121": {
+  "name": "ability_fortuna_ult",
+  "type": "ability",
+  "class_name": "ability_fortuna_ult",
+  "file": "assets/api/items/3632058121.webp"
+ },
+ "2079380905": {
+  "name": "Memento Mori",
+  "type": "weapon",
+  "class_name": "citadel_weapon_frank_set2",
+  "file": "assets/api/items/2079380905.webp"
+ },
+ "3745177128": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_frank",
+  "file": "assets/api/items/3745177128.webp"
+ },
+ "3727084744": {
+  "name": "Jumpstart",
+  "type": "ability",
+  "class_name": "ability_frank_selfzap",
+  "file": "assets/api/items/3727084744.webp"
+ },
+ "1472593493": {
+  "name": "Aura of Suffering",
+  "type": "ability",
+  "class_name": "ability_frank_painaura",
+  "file": "assets/api/items/1472593493.webp"
+ },
+ "3493884851": {
+  "name": "Shocking Reanimation",
+  "type": "ability",
+  "class_name": "ability_frank_revive",
+  "file": "assets/api/items/3493884851.webp"
+ },
+ "2043074967": {
+  "name": "Pain Battery",
+  "type": "ability",
+  "class_name": "ability_frank_shocktarget2",
+  "file": "assets/api/items/2043074967.webp"
+ },
+ "353851685": {
+  "name": "Chapter's End",
+  "type": "weapon",
+  "class_name": "citadel_weapon_bookworm_set",
+  "file": "assets/api/items/353851685.webp"
+ },
+ "3850113264": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_bookworm",
+  "file": "assets/api/items/3850113264.webp"
+ },
+ "604448162": {
+  "name": "Bookwyrm",
+  "type": "ability",
+  "class_name": "ability_bookworm_dragonfire",
+  "file": "assets/api/items/604448162.webp"
+ },
+ "3054993162": {
+  "name": "Captivating Read",
+  "type": "ability",
+  "class_name": "ability_bookworm_aoemagic",
+  "file": "assets/api/items/3054993162.webp"
+ },
+ "3553292912": {
+  "name": "Plot Armor",
+  "type": "ability",
+  "class_name": "ability_bookworm_knightbarrier",
+  "file": "assets/api/items/3553292912.webp"
+ },
+ "1841901343": {
+  "name": "Rallying Charge",
+  "type": "ability",
+  "class_name": "ability_bookworm_knightcharge",
+  "file": "assets/api/items/1841901343.webp"
+ },
+ "4260448939": {
+  "name": "Chapter's End",
+  "type": "weapon",
+  "class_name": "citadel_weapon_bookworm_set2",
+  "file": "assets/api/items/4260448939.webp"
+ },
+ "3409956698": {
+  "name": "Service With A Smile",
+  "type": "weapon",
+  "class_name": "citadel_weapon_doorman_set",
+  "file": "assets/api/items/3409956698.webp"
+ },
+ "4144812912": {
+  "name": "Service With A Smile",
+  "type": "weapon",
+  "class_name": "citadel_weapon_doorman_alt",
+  "file": "assets/api/items/4144812912.webp"
+ },
+ "2903891855": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_doorman",
+  "file": "assets/api/items/2903891855.webp"
+ },
+ "109766091": {
+  "name": "Doorway",
+  "type": "ability",
+  "class_name": "ability_doorman_doorway",
+  "file": "assets/api/items/109766091.webp"
+ },
+ "3720109443": {
+  "name": "Close Doors",
+  "type": "ability",
+  "class_name": "ability_doorman_doorway_close",
+  "file": "assets/api/items/3720109443.webp"
+ },
+ "1719512318": {
+  "name": "Luggage Cart",
+  "type": "ability",
+  "class_name": "ability_doorman_luggage_cart",
+  "file": "assets/api/items/1719512318.webp"
+ },
+ "103496908": {
+  "name": "Call Bell",
+  "type": "ability",
+  "class_name": "ability_doorman_bomb",
+  "file": "assets/api/items/103496908.webp"
+ },
+ "1703045691": {
+  "name": "Hotel Guest",
+  "type": "ability",
+  "class_name": "ability_doorman_hotel",
+  "file": "assets/api/items/1703045691.webp"
+ },
+ "3395613043": {
+  "name": "Biquette",
+  "type": "weapon",
+  "class_name": "citadel_weapon_punkgoat_set",
+  "file": "assets/api/items/3395613043.webp"
+ },
+ "3023323617": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_punkgoat",
+  "file": "assets/api/items/3023323617.webp"
+ },
+ "3296031213": {
+  "name": "Blasted",
+  "type": "ability",
+  "class_name": "ability_punkgoat_blasted",
+  "file": "assets/api/items/3296031213.webp"
+ },
+ "3762861984": {
+  "name": "Chain Gang",
+  "type": "ability",
+  "class_name": "ability_punkgoat_tether",
+  "file": "assets/api/items/3762861984.webp"
+ },
+ "1792773251": {
+  "name": "Rising Ram",
+  "type": "ability",
+  "class_name": "ability_punkgoat_goatflip",
+  "file": "assets/api/items/1792773251.webp"
+ },
+ "1841661392": {
+  "name": "Bashdown",
+  "type": "ability",
+  "class_name": "ability_punkgoat_ult",
+  "file": "assets/api/items/1841661392.webp"
+ },
+ "160782216": {
+  "name": "Crimson Grasp",
+  "type": "weapon",
+  "class_name": "citadel_weapon_drifter_set",
+  "file": "assets/api/items/160782216.webp"
+ },
+ "2201766712": {
+  "name": "Drifter Alt Weapon",
+  "type": "weapon",
+  "class_name": "citadel_weapon_drifter_alt",
+  "file": "assets/api/items/2201766712.webp"
+ },
+ "1184405291": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_drifter",
+  "file": "assets/api/items/1184405291.webp"
+ },
+ "3120550633": {
+  "name": "Rend",
+  "type": "ability",
+  "class_name": "drifter_blood_blast",
+  "file": "assets/api/items/3120550633.webp"
+ },
+ "1264175662": {
+  "name": "Stalker's Mark",
+  "type": "ability",
+  "class_name": "drifter_shadow_mark",
+  "file": "assets/api/items/1264175662.webp"
+ },
+ "3534684567": {
+  "name": "Ambush",
+  "type": "ability",
+  "class_name": "drifter_shadow_mark_teleport",
+  "file": "assets/api/items/3534684567.webp"
+ },
+ "1033019133": {
+  "name": "Bloodscent",
+  "type": "ability",
+  "class_name": "ability_drifter_hunger",
+  "file": "assets/api/items/1033019133.webp"
+ },
+ "1168182161": {
+  "name": "Eternal Night",
+  "type": "ability",
+  "class_name": "drifter_darkness",
+  "file": "assets/api/items/1168182161.webp"
+ },
+ "1866303329": {
+  "name": "Opera Gun",
+  "type": "weapon",
+  "class_name": "citadel_weapon_opera_set",
+  "file": "assets/api/items/1866303329.webp"
+ },
+ "3326957253": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_opera",
+  "file": "assets/api/items/3326957253.webp"
+ },
+ "808611817": {
+  "name": "ability_opera_ability01",
+  "type": "ability",
+  "class_name": "ability_opera_ability01",
+  "file": "assets/api/items/808611817.webp"
+ },
+ "1777250969": {
+  "name": "ability_opera_ability02",
+  "type": "ability",
+  "class_name": "ability_opera_ability02",
+  "file": "assets/api/items/1777250969.webp"
+ },
+ "3819597066": {
+  "name": "ability_opera_ability03",
+  "type": "ability",
+  "class_name": "ability_opera_ability03",
+  "file": "assets/api/items/3819597066.webp"
+ },
+ "463497510": {
+  "name": "ability_opera_ult",
+  "type": "ability",
+  "class_name": "ability_opera_ult",
+  "file": "assets/api/items/463497510.webp"
+ },
+ "1548066885": {
+  "name": "Extended Magazine",
+  "type": "upgrade",
+  "class_name": "upgrade_clip_size",
+  "file": "assets/api/items/1548066885.webp"
+ },
+ "1009965641": {
+  "name": "Monster Rounds",
+  "type": "upgrade",
+  "class_name": "upgrade_non_player_bonus",
+  "file": "assets/api/items/1009965641.webp"
+ },
+ "1248737459": {
+  "name": "Ammo Scavenger",
+  "type": "upgrade",
+  "class_name": "upgrade_ammo_scavenger",
+  "file": "assets/api/items/1248737459.webp"
+ },
+ "3535785353": {
+  "name": "upgrade_clip_size_fixed",
+  "type": "upgrade",
+  "class_name": "upgrade_clip_size_fixed",
+  "file": "assets/api/items/3535785353.webp"
+ },
+ "811521119": {
+  "name": "Tesla Bullets",
+  "type": "upgrade",
+  "class_name": "upgrade_chain_lightning",
+  "file": "assets/api/items/811521119.webp"
+ },
+ "710436191": {
+  "name": "Capacitor",
+  "type": "upgrade",
+  "class_name": "upgrade_capacitor",
+  "file": "assets/api/items/710436191.webp"
+ },
+ "3316018900": {
+  "name": "upgrade_galvanic_storm",
+  "type": "upgrade",
+  "class_name": "upgrade_galvanic_storm",
+  "file": "assets/api/items/3316018900.webp"
+ },
+ "2678489038": {
+  "name": "Hollow Point",
+  "type": "upgrade",
+  "class_name": "upgrade_hollow_point_rounds",
+  "file": "assets/api/items/2678489038.webp"
+ },
+ "2064029594": {
+  "name": "Opening Rounds",
+  "type": "upgrade",
+  "class_name": "upgrade_pristine_emblem",
+  "file": "assets/api/items/2064029594.webp"
+ },
+ "1544322593": {
+  "name": "upgrade_stabilizer",
+  "type": "upgrade",
+  "class_name": "upgrade_stabilizer",
+  "file": "assets/api/items/1544322593.webp"
+ },
+ "3077079169": {
+  "name": "High-Velocity Rounds",
+  "type": "upgrade",
+  "class_name": "upgrade_high_velocity_mag",
+  "file": "assets/api/items/3077079169.webp"
+ },
+ "1437614329": {
+  "name": "Melee Lifesteal",
+  "type": "upgrade",
+  "class_name": "upgrade_lifestrike_gauntlets",
+  "file": "assets/api/items/1437614329.webp"
+ },
+ "4204808176": {
+  "name": "Rebuttal",
+  "type": "upgrade",
+  "class_name": "upgrade_melee_rebuttal",
+  "file": "assets/api/items/4204808176.svg"
+ },
+ "1414025773": {
+  "name": "Counterspell",
+  "type": "upgrade",
+  "class_name": "upgrade_counterspell",
+  "file": "assets/api/items/1414025773.svg"
+ },
+ "3791587546": {
+  "name": "Weighted Shots",
+  "type": "upgrade",
+  "class_name": "upgrade_weighted_shots",
+  "file": "assets/api/items/3791587546.webp"
+ },
+ "4238249888": {
+  "name": "Ancient Shield",
+  "type": "upgrade",
+  "class_name": "upgrade_ancient_shield",
+  "file": "assets/api/items/4238249888.webp"
+ },
+ "1342610602": {
+  "name": "Close Quarters",
+  "type": "upgrade",
+  "class_name": "upgrade_close_range",
+  "file": "assets/api/items/1342610602.webp"
+ },
+ "3331811235": {
+  "name": "Long Range",
+  "type": "upgrade",
+  "class_name": "upgrade_long_range",
+  "file": "assets/api/items/3331811235.webp"
+ },
+ "393974127": {
+  "name": "Slowing Bullets",
+  "type": "upgrade",
+  "class_name": "upgrade_slowing_bullets",
+  "file": "assets/api/items/393974127.webp"
+ },
+ "2037039379": {
+  "name": "Inhibitor",
+  "type": "upgrade",
+  "class_name": "upgrade_inhibitor",
+  "file": "assets/api/items/2037039379.webp"
+ },
+ "1889400890": {
+  "name": "upgrade_small_attack_speed",
+  "type": "upgrade",
+  "class_name": "upgrade_small_attack_speed",
+  "file": "assets/api/items/1889400890.webp"
+ },
+ "1144549437": {
+  "name": "Spirit Shredder",
+  "type": "upgrade",
+  "class_name": "upgrade_tech_defense_shredders",
+  "file": "assets/api/items/1144549437.webp"
+ },
+ "1109351073": {
+  "name": "upgrade_attack_speed_1",
+  "type": "upgrade",
+  "class_name": "upgrade_attack_speed_1",
+  "file": "assets/api/items/1109351073.webp"
+ },
+ "1100809516": {
+  "name": "upgrade_nearby_enemy_boost",
+  "type": "upgrade",
+  "class_name": "upgrade_nearby_enemy_boost",
+  "file": "assets/api/items/1100809516.webp"
+ },
+ "2108215830": {
+  "name": "Heroic Aura",
+  "type": "upgrade",
+  "class_name": "upgrade_dps_aura",
+  "file": "assets/api/items/2108215830.webp"
+ },
+ "775925321": {
+  "name": "upgrade_weapon_detention_ammo",
+  "type": "upgrade",
+  "class_name": "upgrade_weapon_detention_ammo",
+  "file": "assets/api/items/775925321.webp"
+ },
+ "619484391": {
+  "name": "Silence Wave",
+  "type": "upgrade",
+  "class_name": "upgrade_targeted_silence",
+  "file": "assets/api/items/619484391.webp"
+ },
+ "3927044172": {
+  "name": "Haunting Scream",
+  "type": "upgrade",
+  "class_name": "upgrade_haunting_scream",
+  "file": "assets/api/items/3927044172.webp"
+ },
+ "1113837674": {
+  "name": "Silencer",
+  "type": "upgrade",
+  "class_name": "upgrade_proc_silence",
+  "file": "assets/api/items/1113837674.webp"
+ },
+ "3133167885": {
+  "name": "Silencer",
+  "type": "upgrade",
+  "class_name": "upgrade_silencer",
+  "file": "assets/api/items/3133167885.webp"
+ },
+ "1503218332": {
+  "name": "upgrade_proc_disarm",
+  "type": "upgrade",
+  "class_name": "upgrade_proc_disarm",
+  "file": "assets/api/items/1503218332.webp"
+ },
+ "1414319208": {
+  "name": "Berserker",
+  "type": "upgrade",
+  "class_name": "upgrade_berserker",
+  "file": "assets/api/items/1414319208.webp"
+ },
+ "339443430": {
+  "name": "Frenzy",
+  "type": "upgrade",
+  "class_name": "upgrade_fervor",
+  "file": "assets/api/items/339443430.webp"
+ },
+ "1282141666": {
+  "name": "Siphon Bullets",
+  "type": "upgrade",
+  "class_name": "upgrade_siphon_bullets",
+  "file": "assets/api/items/1282141666.webp"
+ },
+ "2010028405": {
+  "name": "Headshot Booster",
+  "type": "upgrade",
+  "class_name": "upgrade_headshot_booster",
+  "file": "assets/api/items/2010028405.webp"
+ },
+ "1770441818": {
+  "name": "Weakening Headshot",
+  "type": "upgrade",
+  "class_name": "upgrade_headshot_booster2",
+  "file": "assets/api/items/1770441818.webp"
+ },
+ "2152872419": {
+  "name": "Sharpshooter",
+  "type": "upgrade",
+  "class_name": "upgrade_sharpshooter",
+  "file": "assets/api/items/2152872419.webp"
+ },
+ "4053935515": {
+  "name": "Headhunter",
+  "type": "upgrade",
+  "class_name": "upgrade_headhunter",
+  "file": "assets/api/items/4053935515.webp"
+ },
+ "4075861416": {
+  "name": "Spirit Rend",
+  "type": "upgrade",
+  "class_name": "upgrade_spellslinger_headshots",
+  "file": "assets/api/items/4075861416.webp"
+ },
+ "3884003354": {
+  "name": "Crippling Headshot",
+  "type": "upgrade",
+  "class_name": "upgrade_banshee_slugs",
+  "file": "assets/api/items/3884003354.webp"
+ },
+ "184951197": {
+  "name": "upgrade_proc_tech_damage",
+  "type": "upgrade",
+  "class_name": "upgrade_proc_tech_damage",
+  "file": "assets/api/items/184951197.webp"
+ },
+ "395867183": {
+  "name": "Mystic Shot",
+  "type": "upgrade",
+  "class_name": "upgrade_crackshot",
+  "file": "assets/api/items/395867183.webp"
+ },
+ "1396247347": {
+  "name": "Lucky Shot",
+  "type": "upgrade",
+  "class_name": "upgrade_critshot",
+  "file": "assets/api/items/1396247347.webp"
+ },
+ "2095565695": {
+  "name": "Point Blank",
+  "type": "upgrade",
+  "class_name": "upgrade_close_quarter_combat",
+  "file": "assets/api/items/2095565695.webp"
+ },
+ "3696726732": {
+  "name": "Toxic Bullets",
+  "type": "upgrade",
+  "class_name": "upgrade_toxic_bullets",
+  "file": "assets/api/items/3696726732.webp"
+ },
+ "3791295884": {
+  "name": "upgrade_attack_speed_2",
+  "type": "upgrade",
+  "class_name": "upgrade_attack_speed_2",
+  "file": "assets/api/items/3791295884.webp"
+ },
+ "4190165534": {
+  "name": "upgrade_drum_magazine",
+  "type": "upgrade",
+  "class_name": "upgrade_drum_magazine",
+  "file": "assets/api/items/4190165534.webp"
+ },
+ "2480592370": {
+  "name": "Ricochet",
+  "type": "upgrade",
+  "class_name": "upgrade_ricochet",
+  "file": "assets/api/items/2480592370.webp"
+ },
+ "4149380528": {
+  "name": "Apex Combat",
+  "type": "upgrade",
+  "class_name": "upgrade_apex_combat",
+  "file": "assets/api/items/4149380528.webp"
+ },
+ "3633614685": {
+  "name": "Extra Health",
+  "type": "upgrade",
+  "class_name": "upgrade_health",
+  "file": "assets/api/items/3633614685.webp"
+ },
+ "2858617477": {
+  "name": "Toughness",
+  "type": "upgrade",
+  "class_name": "upgrade_health_2",
+  "file": "assets/api/items/2858617477.webp"
+ },
+ "1448361452": {
+  "name": "upgrade_toughness_3",
+  "type": "upgrade",
+  "class_name": "upgrade_toughness_3",
+  "file": "assets/api/items/1448361452.webp"
+ },
+ "3713423303": {
+  "name": "Bullet Armor",
+  "type": "upgrade",
+  "class_name": "upgrade_bullet_armor",
+  "file": "assets/api/items/3713423303.webp"
+ },
+ "223594321": {
+  "name": "Spirit Armor",
+  "type": "upgrade",
+  "class_name": "upgrade_tech_armor",
+  "file": "assets/api/items/223594321.webp"
+ },
+ "1575167590": {
+  "name": "upgrade_health_regen_1",
+  "type": "upgrade",
+  "class_name": "upgrade_health_regen_1",
+  "file": "assets/api/items/1575167590.webp"
+ },
+ "499683006": {
+  "name": "Bullet Lifesteal",
+  "type": "upgrade",
+  "class_name": "upgrade_vampire",
+  "file": "assets/api/items/499683006.webp"
+ },
+ "790496977": {
+  "name": "upgrade_double_jump",
+  "type": "upgrade",
+  "class_name": "upgrade_double_jump",
+  "file": "assets/api/items/790496977.webp"
+ },
+ "3321728133": {
+  "name": "upgrade_health_regen_aura",
+  "type": "upgrade",
+  "class_name": "upgrade_health_regen_aura",
+  "file": "assets/api/items/3321728133.webp"
+ },
+ "1047818222": {
+  "name": "Debuff Reducer",
+  "type": "upgrade",
+  "class_name": "upgrade_debuff_reducer",
+  "file": "assets/api/items/1047818222.webp"
+ },
+ "3731635960": {
+  "name": "Dispel Magic",
+  "type": "upgrade",
+  "class_name": "upgrade_reduce_debuff_duration",
+  "file": "assets/api/items/3731635960.webp"
+ },
+ "1825391146": {
+  "name": "upgrade_high_impact_armor",
+  "type": "upgrade",
+  "class_name": "upgrade_high_impact_armor",
+  "file": "assets/api/items/1825391146.webp"
+ },
+ "1711193274": {
+  "name": "upgrade_slow_immunity",
+  "type": "upgrade",
+  "class_name": "upgrade_slow_immunity",
+  "file": "assets/api/items/1711193274.webp"
+ },
+ "471704443": {
+  "name": "upgrade_weapon_power_and_health_drain",
+  "type": "upgrade",
+  "class_name": "upgrade_weapon_power_and_health_drain",
+  "file": "assets/api/items/471704443.webp"
+ },
+ "1319649491": {
+  "name": "upgrade_active_bullet_shield",
+  "type": "upgrade",
+  "class_name": "upgrade_active_bullet_shield",
+  "file": "assets/api/items/1319649491.webp"
+ },
+ "2163598980": {
+  "name": "Spirit Resilience",
+  "type": "upgrade",
+  "class_name": "upgrade_tech_purge",
+  "file": "assets/api/items/2163598980.webp"
+ },
+ "3140772621": {
+  "name": "Bullet Resilience",
+  "type": "upgrade",
+  "class_name": "upgrade_improved_bullet_armor",
+  "file": "assets/api/items/3140772621.webp"
+ },
+ "1378931225": {
+  "name": "Metal Skin",
+  "type": "upgrade",
+  "class_name": "upgrade_metal_skin",
+  "file": "assets/api/items/1378931225.webp"
+ },
+ "2566692615": {
+  "name": "Healing Booster",
+  "type": "upgrade",
+  "class_name": "upgrade_healing_booster",
+  "file": "assets/api/items/2566692615.webp"
+ },
+ "3585132399": {
+  "name": "Fortitude",
+  "type": "upgrade",
+  "class_name": "upgrade_chonky",
+  "file": "assets/api/items/3585132399.webp"
+ },
+ "865846625": {
+  "name": "Leech",
+  "type": "upgrade",
+  "class_name": "upgrade_damage_recycler",
+  "file": "assets/api/items/865846625.webp"
+ },
+ "1298427343": {
+  "name": "upgrade_bullet_damage_reduction_aura",
+  "type": "upgrade",
+  "class_name": "upgrade_bullet_damage_reduction_aura",
+  "file": "assets/api/items/1298427343.webp"
+ },
+ "3399065363": {
+  "name": "Sprint Boots",
+  "type": "upgrade",
+  "class_name": "upgrade_sprint_booster",
+  "file": "assets/api/items/3399065363.webp"
+ },
+ "3074274290": {
+  "name": "Trophy Collector",
+  "type": "upgrade",
+  "class_name": "upgrade_trophy_collector",
+  "file": "assets/api/items/3074274290.webp"
+ },
+ "2447176615": {
+  "name": "Enduring Speed",
+  "type": "upgrade",
+  "class_name": "upgrade_cardio_calibrator",
+  "file": "assets/api/items/2447176615.webp"
+ },
+ "334300056": {
+  "name": "Stamina Mastery",
+  "type": "upgrade",
+  "class_name": "upgrade_superior_stamina",
+  "file": "assets/api/items/334300056.webp"
+ },
+ "564937160": {
+  "name": "Aerial Supremacy",
+  "type": "upgrade",
+  "class_name": "upgrade_aerial_supremacy",
+  "file": "assets/api/items/564937160.webp"
+ },
+ "668299740": {
+  "name": "Rapid Rounds",
+  "type": "upgrade",
+  "class_name": "upgrade_rapid_rounds",
+  "file": "assets/api/items/668299740.webp"
+ },
+ "4139877411": {
+  "name": "Extra Stamina",
+  "type": "upgrade",
+  "class_name": "upgrade_improved_stamina",
+  "file": "assets/api/items/4139877411.webp"
+ },
+ "2481177645": {
+  "name": "Hunter's Aura",
+  "type": "upgrade",
+  "class_name": "upgrade_bullet_armor_reduction_aura",
+  "file": "assets/api/items/2481177645.webp"
+ },
+ "1962740586": {
+  "name": "upgrade_camouflage",
+  "type": "upgrade",
+  "class_name": "upgrade_camouflage",
+  "file": "assets/api/items/1962740586.webp"
+ },
+ "3038950099": {
+  "name": "upgrade_regenerative_armor",
+  "type": "upgrade",
+  "class_name": "upgrade_regenerative_armor",
+  "file": "assets/api/items/3038950099.webp"
+ },
+ "1672893796": {
+  "name": "Grit",
+  "type": "upgrade",
+  "class_name": "upgrade_grit",
+  "file": "assets/api/items/1672893796.webp"
+ },
+ "805079544": {
+  "name": "Weapon Shielding",
+  "type": "upgrade",
+  "class_name": "upgrade_weapon_shielding",
+  "file": "assets/api/items/805079544.webp"
+ },
+ "112198670": {
+  "name": "Spirit Shielding",
+  "type": "upgrade",
+  "class_name": "upgrade_spirit_bubble",
+  "file": "assets/api/items/112198670.webp"
+ },
+ "1235347618": {
+  "name": "Battle Vest",
+  "type": "upgrade",
+  "class_name": "upgrade_regenerating_bullet_shield",
+  "file": "assets/api/items/1235347618.webp"
+ },
+ "3970837787": {
+  "name": "Enchanter's Emblem",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_shield",
+  "file": "assets/api/items/3970837787.webp"
+ },
+ "968099481": {
+  "name": "Extra Spirit",
+  "type": "upgrade",
+  "class_name": "upgrade_improved_spirit",
+  "file": "assets/api/items/968099481.webp"
+ },
+ "1439347412": {
+  "name": "Mystic Regeneration",
+  "type": "upgrade",
+  "class_name": "upgrade_mystic_regeneration",
+  "file": "assets/api/items/1439347412.webp"
+ },
+ "7409189": {
+  "name": "Improved Spirit",
+  "type": "upgrade",
+  "class_name": "upgrade_soaring_spirit",
+  "file": "assets/api/items/7409189.webp"
+ },
+ "2226497419": {
+  "name": "Spiritual Overflow",
+  "type": "upgrade",
+  "class_name": "upgrade_tech_overflow",
+  "file": "assets/api/items/2226497419.webp"
+ },
+ "3361075077": {
+  "name": "Return Fire",
+  "type": "upgrade",
+  "class_name": "upgrade_return_fire",
+  "file": "assets/api/items/3361075077.webp"
+ },
+ "1193964439": {
+  "name": "Greater Expansion",
+  "type": "upgrade",
+  "class_name": "upgrade_tech_range",
+  "file": "assets/api/items/1193964439.webp"
+ },
+ "754480263": {
+  "name": "Mystic Expansion",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_reach",
+  "file": "assets/api/items/754480263.webp"
+ },
+ "3776945997": {
+  "name": "Extra Charge",
+  "type": "upgrade",
+  "class_name": "upgrade_extra_charge",
+  "file": "assets/api/items/3776945997.webp"
+ },
+ "876563814": {
+  "name": "Spirit Lifesteal",
+  "type": "upgrade",
+  "class_name": "upgrade_health_stealing_magic",
+  "file": "assets/api/items/876563814.webp"
+ },
+ "2645639421": {
+  "name": "upgrade_disarm",
+  "type": "upgrade",
+  "class_name": "upgrade_disarm",
+  "file": "assets/api/items/2645639421.webp"
+ },
+ "2971868509": {
+  "name": "Bullet Resist Shredder",
+  "type": "upgrade",
+  "class_name": "upgrade_bullet_resist_shredder",
+  "file": "assets/api/items/2971868509.webp"
+ },
+ "3577481646": {
+  "name": "Mystic Reverb",
+  "type": "upgrade",
+  "class_name": "upgrade_mystic_reverb",
+  "file": "assets/api/items/3577481646.webp"
+ },
+ "1998374645": {
+  "name": "Mystic Burst",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_burst",
+  "file": "assets/api/items/1998374645.webp"
+ },
+ "2121044373": {
+  "name": "Tankbuster",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_shock",
+  "file": "assets/api/items/2121044373.webp"
+ },
+ "1052584266": {
+  "name": "upgrade_arcane_medallion",
+  "type": "upgrade",
+  "class_name": "upgrade_arcane_medallion",
+  "file": "assets/api/items/1052584266.webp"
+ },
+ "2081037738": {
+  "name": "Mystic Vulnerability",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_vulnerability",
+  "file": "assets/api/items/2081037738.webp"
+ },
+ "2603935618": {
+  "name": "Healbane",
+  "type": "upgrade",
+  "class_name": "upgrade_healbane",
+  "file": "assets/api/items/2603935618.webp"
+ },
+ "1102081447": {
+  "name": "Mystic Slow",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_slow",
+  "file": "assets/api/items/1102081447.webp"
+ },
+ "3005970438": {
+  "name": "Escalating Exposure",
+  "type": "upgrade",
+  "class_name": "upgrade_escalating_exposure",
+  "file": "assets/api/items/3005970438.webp"
+ },
+ "787198704": {
+  "name": "Rapid Recharge",
+  "type": "upgrade",
+  "class_name": "upgrade_rapid_recharge",
+  "file": "assets/api/items/787198704.webp"
+ },
+ "424779525": {
+  "name": "Omnicharge Signet",
+  "type": "upgrade",
+  "class_name": "upgrade_omnicharge_pendant",
+  "file": "assets/api/items/424779525.webp"
+ },
+ "380806748": {
+  "name": "Compress Cooldown",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_tempo",
+  "file": "assets/api/items/380806748.webp"
+ },
+ "3261353684": {
+  "name": "Superior Cooldown",
+  "type": "upgrade",
+  "class_name": "upgrade_cooldown_reduction",
+  "file": "assets/api/items/3261353684.webp"
+ },
+ "3456645009": {
+  "name": "Shadow Step",
+  "type": "upgrade",
+  "class_name": "upgrade_shadow_step",
+  "file": "assets/api/items/3456645009.webp"
+ },
+ "3789823638": {
+  "name": "upgrade_duration_extender",
+  "type": "upgrade",
+  "class_name": "upgrade_duration_extender",
+  "file": "assets/api/items/3789823638.webp"
+ },
+ "3013879715": {
+  "name": "upgrade_slowing_tech",
+  "type": "upgrade",
+  "class_name": "upgrade_slowing_tech",
+  "file": "assets/api/items/3013879715.webp"
+ },
+ "1813726886": {
+  "name": "Slowing Hex",
+  "type": "upgrade",
+  "class_name": "upgrade_containment",
+  "file": "assets/api/items/1813726886.webp"
+ },
+ "1219329868": {
+  "name": "Spirit Sap",
+  "type": "upgrade",
+  "class_name": "upgrade_spirit_sap",
+  "file": "assets/api/items/1219329868.webp"
+ },
+ "2142980412": {
+  "name": "Focus Lens",
+  "type": "upgrade",
+  "class_name": "upgrade_focus_lens",
+  "file": "assets/api/items/2142980412.webp"
+ },
+ "2922054143": {
+  "name": "Rusted Barrel",
+  "type": "upgrade",
+  "class_name": "upgrade_withering_whip",
+  "file": "assets/api/items/2922054143.webp"
+ },
+ "2061878743": {
+  "name": "Disarming Hex",
+  "type": "upgrade",
+  "class_name": "upgrade_greater_withering_whip",
+  "file": "assets/api/items/2061878743.webp"
+ },
+ "1804594021": {
+  "name": "Rescue Beam",
+  "type": "upgrade",
+  "class_name": "upgrade_rescue_beam",
+  "file": "assets/api/items/1804594021.webp"
+ },
+ "2329546537": {
+  "name": "Rebirth",
+  "type": "upgrade",
+  "class_name": "upgrade_personal_rejuvenator",
+  "file": "assets/api/items/2329546537.webp"
+ },
+ "4003032160": {
+  "name": "Soul Rebirth",
+  "type": "upgrade",
+  "class_name": "upgrade_rebirth",
+  "file": "assets/api/items/4003032160.webp"
+ },
+ "1993213427": {
+  "name": "upgrade_long_range_slowing_tech",
+  "type": "upgrade",
+  "class_name": "upgrade_long_range_slowing_tech",
+  "file": "assets/api/items/1993213427.webp"
+ },
+ "3064545951": {
+  "name": "upgrade_full_spectrum",
+  "type": "upgrade",
+  "class_name": "upgrade_full_spectrum",
+  "file": "assets/api/items/3064545951.webp"
+ },
+ "4249800570": {
+  "name": "upgrade_tech_cleave",
+  "type": "upgrade",
+  "class_name": "upgrade_tech_cleave",
+  "file": "assets/api/items/4249800570.webp"
+ },
+ "1288322878": {
+  "name": "upgrade_bonus_ability_charge_3",
+  "type": "upgrade",
+  "class_name": "upgrade_bonus_ability_charge_3",
+  "file": "assets/api/items/1288322878.webp"
+ },
+ "4245766497": {
+  "name": "upgrade_charge_mastery",
+  "type": "upgrade",
+  "class_name": "upgrade_charge_mastery",
+  "file": "assets/api/items/4245766497.webp"
+ },
+ "3144988365": {
+  "name": "Decay",
+  "type": "upgrade",
+  "class_name": "upgrade_rupture",
+  "file": "assets/api/items/3144988365.webp"
+ },
+ "2417568017": {
+  "name": "Scourge",
+  "type": "upgrade",
+  "class_name": "upgrade_discord",
+  "file": "assets/api/items/2417568017.webp"
+ },
+ "776145721": {
+  "name": "upgrade_aoe_tech_shield",
+  "type": "upgrade",
+  "class_name": "upgrade_aoe_tech_shield",
+  "file": "assets/api/items/776145721.webp"
+ },
+ "1254091416": {
+  "name": "Knockdown",
+  "type": "upgrade",
+  "class_name": "upgrade_target_stun",
+  "file": "assets/api/items/1254091416.webp"
+ },
+ "1371725689": {
+  "name": "Phantom Strike",
+  "type": "upgrade",
+  "class_name": "upgrade_phantom_strike",
+  "file": "assets/api/items/1371725689.webp"
+ },
+ "3270001687": {
+  "name": "Warp Stone",
+  "type": "upgrade",
+  "class_name": "upgrade_warp_stone",
+  "file": "assets/api/items/3270001687.webp"
+ },
+ "1152158042": {
+  "name": "Vortex Web",
+  "type": "upgrade",
+  "class_name": "upgrade_aoe_root",
+  "file": "assets/api/items/1152158042.webp"
+ },
+ "677738769": {
+  "name": "Refresher",
+  "type": "upgrade",
+  "class_name": "upgrade_ability_refresher",
+  "file": "assets/api/items/677738769.webp"
+ },
+ "630839635": {
+  "name": "Echo Shard",
+  "type": "upgrade",
+  "class_name": "upgrade_ability_power_shard",
+  "file": "assets/api/items/630839635.webp"
+ },
+ "395944548": {
+  "name": "Torment Pulse",
+  "type": "upgrade",
+  "class_name": "upgrade_tech_damage_pulse",
+  "file": "assets/api/items/395944548.webp"
+ },
+ "3361811174": {
+  "name": "Cheat Death",
+  "type": "upgrade",
+  "class_name": "upgrade_cheat_death",
+  "file": "assets/api/items/3361811174.webp"
+ },
+ "3276909180": {
+  "name": "upgrade_reload_speed",
+  "type": "upgrade",
+  "class_name": "upgrade_reload_speed",
+  "file": "assets/api/items/3276909180.webp"
+ },
+ "2560018361": {
+  "name": "upgrade_cloaking_device",
+  "type": "upgrade",
+  "class_name": "upgrade_cloaking_device",
+  "file": "assets/api/items/2560018361.webp"
+ },
+ "1798666702": {
+  "name": "Shadow Weave",
+  "type": "upgrade",
+  "class_name": "upgrade_cloaking_device_active",
+  "file": "assets/api/items/1798666702.webp"
+ },
+ "3662153307": {
+  "name": "upgrade_fire_rate_aura",
+  "type": "upgrade",
+  "class_name": "upgrade_fire_rate_aura",
+  "file": "assets/api/items/3662153307.webp"
+ },
+ "607292868": {
+  "name": "upgrade_weapon_overdrive_clip",
+  "type": "upgrade",
+  "class_name": "upgrade_weapon_overdrive_clip",
+  "file": "assets/api/items/607292868.webp"
+ },
+ "3830846077": {
+  "name": "Majestic Leap - Disabled",
+  "type": "upgrade",
+  "class_name": "upgrade_rocket_boots",
+  "file": "assets/api/items/3830846077.webp"
+ },
+ "600033864": {
+  "name": "Majestic Leap",
+  "type": "upgrade",
+  "class_name": "upgrade_rocket_booster",
+  "file": "assets/api/items/600033864.webp"
+ },
+ "271801138": {
+  "name": "upgrade_aerial_assault",
+  "type": "upgrade",
+  "class_name": "upgrade_aerial_assault",
+  "file": "assets/api/items/271801138.webp"
+ },
+ "2956256701": {
+  "name": "Healing Nova",
+  "type": "upgrade",
+  "class_name": "upgrade_health_nova",
+  "file": "assets/api/items/2956256701.webp"
+ },
+ "2059712766": {
+  "name": "Restorative Locket",
+  "type": "upgrade",
+  "class_name": "upgrade_restorative_locket",
+  "file": "assets/api/items/2059712766.webp"
+ },
+ "1710079648": {
+  "name": "Healing Rite",
+  "type": "upgrade",
+  "class_name": "upgrade_health_stimpak",
+  "file": "assets/api/items/1710079648.webp"
+ },
+ "4121584236": {
+  "name": "Shrink Ray",
+  "type": "upgrade",
+  "class_name": "upgrade_shrink_ray",
+  "file": "assets/api/items/4121584236.webp"
+ },
+ "1797283378": {
+  "name": "Infuser",
+  "type": "upgrade",
+  "class_name": "upgrade_infuser",
+  "file": "assets/api/items/1797283378.webp"
+ },
+ "857669956": {
+  "name": "Guardian Ward",
+  "type": "upgrade",
+  "class_name": "upgrade_guardian_ward",
+  "file": "assets/api/items/857669956.webp"
+ },
+ "1662311306": {
+  "name": "Divine Barrier",
+  "type": "upgrade",
+  "class_name": "upgrade_divine_barrier",
+  "file": "assets/api/items/1662311306.webp"
+ },
+ "937242723": {
+  "name": "upgrade_aoe_smoke_bomb",
+  "type": "upgrade",
+  "class_name": "upgrade_aoe_smoke_bomb",
+  "file": "assets/api/items/937242723.webp"
+ },
+ "1932939246": {
+  "name": "Alchemical Fire",
+  "type": "upgrade",
+  "class_name": "upgrade_thermal_detonator",
+  "file": "assets/api/items/1932939246.webp"
+ },
+ "3403085434": {
+  "name": "Fleetfoot",
+  "type": "upgrade",
+  "class_name": "upgrade_fleetfoot_boots",
+  "file": "assets/api/items/3403085434.webp"
+ },
+ "3977876567": {
+  "name": "Kinetic Dash",
+  "type": "upgrade",
+  "class_name": "upgrade_kinetic_sash",
+  "file": "assets/api/items/3977876567.webp"
+ },
+ "1150006784": {
+  "name": "Arcane Surge",
+  "type": "upgrade",
+  "class_name": "upgrade_arcane_surge",
+  "file": "assets/api/items/1150006784.webp"
+ },
+ "389243496": {
+  "name": "upgrade_weapon_eater",
+  "type": "upgrade",
+  "class_name": "upgrade_weapon_eater",
+  "file": "assets/api/items/389243496.webp"
+ },
+ "315518818": {
+  "name": "upgrade_weapon_instant_reload",
+  "type": "upgrade",
+  "class_name": "upgrade_weapon_instant_reload",
+  "file": "assets/api/items/315518818.webp"
+ },
+ "3357231760": {
+  "name": "Unstoppable",
+  "type": "upgrade",
+  "class_name": "upgrade_unstoppable",
+  "file": "assets/api/items/3357231760.webp"
+ },
+ "2407781327": {
+  "name": "Colossus",
+  "type": "upgrade",
+  "class_name": "upgrade_colossus",
+  "file": "assets/api/items/2407781327.webp"
+ },
+ "1976391348": {
+  "name": "Cold Front",
+  "type": "upgrade",
+  "class_name": "upgrade_cold_front",
+  "file": "assets/api/items/1976391348.webp"
+ },
+ "3812615317": {
+  "name": "Arctic Blast",
+  "type": "upgrade",
+  "class_name": "upgrade_arctic_blast",
+  "file": "assets/api/items/3812615317.webp"
+ },
+ "486220748": {
+  "name": "upgrade_aoe_silence",
+  "type": "upgrade",
+  "class_name": "upgrade_aoe_silence",
+  "file": "assets/api/items/486220748.webp"
+ },
+ "2533252781": {
+  "name": "Ethereal Shift",
+  "type": "upgrade",
+  "class_name": "upgrade_self_bubble",
+  "file": "assets/api/items/2533252781.webp"
+ },
+ "385745034": {
+  "name": "upgrade_stasis_bomb",
+  "type": "upgrade",
+  "class_name": "upgrade_stasis_bomb",
+  "file": "assets/api/items/385745034.webp"
+ },
+ "1641353616": {
+  "name": "upgrade_quarantine",
+  "type": "upgrade",
+  "class_name": "upgrade_quarantine",
+  "file": "assets/api/items/1641353616.webp"
+ },
+ "2617435668": {
+  "name": "Cursed Relic",
+  "type": "upgrade",
+  "class_name": "upgrade_glitch",
+  "file": "assets/api/items/2617435668.webp"
+ },
+ "1959600032": {
+  "name": "upgrade_imbued_ability",
+  "type": "upgrade",
+  "class_name": "upgrade_imbued_ability",
+  "file": "assets/api/items/1959600032.webp"
+ },
+ "2951612397": {
+  "name": "Duration Extender",
+  "type": "upgrade",
+  "class_name": "upgrade_arcane_extension",
+  "file": "assets/api/items/2951612397.webp"
+ },
+ "2717651715": {
+  "name": "Superior Duration",
+  "type": "upgrade",
+  "class_name": "upgrade_imbued_duration_extender",
+  "file": "assets/api/items/2717651715.webp"
+ },
+ "365620721": {
+  "name": "Glass Cannon",
+  "type": "upgrade",
+  "class_name": "upgrade_glass_cannon",
+  "file": "assets/api/items/365620721.webp"
+ },
+ "1409190604": {
+  "name": "Fury Trance",
+  "type": "upgrade",
+  "class_name": "upgrade_fury_trance",
+  "file": "assets/api/items/1409190604.webp"
+ },
+ "1055679805": {
+  "name": "Vampiric Burst",
+  "type": "upgrade",
+  "class_name": "upgrade_surging_power",
+  "file": "assets/api/items/1055679805.webp"
+ },
+ "481022061": {
+  "name": "upgrade_mod_disruptor",
+  "type": "upgrade",
+  "class_name": "upgrade_mod_disruptor",
+  "file": "assets/api/items/481022061.webp"
+ },
+ "2039312305": {
+  "name": "upgrade_frenzy",
+  "type": "upgrade",
+  "class_name": "upgrade_frenzy",
+  "file": "assets/api/items/2039312305.webp"
+ },
+ "253917113": {
+  "name": "upgrade_burst_fire_actuator",
+  "type": "upgrade",
+  "class_name": "upgrade_burst_fire_actuator",
+  "file": "assets/api/items/253917113.webp"
+ },
+ "1252627263": {
+  "name": "Lifestrike",
+  "type": "upgrade",
+  "class_name": "upgrade_boxing_glove",
+  "file": "assets/api/items/1252627263.webp"
+ },
+ "465043967": {
+  "name": "Spirit Strike",
+  "type": "upgrade",
+  "class_name": "upgrade_acolytes_glove",
+  "file": "assets/api/items/465043967.webp"
+ },
+ "3190916303": {
+  "name": "Spirit Snatch",
+  "type": "upgrade",
+  "class_name": "upgrade_spirit_snatch",
+  "file": "assets/api/items/3190916303.webp"
+ },
+ "26002154": {
+  "name": "Melee Charge",
+  "type": "upgrade",
+  "class_name": "upgrade_melee_charge",
+  "file": "assets/api/items/26002154.webp"
+ },
+ "800008313": {
+  "name": "Crushing Fists",
+  "type": "upgrade",
+  "class_name": "upgrade_crushing_fists",
+  "file": "assets/api/items/800008313.webp"
+ },
+ "3572021243": {
+  "name": "upgrade_charmed_wraps",
+  "type": "upgrade",
+  "class_name": "upgrade_charmed_wraps",
+  "file": "assets/api/items/3572021243.webp"
+ },
+ "1326137213": {
+  "name": "upgrade_belt_fed_magazine",
+  "type": "upgrade",
+  "class_name": "upgrade_belt_fed_magazine",
+  "file": "assets/api/items/1326137213.webp"
+ },
+ "2820116164": {
+  "name": "Diviner's Kevlar",
+  "type": "upgrade",
+  "class_name": "upgrade_diviners_kevlar",
+  "file": "assets/api/items/2820116164.webp"
+ },
+ "2947183272": {
+  "name": "Radiant Regeneration",
+  "type": "upgrade",
+  "class_name": "upgrade_resonant_healing",
+  "file": "assets/api/items/2947183272.webp"
+ },
+ "2519598785": {
+  "name": "Boundless Spirit",
+  "type": "upgrade",
+  "class_name": "upgrade_boundless_spirit",
+  "file": "assets/api/items/2519598785.webp"
+ },
+ "2739107182": {
+  "name": "Burst Fire",
+  "type": "upgrade",
+  "class_name": "upgrade_burst_fire",
+  "file": "assets/api/items/2739107182.webp"
+ },
+ "558396679": {
+  "name": "Enduring Spirit",
+  "type": "upgrade",
+  "class_name": "upgrade_resilience",
+  "file": "assets/api/items/558396679.webp"
+ },
+ "2829638276": {
+  "name": "Extra Regen",
+  "type": "upgrade",
+  "class_name": "upgrade_endurance",
+  "file": "assets/api/items/2829638276.webp"
+ },
+ "2985482185": {
+  "name": "upgrade_magic_clarity",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_clarity",
+  "file": "assets/api/items/2985482185.webp"
+ },
+ "1292979587": {
+  "name": "Surge of Power",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_storm",
+  "file": "assets/api/items/1292979587.webp"
+ },
+ "1925087134": {
+  "name": "Suppressor",
+  "type": "upgrade",
+  "class_name": "upgrade_suppressor",
+  "file": "assets/api/items/1925087134.webp"
+ },
+ "84321454": {
+  "name": "Quicksilver Reload",
+  "type": "upgrade",
+  "class_name": "upgrade_quick_silver",
+  "file": "assets/api/items/84321454.webp"
+ },
+ "3919289022": {
+  "name": "Mercurial Magnum",
+  "type": "upgrade",
+  "class_name": "upgrade_ethereal_bullets",
+  "file": "assets/api/items/3919289022.webp"
+ },
+ "2717142638": {
+  "name": "upgrade_arcane_eater",
+  "type": "upgrade",
+  "class_name": "upgrade_arcane_eater",
+  "file": "assets/api/items/2717142638.webp"
+ },
+ "2574520834": {
+  "name": "upgrade_predator_precision",
+  "type": "upgrade",
+  "class_name": "upgrade_predator_precision",
+  "file": "assets/api/items/2574520834.webp"
+ },
+ "2407033488": {
+  "name": "Intensifying Magazine",
+  "type": "upgrade",
+  "class_name": "upgrade_intensifying_clip",
+  "file": "assets/api/items/2407033488.webp"
+ },
+ "2463960640": {
+  "name": "Escalating Resilience",
+  "type": "upgrade",
+  "class_name": "upgrade_reinforcing_casings",
+  "file": "assets/api/items/2463960640.webp"
+ },
+ "4104549924": {
+  "name": "Swift Striker",
+  "type": "upgrade",
+  "class_name": "upgrade_blitz_bullets",
+  "file": "assets/api/items/4104549924.webp"
+ },
+ "865958998": {
+  "name": "Veil Walker",
+  "type": "upgrade",
+  "class_name": "upgrade_veil_walker",
+  "file": "assets/api/items/865958998.webp"
+ },
+ "1644605047": {
+  "name": "Reactive Barrier",
+  "type": "upgrade",
+  "class_name": "upgrade_vex_barrier",
+  "file": "assets/api/items/1644605047.webp"
+ },
+ "951866250": {
+  "name": "Indomitable",
+  "type": "upgrade",
+  "class_name": "upgrade_auto_cleanse",
+  "file": "assets/api/items/951866250.webp"
+ },
+ "3862866912": {
+  "name": "Restorative Shot",
+  "type": "upgrade",
+  "class_name": "upgrade_medic_bullets",
+  "file": "assets/api/items/3862866912.webp"
+ },
+ "2356412290": {
+  "name": "Titanic Magazine",
+  "type": "upgrade",
+  "class_name": "upgrade_titan_round",
+  "file": "assets/api/items/2356412290.webp"
+ },
+ "3647584222": {
+  "name": "Split Shot",
+  "type": "upgrade",
+  "class_name": "upgrade_split_shot",
+  "file": "assets/api/items/3647584222.webp"
+ },
+ "381961617": {
+  "name": "Active Reload",
+  "type": "upgrade",
+  "class_name": "upgrade_active_reload",
+  "file": "assets/api/items/381961617.webp"
+ },
+ "2800629741": {
+  "name": "Magic Carpet",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_carpet",
+  "file": "assets/api/items/2800629741.webp"
+ },
+ "1200177229": {
+  "name": "Hexafoil Ward",
+  "type": "upgrade",
+  "class_name": "upgrade_spellshield",
+  "file": "assets/api/items/1200177229.webp"
+ },
+ "2331566268": {
+  "name": "Hex-Sealed Knuckles",
+  "type": "upgrade",
+  "class_name": "upgrade_superacolytes_glove",
+  "file": "assets/api/items/2331566268.webp"
+ },
+ "194116661": {
+  "name": "Conjure Missiles",
+  "type": "upgrade",
+  "class_name": "upgrade_magic_missile",
+  "file": "assets/api/items/194116661.webp"
+ },
+ "138320648": {
+  "name": "Patron's Healing",
+  "type": "upgrade",
+  "class_name": "upgrade_heal_on_level",
+  "file": "assets/api/items/138320648.webp"
+ },
+ "343572757": {
+  "name": "Spirit Burn",
+  "type": "upgrade",
+  "class_name": "upgrade_spirit_burn",
+  "file": "assets/api/items/343572757.webp"
+ },
+ "493591231": {
+  "name": "Lightning Scroll",
+  "type": "upgrade",
+  "class_name": "upgrade_ultimate_burst",
+  "file": "assets/api/items/493591231.webp"
+ },
+ "3913864662": {
+  "name": "Soul Explosion",
+  "type": "upgrade",
+  "class_name": "upgrade_corpse_explosion",
+  "file": "assets/api/items/3913864662.webp"
+ },
+ "3028234315": {
+  "name": "Witchmail",
+  "type": "upgrade",
+  "class_name": "upgrade_absorbing_armor",
+  "file": "assets/api/items/3028234315.webp"
+ },
+ "1427630806": {
+  "name": "Healing Tempo",
+  "type": "upgrade",
+  "class_name": "upgrade_healbuff",
+  "file": "assets/api/items/1427630806.webp"
+ },
+ "3346798998": {
+  "name": "Endless Magazine",
+  "type": "upgrade",
+  "class_name": "upgrade_infinitemagazine",
+  "file": "assets/api/items/3346798998.webp"
+ },
+ "1497973293": {
+  "name": "Glass Cannon v2",
+  "type": "upgrade",
+  "class_name": "upgrade_glass_cannon2",
+  "file": "assets/api/items/1497973293.webp"
+ },
+ "673001892": {
+  "name": "Armor Piercer",
+  "type": "upgrade",
+  "class_name": "upgrade_aprounds",
+  "file": "assets/api/items/673001892.webp"
+ },
+ "3269957497": {
+  "name": "Infinite Rounds",
+  "type": "upgrade",
+  "class_name": "upgrade_infinite_rounds",
+  "file": "assets/api/items/3269957497.webp"
+ },
+ "3491236900": {
+  "name": "Plated Armor",
+  "type": "upgrade",
+  "class_name": "upgrade_deflecting_armor",
+  "file": "assets/api/items/3491236900.webp"
+ },
+ "1250307611": {
+  "name": "Juggernaut",
+  "type": "upgrade",
+  "class_name": "upgrade_juggernaut",
+  "file": "assets/api/items/1250307611.webp"
+ },
+ "1736094134": {
+  "name": "Seraphim Wings",
+  "type": "upgrade",
+  "class_name": "upgrade_icarus_wings",
+  "file": "assets/api/items/1736094134.webp"
+ },
+ "2054088113": {
+  "name": "Mystical Piano",
+  "type": "upgrade",
+  "class_name": "upgrade_mystical_piano",
+  "file": "assets/api/items/2054088113.webp"
+ },
+ "3949773228": {
+  "name": "Nullification Burst",
+  "type": "upgrade",
+  "class_name": "upgrade_nullification_aura",
+  "file": "assets/api/items/3949773228.webp"
+ },
+ "3729138568": {
+  "name": "Celestial Blessing",
+  "type": "upgrade",
+  "class_name": "upgrade_celestial_guidance",
+  "file": "assets/api/items/3729138568.webp"
+ },
+ "3568217437": {
+  "name": "Haunting Shot",
+  "type": "upgrade",
+  "class_name": "upgrade_eldritch_shot",
+  "file": "assets/api/items/3568217437.webp"
+ },
+ "1132564516": {
+  "name": "Prism Blast",
+  "type": "upgrade",
+  "class_name": "upgrade_prism_blast",
+  "file": "assets/api/items/1132564516.webp"
+ },
+ "3294954488": {
+  "name": "Ballistic Enchantment",
+  "type": "upgrade",
+  "class_name": "upgrade_bulletshredimbue",
+  "file": "assets/api/items/3294954488.webp"
+ },
+ "1763073141": {
+  "name": "Recharging Rush",
+  "type": "upgrade",
+  "class_name": "upgrade_rechargingbullets",
+  "file": "assets/api/items/1763073141.webp"
+ },
+ "2462046703": {
+  "name": "Golden Goose Egg",
+  "type": "upgrade",
+  "class_name": "upgrade_goose_egg",
+  "file": "assets/api/items/2462046703.webp"
+ },
+ "3600916897": {
+  "name": "upgrade_hand_warmers",
+  "type": "upgrade",
+  "class_name": "upgrade_hand_warmers",
+  "file": "assets/api/items/3600916897.webp"
+ },
+ "547493558": {
+  "name": "upgrade_icicle_rounds",
+  "type": "upgrade",
+  "class_name": "upgrade_icicle_rounds",
+  "file": "assets/api/items/547493558.webp"
+ },
+ "1941450526": {
+  "name": "upgrade_stocking_stuffer",
+  "type": "upgrade",
+  "class_name": "upgrade_stocking_stuffer",
+  "file": "assets/api/items/1941450526.webp"
+ },
+ "382309054": {
+  "name": "upgrade_christmas_cracker",
+  "type": "upgrade",
+  "class_name": "upgrade_christmas_cracker",
+  "file": "assets/api/items/382309054.webp"
+ },
+ "2579383466": {
+  "name": "upgrade_sleigh_bell",
+  "type": "upgrade",
+  "class_name": "upgrade_sleigh_bell",
+  "file": "assets/api/items/2579383466.webp"
+ },
+ "1621939436": {
+  "name": "upgrade_snowblind",
+  "type": "upgrade",
+  "class_name": "upgrade_snowblind",
+  "file": "assets/api/items/1621939436.webp"
+ },
+ "3218191344": {
+  "name": "upgrade_boxing_day",
+  "type": "upgrade",
+  "class_name": "upgrade_boxing_day",
+  "file": "assets/api/items/3218191344.webp"
+ },
+ "3083953864": {
+  "name": "upgrade_yule_log",
+  "type": "upgrade",
+  "class_name": "upgrade_yule_log",
+  "file": "assets/api/items/3083953864.webp"
+ },
+ "2868007498": {
+  "name": "upgrade_snow_shovel",
+  "type": "upgrade",
+  "class_name": "upgrade_snow_shovel",
+  "file": "assets/api/items/2868007498.webp"
+ },
+ "323884032": {
+  "name": "upgrade_naughty_list",
+  "type": "upgrade",
+  "class_name": "upgrade_naughty_list",
+  "file": "assets/api/items/323884032.webp"
+ },
+ "1248317188": {
+  "name": "upgrade_new_years_countdown",
+  "type": "upgrade",
+  "class_name": "upgrade_new_years_countdown",
+  "file": "assets/api/items/1248317188.webp"
+ },
+ "1395618134": {
+  "name": "upgrade_two_turtle_doves",
+  "type": "upgrade",
+  "class_name": "upgrade_two_turtle_doves",
+  "file": "assets/api/items/1395618134.webp"
+ },
+ "4163013390": {
+  "name": "upgrade_nutcracker",
+  "type": "upgrade",
+  "class_name": "upgrade_nutcracker",
+  "file": "assets/api/items/4163013390.webp"
+ },
+ "4279740251": {
+  "name": "upgrade_scrooges_ledger",
+  "type": "upgrade",
+  "class_name": "upgrade_scrooges_ledger",
+  "file": "assets/api/items/4279740251.webp"
+ },
+ "471745408": {
+  "name": "upgrade_secret_santa",
+  "type": "upgrade",
+  "class_name": "upgrade_secret_santa",
+  "file": "assets/api/items/471745408.webp"
+ },
+ "3387869212": {
+  "name": "upgrade_deep_freeze_rounds",
+  "type": "upgrade",
+  "class_name": "upgrade_deep_freeze_rounds",
+  "file": "assets/api/items/3387869212.webp"
+ },
+ "1941842657": {
+  "name": "upgrade_popgun",
+  "type": "upgrade",
+  "class_name": "upgrade_popgun",
+  "file": "assets/api/items/1941842657.webp"
+ },
+ "2096857420": {
+  "name": "upgrade_candy_cane_hook",
+  "type": "upgrade",
+  "class_name": "upgrade_candy_cane_hook",
+  "file": "assets/api/items/2096857420.webp"
+ },
+ "40510815": {
+  "name": "upgrade_to_all_a_good_night",
+  "type": "upgrade",
+  "class_name": "upgrade_to_all_a_good_night",
+  "file": "assets/api/items/40510815.webp"
+ },
+ "2278225876": {
+  "name": "upgrade_snow_boots",
+  "type": "upgrade",
+  "class_name": "upgrade_snow_boots",
+  "file": "assets/api/items/2278225876.webp"
+ },
+ "1868703531": {
+  "name": "upgrade_charity_kettle",
+  "type": "upgrade",
+  "class_name": "upgrade_charity_kettle",
+  "file": "assets/api/items/1868703531.webp"
+ },
+ "2102154635": {
+  "name": "upgrade_no_peeking",
+  "type": "upgrade",
+  "class_name": "upgrade_no_peeking",
+  "file": "assets/api/items/2102154635.webp"
+ },
+ "2350313356": {
+  "name": "upgrade_christmas_morning",
+  "type": "upgrade",
+  "class_name": "upgrade_christmas_morning",
+  "file": "assets/api/items/2350313356.webp"
+ },
+ "4278293532": {
+  "name": "upgrade_spiked_eggnog",
+  "type": "upgrade",
+  "class_name": "upgrade_spiked_eggnog",
+  "file": "assets/api/items/4278293532.webp"
+ },
+ "3850116880": {
+  "name": "upgrade_return_to_sender",
+  "type": "upgrade",
+  "class_name": "upgrade_return_to_sender",
+  "file": "assets/api/items/3850116880.webp"
+ },
+ "1162400897": {
+  "name": "upgrade_warm_mittens",
+  "type": "upgrade",
+  "class_name": "upgrade_warm_mittens",
+  "file": "assets/api/items/1162400897.webp"
+ },
+ "350509971": {
+  "name": "upgrade_static_sweater",
+  "type": "upgrade",
+  "class_name": "upgrade_static_sweater",
+  "file": "assets/api/items/350509971.webp"
+ },
+ "3254119279": {
+  "name": "upgrade_christmas_miracle",
+  "type": "upgrade",
+  "class_name": "upgrade_christmas_miracle",
+  "file": "assets/api/items/3254119279.webp"
+ },
+ "4134140617": {
+  "name": "upgrade_christmas_truce",
+  "type": "upgrade",
+  "class_name": "upgrade_christmas_truce",
+  "file": "assets/api/items/4134140617.webp"
+ },
+ "4100490041": {
+  "name": "upgrade_ghost_of_christmas_past",
+  "type": "upgrade",
+  "class_name": "upgrade_ghost_of_christmas_past",
+  "file": "assets/api/items/4100490041.webp"
+ },
+ "380694629": {
+  "name": "upgrade_long_winters_nap",
+  "type": "upgrade",
+  "class_name": "upgrade_long_winters_nap",
+  "file": "assets/api/items/380694629.webp"
+ },
+ "4064595550": {
+  "name": "upgrade_ugly_sweater",
+  "type": "upgrade",
+  "class_name": "upgrade_ugly_sweater",
+  "file": "assets/api/items/4064595550.webp"
+ },
+ "2414127321": {
+  "name": "upgrade_dash_away_all",
+  "type": "upgrade",
+  "class_name": "upgrade_dash_away_all",
+  "file": "assets/api/items/2414127321.webp"
+ },
+ "463867210": {
+  "name": "upgrade_home_for_christmas",
+  "type": "upgrade",
+  "class_name": "upgrade_home_for_christmas",
+  "file": "assets/api/items/463867210.webp"
+ },
+ "2397995982": {
+  "name": "upgrade_snow_angel",
+  "type": "upgrade",
+  "class_name": "upgrade_snow_angel",
+  "file": "assets/api/items/2397995982.webp"
+ },
+ "2606535388": {
+  "name": "upgrade_santas_suit",
+  "type": "upgrade",
+  "class_name": "upgrade_santas_suit",
+  "file": "assets/api/items/2606535388.webp"
+ },
+ "2238059955": {
+  "name": "upgrade_gingerbread_man",
+  "type": "upgrade",
+  "class_name": "upgrade_gingerbread_man",
+  "file": "assets/api/items/2238059955.webp"
+ },
+ "743563447": {
+  "name": "upgrade_jolly_old_elf",
+  "type": "upgrade",
+  "class_name": "upgrade_jolly_old_elf",
+  "file": "assets/api/items/743563447.webp"
+ },
+ "732324797": {
+  "name": "upgrade_santas_sleigh",
+  "type": "upgrade",
+  "class_name": "upgrade_santas_sleigh",
+  "file": "assets/api/items/732324797.webp"
+ },
+ "1234648014": {
+  "name": "upgrade_mistletoe",
+  "type": "upgrade",
+  "class_name": "upgrade_mistletoe",
+  "file": "assets/api/items/1234648014.webp"
+ },
+ "1084122747": {
+  "name": "upgrade_eight_maids_a_milking",
+  "type": "upgrade",
+  "class_name": "upgrade_eight_maids_a_milking",
+  "file": "assets/api/items/1084122747.webp"
+ },
+ "528063619": {
+  "name": "upgrade_icicle_drop",
+  "type": "upgrade",
+  "class_name": "upgrade_icicle_drop",
+  "file": "assets/api/items/528063619.webp"
+ },
+ "3071536463": {
+  "name": "upgrade_jack_in_the_box",
+  "type": "upgrade",
+  "class_name": "upgrade_jack_in_the_box",
+  "file": "assets/api/items/3071536463.webp"
+ },
+ "4236831017": {
+  "name": "upgrade_santas_workshop",
+  "type": "upgrade",
+  "class_name": "upgrade_santas_workshop",
+  "file": "assets/api/items/4236831017.webp"
+ },
+ "2970038317": {
+  "name": "upgrade_gift_exchange",
+  "type": "upgrade",
+  "class_name": "upgrade_gift_exchange",
+  "file": "assets/api/items/2970038317.webp"
+ },
+ "3091091464": {
+  "name": "upgrade_gift_of_the_magi",
+  "type": "upgrade",
+  "class_name": "upgrade_gift_of_the_magi",
+  "file": "assets/api/items/3091091464.webp"
+ },
+ "3339604099": {
+  "name": "upgrade_advent_calendar",
+  "type": "upgrade",
+  "class_name": "upgrade_advent_calendar",
+  "file": "assets/api/items/3339604099.webp"
+ },
+ "1897522810": {
+  "name": "upgrade_christmas_snare",
+  "type": "upgrade",
+  "class_name": "upgrade_christmas_snare",
+  "file": "assets/api/items/1897522810.webp"
+ },
+ "143512191": {
+  "name": "upgrade_stroke_of_midnight",
+  "type": "upgrade",
+  "class_name": "upgrade_stroke_of_midnight",
+  "file": "assets/api/items/143512191.webp"
+ },
+ "3842681306": {
+  "name": "upgrade_ghost_of_christmas_yet_to_come",
+  "type": "upgrade",
+  "class_name": "upgrade_ghost_of_christmas_yet_to_come",
+  "file": "assets/api/items/3842681306.webp"
+ },
+ "2547577593": {
+  "name": "upgrade_ghost_of_christmas_present",
+  "type": "upgrade",
+  "class_name": "upgrade_ghost_of_christmas_present",
+  "file": "assets/api/items/2547577593.webp"
+ },
+ "829663967": {
+  "name": "upgrade_second_helpings",
+  "type": "upgrade",
+  "class_name": "upgrade_second_helpings",
+  "file": "assets/api/items/829663967.webp"
+ },
+ "3923763717": {
+  "name": "upgrade_star_of_wonder",
+  "type": "upgrade",
+  "class_name": "upgrade_star_of_wonder",
+  "file": "assets/api/items/3923763717.webp"
+ },
+ "2873104323": {
+  "name": "upgrade_letter_to_santa",
+  "type": "upgrade",
+  "class_name": "upgrade_letter_to_santa",
+  "file": "assets/api/items/2873104323.webp"
+ },
+ "2731697713": {
+  "name": "upgrade_rolling_snowball",
+  "type": "upgrade",
+  "class_name": "upgrade_rolling_snowball",
+  "file": "assets/api/items/2731697713.webp"
+ },
+ "984486224": {
+  "name": "upgrade_north_wind",
+  "type": "upgrade",
+  "class_name": "upgrade_north_wind",
+  "file": "assets/api/items/984486224.webp"
+ },
+ "3165371247": {
+  "name": "upgrade_peppermint",
+  "type": "upgrade",
+  "class_name": "upgrade_peppermint",
+  "file": "assets/api/items/3165371247.webp"
+ },
+ "2581589262": {
+  "name": "upgrade_wind_up_toy",
+  "type": "upgrade",
+  "class_name": "upgrade_wind_up_toy",
+  "file": "assets/api/items/2581589262.webp"
+ },
+ "1883017096": {
+  "name": "upgrade_sugar_cookie",
+  "type": "upgrade",
+  "class_name": "upgrade_sugar_cookie",
+  "file": "assets/api/items/1883017096.webp"
+ },
+ "2506409938": {
+  "name": "upgrade_snow_day",
+  "type": "upgrade",
+  "class_name": "upgrade_snow_day",
+  "file": "assets/api/items/2506409938.webp"
+ },
+ "1761002877": {
+  "name": "upgrade_lump_of_coal",
+  "type": "upgrade",
+  "class_name": "upgrade_lump_of_coal",
+  "file": "assets/api/items/1761002877.webp"
+ },
+ "401807582": {
+  "name": "upgrade_wish_you_were_here",
+  "type": "upgrade",
+  "class_name": "upgrade_wish_you_were_here",
+  "file": "assets/api/items/401807582.webp"
+ },
+ "155791679": {
+  "name": "upgrade_white_elephant",
+  "type": "upgrade",
+  "class_name": "upgrade_white_elephant",
+  "file": "assets/api/items/155791679.webp"
+ },
+ "4022609210": {
+  "name": "upgrade_white_elephant_gift",
+  "type": "upgrade",
+  "class_name": "upgrade_white_elephant_gift",
+  "file": "assets/api/items/4022609210.webp"
+ },
+ "4054195768": {
+  "name": "upgrade_krampusnacht",
+  "type": "upgrade",
+  "class_name": "upgrade_krampusnacht",
+  "file": "assets/api/items/4054195768.webp"
+ },
+ "2090559952": {
+  "name": "upgrade_shake_the_globe",
+  "type": "upgrade",
+  "class_name": "upgrade_shake_the_globe",
+  "file": "assets/api/items/2090559952.webp"
+ },
+ "71008798": {
+  "name": "upgrade_not_a_snowman",
+  "type": "upgrade",
+  "class_name": "upgrade_not_a_snowman",
+  "file": "assets/api/items/71008798.webp"
+ },
+ "1708849286": {
+  "name": "upgrade_six_geese_a_laying",
+  "type": "upgrade",
+  "class_name": "upgrade_six_geese_a_laying",
+  "file": "assets/api/items/1708849286.webp"
+ },
+ "3644184391": {
+  "name": "upgrade_six_geese_a_laying_hatched",
+  "type": "upgrade",
+  "class_name": "upgrade_six_geese_a_laying_hatched",
+  "file": "assets/api/items/3644184391.webp"
+ },
+ "616118051": {
+  "name": "seasonal_ability_eat_halloween_candy",
+  "type": "ability",
+  "class_name": "seasonal_ability_eat_halloween_candy",
+  "file": "assets/api/items/616118051.webp"
+ },
+ "2029849853": {
+  "name": "51:20",
+  "type": "weapon",
+  "class_name": "citadel_weapon_priest_set",
+  "file": "assets/api/items/2029849853.webp"
+ },
+ "2559648467": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_priest",
+  "file": "assets/api/items/2559648467.webp"
+ },
+ "1764146857": {
+  "name": "Gutshot",
+  "type": "ability",
+  "class_name": "ability_priest_knockback",
+  "file": "assets/api/items/1764146857.webp"
+ },
+ "3093645682": {
+  "name": "Potent Vapors",
+  "type": "ability",
+  "class_name": "ability_priest_selfheal",
+  "file": "assets/api/items/3093645682.webp"
+ },
+ "2260066289": {
+  "name": "Grit",
+  "type": "ability",
+  "class_name": "ability_priest_stackingdefense",
+  "file": "assets/api/items/2260066289.webp"
+ },
+ "519002049": {
+  "name": "Ira Domini",
+  "type": "weapon",
+  "class_name": "citadel_weapon_priest_crossbow",
+  "file": "assets/api/items/519002049.webp"
+ },
+ "2918874166": {
+  "name": "Ira Domini",
+  "type": "ability",
+  "class_name": "ability_priest_weaponswap",
+  "file": "assets/api/items/2918874166.webp"
+ },
+ "476551004": {
+  "name": "Teargas Grenade",
+  "type": "ability",
+  "class_name": "ability_priest_smokegrenade",
+  "file": "assets/api/items/476551004.webp"
+ },
+ "1034605902": {
+  "name": "Blessed Tac-Vest",
+  "type": "ability",
+  "class_name": "ability_priest_antispiritvest",
+  "file": "assets/api/items/1034605902.webp"
+ },
+ "2443795083": {
+  "name": "Choking Incense",
+  "type": "ability",
+  "class_name": "ability_priest_silencebomb",
+  "file": "assets/api/items/2443795083.webp"
+ },
+ "911307831": {
+  "name": "Consecrating Grenade",
+  "type": "ability",
+  "class_name": "ability_priest_flashbang",
+  "file": "assets/api/items/911307831.webp"
+ },
+ "11154161": {
+  "name": "Hex-Lined Snap Trap",
+  "type": "ability",
+  "class_name": "ability_priest_beartrap",
+  "file": "assets/api/items/11154161.webp"
+ },
+ "932332550": {
+  "name": "ability_familiar_alt_weapon",
+  "type": "weapon",
+  "class_name": "ability_familiar_alt_weapon",
+  "file": "assets/api/items/932332550.webp"
+ },
+ "1961336982": {
+  "name": "Gun Damage",
+  "type": "weapon",
+  "class_name": "ability_familiar_primary_weapon_bubblegun",
+  "file": "assets/api/items/1961336982.webp"
+ },
+ "2247993425": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_familiar",
+  "file": "assets/api/items/2247993425.webp"
+ },
+ "3692321247": {
+  "name": "Pillow Toss",
+  "type": "ability",
+  "class_name": "ability_familiar_ability02",
+  "file": "assets/api/items/3692321247.webp"
+ },
+ "2396527575": {
+  "name": "Naptime",
+  "type": "ability",
+  "class_name": "ability_familiar_ability01",
+  "file": "assets/api/items/2396527575.webp"
+ },
+ "536278136": {
+  "name": "Lil Helpers",
+  "type": "ability",
+  "class_name": "ability_familiar_helpinghands",
+  "file": "assets/api/items/536278136.webp"
+ },
+ "1568845221": {
+  "name": "Tag Along",
+  "type": "ability",
+  "class_name": "ability_familiar_attach",
+  "file": "assets/api/items/1568845221.webp"
+ },
+ "2975289954": {
+  "name": "Hop To Ally",
+  "type": "ability",
+  "class_name": "ability_familiar_attach_trigger",
+  "file": "assets/api/items/2975289954.webp"
+ },
+ "1769657144": {
+  "name": "Pride of Ixia",
+  "type": "weapon",
+  "class_name": "citadel_weapon_fencer_set",
+  "file": "assets/api/items/1769657144.webp"
+ },
+ "1470169038": {
+  "name": "Pride of Ixia",
+  "type": "weapon",
+  "class_name": "citadel_weapon_fencer_alt",
+  "file": "assets/api/items/1470169038.webp"
+ },
+ "1224118768": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_fencer",
+  "file": "assets/api/items/1224118768.webp"
+ },
+ "725153709": {
+  "name": "Disengaging Sigil",
+  "type": "ability",
+  "class_name": "ability_fencer_throwblade",
+  "file": "assets/api/items/725153709.webp"
+ },
+ "2463759749": {
+  "name": "ability_fencer_riposte_target_select",
+  "type": "ability",
+  "class_name": "ability_fencer_riposte_target_select",
+  "file": "assets/api/items/2463759749.webp"
+ },
+ "2006773718": {
+  "name": "Riposte",
+  "type": "ability",
+  "class_name": "ability_fencer_riposte",
+  "file": "assets/api/items/2006773718.webp"
+ },
+ "147493976": {
+  "name": "Flawless Advance",
+  "type": "ability",
+  "class_name": "ability_fencer_lunge",
+  "file": "assets/api/items/147493976.webp"
+ },
+ "494112189": {
+  "name": "Itani Lo Sahn",
+  "type": "ability",
+  "class_name": "ability_fencer_ultimate",
+  "file": "assets/api/items/494112189.webp"
+ },
+ "2834635521": {
+  "name": "The Teacher",
+  "type": "weapon",
+  "class_name": "citadel_weapon_necro_set",
+  "file": "assets/api/items/2834635521.webp"
+ },
+ "406697186": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_necro",
+  "file": "assets/api/items/406697186.webp"
+ },
+ "2001589780": {
+  "name": "Grasping Hands",
+  "type": "ability",
+  "class_name": "ability_necro_zombiewall",
+  "file": "assets/api/items/2001589780.webp"
+ },
+ "3214055642": {
+  "name": "Jar of Dead",
+  "type": "ability",
+  "class_name": "ability_necro_hauntingskull",
+  "file": "assets/api/items/3214055642.webp"
+ },
+ "4110547059": {
+  "name": "Borrowed Decree",
+  "type": "ability",
+  "class_name": "ability_necro_gravestone",
+  "file": "assets/api/items/4110547059.webp"
+ },
+ "2750845124": {
+  "name": "Borrow Life",
+  "type": "ability",
+  "class_name": "ability_necro_killsummon",
+  "file": "assets/api/items/2750845124.webp"
+ },
+ "152191637": {
+  "name": "ability_necro_nukemap",
+  "type": "ability",
+  "class_name": "ability_necro_nukemap",
+  "file": "assets/api/items/152191637.webp"
+ },
+ "3708354687": {
+  "name": "ability_necro_killsummon_trigger",
+  "type": "ability",
+  "class_name": "ability_necro_killsummon_trigger",
+  "file": "assets/api/items/3708354687.webp"
+ },
+ "1777769116": {
+  "name": "Back Off!",
+  "type": "ability",
+  "class_name": "ability_necro_coffin",
+  "file": "assets/api/items/1777769116.webp"
+ },
+ "629925354": {
+  "name": "Essence Theft",
+  "type": "ability",
+  "class_name": "ability_necro_fear",
+  "file": "assets/api/items/629925354.webp"
+ },
+ "1991038380": {
+  "name": "Haunting Spectres",
+  "type": "ability",
+  "class_name": "ability_necro_haunt",
+  "file": "assets/api/items/1991038380.webp"
+ },
+ "2462670856": {
+  "name": "Wither & Die",
+  "type": "ability",
+  "class_name": "ability_necro_wither",
+  "file": "assets/api/items/2462670856.webp"
+ },
+ "2362587754": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_werewolf",
+  "file": "assets/api/items/2362587754.webp"
+ },
+ "3922245490": {
+  "name": "Hair of the Dog",
+  "type": "weapon",
+  "class_name": "citadel_weapon_werewolf_rifle",
+  "file": "assets/api/items/3922245490.webp"
+ },
+ "3995444919": {
+  "name": "Lycan Claws",
+  "type": "weapon",
+  "class_name": "citadel_weapon_werewolf_claws",
+  "file": "assets/api/items/3995444919.webp"
+ },
+ "1385849824": {
+  "name": "Slam Fire",
+  "type": "ability",
+  "class_name": "ability_werewolf_unloadgun",
+  "file": "assets/api/items/1385849824.webp"
+ },
+ "2717130900": {
+  "name": "Boot Kick",
+  "type": "ability",
+  "class_name": "ability_werewolf_kickflip",
+  "file": "assets/api/items/2717130900.webp"
+ },
+ "4009459244": {
+  "name": "Mauling Leap",
+  "type": "ability",
+  "class_name": "ability_werewolf_maulingleap",
+  "file": "assets/api/items/4009459244.webp"
+ },
+ "3983754897": {
+  "name": "Entangling Bola",
+  "type": "ability",
+  "class_name": "ability_werewolf_netshot",
+  "file": "assets/api/items/3983754897.webp"
+ },
+ "3117047651": {
+  "name": "Tail Whack",
+  "type": "ability",
+  "class_name": "ability_werewolf_cripplingslash",
+  "file": "assets/api/items/3117047651.webp"
+ },
+ "3200615766": {
+  "name": "ability_werewolf_trackingbomb",
+  "type": "ability",
+  "class_name": "ability_werewolf_trackingbomb",
+  "file": "assets/api/items/3200615766.webp"
+ },
+ "515791019": {
+  "name": "Lycan Curse",
+  "type": "ability",
+  "class_name": "ability_werewolf_transformation",
+  "file": "assets/api/items/515791019.webp"
+ },
+ "2074867748": {
+  "name": "ability_werewolf_hunt",
+  "type": "ability",
+  "class_name": "ability_werewolf_hunt",
+  "file": "assets/api/items/2074867748.webp"
+ },
+ "1532069386": {
+  "name": "ability_werewolf_passive",
+  "type": "ability",
+  "class_name": "ability_werewolf_passive",
+  "file": "assets/api/items/1532069386.webp"
+ },
+ "2554327994": {
+  "name": "On The Hunt",
+  "type": "ability",
+  "class_name": "ability_werewolf_onthehunt",
+  "file": "assets/api/items/2554327994.webp"
+ },
+ "2792879300": {
+  "name": "End the Curse",
+  "type": "ability",
+  "class_name": "ability_werewolf_transformation_trigger",
+  "file": "assets/api/items/2792879300.webp"
+ },
+ "2565763509": {
+  "name": "Go For The Throat",
+  "type": "ability",
+  "class_name": "ability_werewolf_frenzy",
+  "file": "assets/api/items/2565763509.webp"
+ },
+ "3867044190": {
+  "name": "Crushing Leap",
+  "type": "ability",
+  "class_name": "ability_werewolf_leap",
+  "file": "assets/api/items/3867044190.webp"
+ },
+ "3744272782": {
+  "name": "Carny Life",
+  "type": "weapon",
+  "class_name": "citadel_weapon_unicorn_set",
+  "file": "assets/api/items/3744272782.webp"
+ },
+ "3021389868": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_unicorn",
+  "file": "assets/api/items/3021389868.webp"
+ },
+ "3443575800": {
+  "name": "Light Eater",
+  "type": "ability",
+  "class_name": "ability_unicorn_radiantblast",
+  "file": "assets/api/items/3443575800.webp"
+ },
+ "1950738949": {
+  "name": "Dazzling Trick",
+  "type": "ability",
+  "class_name": "ability_unicorn_prismaticguard",
+  "file": "assets/api/items/1950738949.webp"
+ },
+ "2590796390": {
+  "name": "Shining Wonder",
+  "type": "ability",
+  "class_name": "ability_unicorn_dazzlingorb",
+  "file": "assets/api/items/2590796390.webp"
+ },
+ "1011349580": {
+  "name": "Radiant Daggers",
+  "type": "ability",
+  "class_name": "ability_unicorn_luminousstrike",
+  "file": "assets/api/items/1011349580.webp"
+ },
+ "2482363834": {
+  "name": "Creative Solutions",
+  "type": "weapon",
+  "class_name": "citadel_weapon_artist_set",
+  "file": "assets/api/items/2482363834.webp"
+ },
+ "1789967856": {
+  "name": "citadel_weapon_artist_projectile",
+  "type": "weapon",
+  "class_name": "citadel_weapon_artist_projectile",
+  "file": "assets/api/items/1789967856.webp"
+ },
+ "1633429680": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_artist",
+  "file": "assets/api/items/1633429680.webp"
+ },
+ "836615329": {
+  "name": "Living Ink",
+  "type": "ability",
+  "class_name": "ability_artist_homingbrush",
+  "file": "assets/api/items/836615329.webp"
+ },
+ "3389503777": {
+  "name": "Flow State",
+  "type": "ability",
+  "class_name": "ability_artist_rollingprojectile",
+  "file": "assets/api/items/3389503777.webp"
+ },
+ "436205884": {
+  "name": "ability_artist_rollingprojectile_trigger",
+  "type": "ability",
+  "class_name": "ability_artist_rollingprojectile_trigger",
+  "file": "assets/api/items/436205884.webp"
+ },
+ "3612874202": {
+  "name": "Still Life",
+  "type": "ability",
+  "class_name": "ability_artist_tether",
+  "file": "assets/api/items/3612874202.webp"
+ },
+ "2516700978": {
+  "name": "Abstract Landscape",
+  "type": "ability",
+  "class_name": "ability_artist_bamboogrove",
+  "file": "assets/api/items/2516700978.webp"
+ },
+ "3724628144": {
+  "name": "ability_artist_bamboogrove_trigger",
+  "type": "ability",
+  "class_name": "ability_artist_bamboogrove_trigger",
+  "file": "assets/api/items/3724628144.webp"
+ },
+ "2919934227": {
+  "name": "Bunko-Night Special",
+  "type": "weapon",
+  "class_name": "citadel_weapon_baba_set",
+  "file": "assets/api/items/2919934227.webp"
+ },
+ "2794662248": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_baba",
+  "file": "assets/api/items/2794662248.webp"
+ },
+ "1282689113": {
+  "name": "Threadsap",
+  "type": "ability",
+  "class_name": "ability_baba_bubbling_brew",
+  "file": "assets/api/items/1282689113.webp"
+ },
+ "3122124161": {
+  "name": "Granny Long Legs",
+  "type": "ability",
+  "class_name": "ability_baba_bench_run",
+  "file": "assets/api/items/3122124161.webp"
+ },
+ "2003165630": {
+  "name": "Baba's Brew",
+  "type": "ability",
+  "class_name": "ability_baba_hexing_brew",
+  "file": "assets/api/items/2003165630.webp"
+ },
+ "1169498311": {
+  "name": "ability_baba_hexing_brew_throw",
+  "type": "ability",
+  "class_name": "ability_baba_hexing_brew_throw",
+  "file": "assets/api/items/1169498311.webp"
+ },
+ "299875845": {
+  "name": "Feed The Birds",
+  "type": "ability",
+  "class_name": "ability_baba_ultimate_2",
+  "file": "assets/api/items/299875845.webp"
+ },
+ "963532193": {
+  "name": "Alekhine's Gun",
+  "type": "weapon",
+  "class_name": "citadel_weapon_chessmaster_shotgun",
+  "file": "assets/api/items/963532193.webp"
+ },
+ "2344748155": {
+  "name": "Alekhine's Gun",
+  "type": "weapon",
+  "class_name": "citadel_weapon_chessmaster_set",
+  "file": "assets/api/items/2344748155.webp"
+ },
+ "2613762411": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_chessmaster",
+  "file": "assets/api/items/2613762411.webp"
+ },
+ "3284310919": {
+  "name": "Move Piece",
+  "type": "weapon",
+  "class_name": "ability_chessmaster_movechesspiece",
+  "file": "assets/api/items/3284310919.webp"
+ },
+ "4011110259": {
+  "name": "Setup Bishop",
+  "type": "ability",
+  "class_name": "ability_chessmaster_throwbishop",
+  "file": "assets/api/items/4011110259.webp"
+ },
+ "37090126": {
+  "name": "Setup Bishop",
+  "type": "ability",
+  "class_name": "ability_chessmaster_throwbishop_trigger",
+  "file": "assets/api/items/37090126.webp"
+ },
+ "4180486641": {
+  "name": "Kingside Knight",
+  "type": "ability",
+  "class_name": "ability_chessmaster_knightbuff",
+  "file": "assets/api/items/4180486641.webp"
+ },
+ "2831262884": {
+  "name": "Move King",
+  "type": "weapon",
+  "class_name": "ability_chessmaster_knightbuff_trigger",
+  "file": "assets/api/items/2831262884.webp"
+ },
+ "2424652896": {
+  "name": "Rook Battery",
+  "type": "ability",
+  "class_name": "ability_chessmaster_forkpiece",
+  "file": "assets/api/items/2424652896.webp"
+ },
+ "1566272751": {
+  "name": "Rook Battery",
+  "type": "ability",
+  "class_name": "ability_chessmaster_forkpiece_trigger",
+  "file": "assets/api/items/1566272751.webp"
+ },
+ "1389230689": {
+  "name": "Develop Queen",
+  "type": "ability",
+  "class_name": "ability_chessmaster_queen",
+  "file": "assets/api/items/1389230689.webp"
+ },
+ "2487769573": {
+  "name": "Develop Queen",
+  "type": "ability",
+  "class_name": "ability_chessmaster_queen_trigger",
+  "file": "assets/api/items/2487769573.webp"
+ },
+ "1366425122": {
+  "name": "Chimera Peace Bringer",
+  "type": "weapon",
+  "class_name": "ability_deadpack_primary_weapon_charge",
+  "file": "assets/api/items/1366425122.webp"
+ },
+ "2867233108": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_deadpack",
+  "file": "assets/api/items/2867233108.webp"
+ },
+ "1904698842": {
+  "name": "Chimera Mk1",
+  "type": "ability",
+  "class_name": "ability_deadpack_rocketeer",
+  "file": "assets/api/items/1904698842.webp"
+ },
+ "2603013853": {
+  "name": "Strix Salvo",
+  "type": "ability",
+  "class_name": "ability_deadpack_chargeblast",
+  "file": "assets/api/items/2603013853.webp"
+ },
+ "1026127931": {
+  "name": "Close The Deal",
+  "type": "ability",
+  "class_name": "ability_deadpack_ultimate",
+  "file": "assets/api/items/1026127931.webp"
+ },
+ "374042410": {
+  "name": "Jettison Fuel",
+  "type": "ability",
+  "class_name": "ability_deadpack_flamethrower",
+  "file": "assets/api/items/374042410.webp"
+ },
+ "4180982524": {
+  "name": "Code Blue",
+  "type": "weapon",
+  "class_name": "citadel_weapon_nurse_set",
+  "file": "assets/api/items/4180982524.webp"
+ },
+ "3018958015": {
+  "name": "citadel_weapon_nurse_healing_needles",
+  "type": "weapon",
+  "class_name": "citadel_weapon_nurse_healing_needles",
+  "file": "assets/api/items/3018958015.webp"
+ },
+ "1312339700": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_nurse",
+  "file": "assets/api/items/1312339700.webp"
+ },
+ "267712790": {
+  "name": "Leech Therapy",
+  "type": "ability",
+  "class_name": "ability_nurse_leech_therapy",
+  "file": "assets/api/items/267712790.webp"
+ },
+ "3427093887": {
+  "name": "Lurking Terrors",
+  "type": "ability",
+  "class_name": "ability_nurse_fear",
+  "file": "assets/api/items/3427093887.webp"
+ },
+ "683490631": {
+  "name": "Healing Needles",
+  "type": "ability",
+  "class_name": "ability_nurse_healing_needles",
+  "file": "assets/api/items/683490631.webp"
+ },
+ "3621314027": {
+  "name": "Wretched Vapors",
+  "type": "ability",
+  "class_name": "ability_nurse_adrenaline_rush",
+  "file": "assets/api/items/3621314027.webp"
+ },
+ "3435805738": {
+  "name": "Sovereign's Decree",
+  "type": "weapon",
+  "class_name": "citadel_weapon_ratking_set",
+  "file": "assets/api/items/3435805738.webp"
+ },
+ "2052857081": {
+  "name": "Melee",
+  "type": "ability",
+  "class_name": "ability_melee_ratking",
+  "file": "assets/api/items/2052857081.webp"
+ },
+ "3681399397": {
+  "name": "Rat Swarm",
+  "type": "ability",
+  "class_name": "ability_ratking_ratnibble",
+  "file": "assets/api/items/3681399397.webp"
+ },
+ "3002308408": {
+  "name": "Scrap Grenade",
+  "type": "ability",
+  "class_name": "ability_ratking_scrap_grenade",
+  "file": "assets/api/items/3002308408.webp"
+ },
+ "690412829": {
+  "name": "Royal Pestments",
+  "type": "ability",
+  "class_name": "ability_ratking_ratarmor",
+  "file": "assets/api/items/690412829.webp"
+ },
+ "356935139": {
+  "name": "ability_ratking_standard_bearer_trigger",
+  "type": "ability",
+  "class_name": "ability_ratking_standard_bearer_trigger",
+  "file": "assets/api/items/356935139.webp"
+ },
+ "1627989937": {
+  "name": "Rule, Ratannia!",
+  "type": "ability",
+  "class_name": "ability_ratking_standard_bearer",
+  "file": "assets/api/items/1627989937.webp"
+ }
+}

@@ -1,0 +1,63 @@
+{
+  "generated": "2026-12-23 03:24:16",
+  "categories": {
+    "fonts": {
+      "found": 9,
+      "planned": 9,
+      "downloaded": 0,
+      "cached": 9,
+      "failed": []
+    },
+    "ranks": {
+      "found": 12,
+      "planned": 13,
+      "downloaded": 0,
+      "cached": 13,
+      "failed": []
+    },
+    "map": {
+      "found": 10,
+      "planned": 10,
+      "downloaded": 0,
+      "cached": 10,
+      "failed": []
+    },
+    "colors": {
+      "found": 185,
+      "planned": 0,
+      "downloaded": 0,
+      "cached": 0,
+      "failed": []
+    },
+    "sounds": {
+      "found": 21,
+      "planned": 21,
+      "downloaded": 0,
+      "cached": 21,
+      "failed": []
+    },
+    "heroes": {
+      "found": 65,
+      "planned": 302,
+      "downloaded": 0,
+      "cached": 302,
+      "failed": []
+    },
+    "items": {
+      "found": 851,
+      "planned": 799,
+      "downloaded": 0,
+      "cached": 799,
+      "failed": []
+    }
+  },
+  "used": [
+    "assets/api/patrons/archmother_name.png",
+    "assets/api/patrons/hidden_king_name.png"
+  ],
+  "totals": {
+    "downloaded": 0,
+    "cached": 1154,
+    "failed": 0
+  }
+}

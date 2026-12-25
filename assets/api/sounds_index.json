@@ -1,0 +1,86 @@
+{
+ "hover": {
+  "file": "assets/sounds/hover.mp3",
+  "source": "ui/ui_menu_hover"
+ },
+ "hover_card": {
+  "file": "assets/sounds/hover_card.mp3",
+  "source": "ui/ui_herocard_hover"
+ },
+ "click": {
+  "file": "assets/sounds/click.mp3",
+  "source": "ui/ui_menu_activate"
+ },
+ "click_press": {
+  "file": "assets/sounds/click_press.mp3",
+  "source": "ui/ui_title_press"
+ },
+ "back": {
+  "file": "assets/sounds/back.mp3",
+  "source": "ui/ui_menu_back_minor"
+ },
+ "page": {
+  "file": "assets/sounds/page.mp3",
+  "source": "ui/ui_shop_panel_page_01"
+ },
+ "swoop": {
+  "file": "assets/sounds/swoop.mp3",
+  "source": "ui/ui_menu_open_swoop_01"
+ },
+ "swoop_theme": {
+  "file": "assets/sounds/swoop_theme.mp3",
+  "source": "ui/ui_menu_open_swoop_02"
+ },
+ "whoosh": {
+  "file": "assets/sounds/whoosh.mp3",
+  "source": "ui/ui_ranked_whoosh_generic_01"
+ },
+ "loading": {
+  "file": "assets/sounds/loading.mp3",
+  "source": "ui/ui_title_motion"
+ },
+ "spin": {
+  "file": "assets/sounds/spin.mp3",
+  "source": "ui/ui_item_draft_spin_01"
+ },
+ "victory": {
+  "file": "assets/sounds/victory.mp3",
+  "source": "music/music_stinger_game_over_win"
+ },
+ "defeat": {
+  "file": "assets/sounds/defeat.mp3",
+  "source": "music/music_stinger_game_over_lose"
+ },
+ "hero_select": {
+  "file": "assets/sounds/hero_select.mp3",
+  "source": "ui/hero_select"
+ },
+ "hero_select_play": {
+  "file": "assets/sounds/hero_select_play.mp3",
+  "source": "ui/hero_select_play"
+ },
+ "hero_enter": {
+  "file": "assets/sounds/hero_enter.mp3",
+  "source": "ui/ui_heroselection_enter"
+ },
+ "rank_up": {
+  "file": "assets/sounds/rank_up.mp3",
+  "source": "ui/ui_ranked_rankup_01"
+ },
+ "rank_down": {
+  "file": "assets/sounds/rank_down.mp3",
+  "source": "ui/ui_ranked_rank_down_poof_01"
+ },
+ "notify": {
+  "file": "assets/sounds/notify.mp3",
+  "source": "ui/ui_achievement_toast_seasonal"
+ },
+ "match_start": {
+  "file": "assets/sounds/match_start.mp3",
+  "source": "ui/match_start_01"
+ },
+ "match_end": {
+  "file": "assets/sounds/match_end.mp3",
+  "source": "ui/match_end_01"
+ }
+}
