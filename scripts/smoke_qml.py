@@ -39,6 +39,7 @@ from viewmodels.heroes_vm import HeroesVM
 from viewmodels.history_vm import HistoryVM
 from viewmodels.settings_vm import SettingsVM
 from viewmodels.trends_vm import TrendsVM
+from viewmodels.gallery_vm import GalleryVM
 from viewmodels.patches_vm import PatchesVM
 
 setup_logging()
@@ -55,6 +56,8 @@ vms = {
     "Trends": TrendsVM(app_vm),
     "Patches": PatchesVM(app_vm),
     "Settings": SettingsVM(app_vm),
+    "Audio": app_vm.audio(),
+    "Gallery": GalleryVM(app_vm),
 }
 for name, obj in vms.items():
     qmlRegisterSingletonInstance(type(obj), "Deadlock", 1, 0, name, obj)

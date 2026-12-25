@@ -35,6 +35,7 @@ from viewmodels.settings_vm import SettingsVM
 from viewmodels.trends_vm import TrendsVM
 from viewmodels.friends_vm import FriendsVM
 from viewmodels.patches_vm import PatchesVM
+from viewmodels.gallery_vm import GalleryVM
 
 setup_logging()
 QQuickStyle.setStyle("Basic")
@@ -43,7 +44,8 @@ register_fonts()
 app_vm = AppVM(settings=AppSettings(ini))
 vms = {"App": app_vm, "Dashboard": DashboardVM(app_vm), "History": HistoryVM(app_vm),
        "Detail": DetailVM(app_vm), "Heroes": HeroesVM(app_vm), "Trends": TrendsVM(app_vm),
-       "Settings": SettingsVM(app_vm), "Friends": FriendsVM(app_vm), "Patches": PatchesVM(app_vm)}
+       "Settings": SettingsVM(app_vm), "Friends": FriendsVM(app_vm), "Patches": PatchesVM(app_vm),
+       "Audio": app_vm.audio(), "Gallery": GalleryVM(app_vm)}
 for name, obj in vms.items():
     qmlRegisterSingletonInstance(type(obj), "Deadlock", 1, 0, name, obj)
 engine = QQmlApplicationEngine()
@@ -171,6 +173,21 @@ all_issues["dashboard"] = run_screen("dashboard", 0)
 all_issues["history"] = run_screen("history", 1)
 all_issues["detail"] = run_screen("detail", 1, open_match=True)
 all_issues["heroes"] = run_screen("heroes", 2)
+# --- galeria de heroes e items (pestana dentro de Heroes)
+app_vm.setNav(2)
+settle(8)
+gallery_item = find_item(root.contentItem(), "galleryOpen")
+if gallery_item is not None:
+    gallery_item.setProperty("galleryOpen", True)
+    vms["Gallery"].setTab(0)
+    settle(8)
+    all_issues["gallery_heroes"] = audit_current("gallery_heroes")
+    vms["Gallery"].setTab(1)
+    settle(8)
+    all_issues["gallery_items"] = audit_current("gallery_items")
+    vms["Gallery"].setTab(0)
+    gallery_item.setProperty("galleryOpen", False)
+    settle(4)
 all_issues["trends"] = run_screen("trends", 3)
 all_issues["friends"] = run_screen("friends", 4)
 all_issues["patches"] = run_screen("patches", 5)
