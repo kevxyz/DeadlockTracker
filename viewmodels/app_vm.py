@@ -13,6 +13,7 @@ from PySide6.QtGui import QDesktopServices
 import deadlock_tracker as dt
 from data import database
 from services import APP_VERSION, autostart, custom_theme, i18n, sync_service, updates
+from services.audio import AudioPlayer
 from services.i18n import tr
 from services.paths import find_db
 from services.settings import AppSettings
@@ -26,7 +27,7 @@ MAX_WATCH = 3600
 THEME_IDS = (
     "grey-talon", "rem", "infernus", "haze", "wraith", "seven",
     "yamato", "kelvin", "dynamo", "ivy", "lady-geist", "holliday",
-    "abrams", "bebop", "calico",
+    "abrams", "bebop", "calico", "hidden-king", "archmother",
 )
 THEME_ALIASES = {"verdigris": "grey-talon"}
 DEFAULT_THEME = "grey-talon"
@@ -74,6 +75,7 @@ class AppVM(QObject):
         self._db_path = Path(db_path) if db_path else find_db()
         self._settings = settings or AppSettings()
         self._runner = runner or Runner(self)
+        self._audio = AudioPlayer(self._settings, self)
 
         self._player: int | None = None
         self._own_player = 0
@@ -158,6 +160,9 @@ class AppVM(QObject):
 
     def settings(self) -> AppSettings:
         return self._settings
+
+    def audio(self) -> AudioPlayer:
+        return self._audio
 
     def set_translator_hook(self, hook: Callable[[str], None] | None) -> None:
         self._translator_hook = hook
@@ -582,6 +587,7 @@ class AppVM(QObject):
             self._selected_match = 0
             self.selectedMatchChanged.emit()
         self.navChanged.emit()
+        self._audio.play("page")
 
     @Slot(int)
     def openMatch(self, match_id: int) -> None:
@@ -591,6 +597,7 @@ class AppVM(QObject):
         if self._nav != 1:
             self._nav = 1
             self.navChanged.emit()
+        self._audio.play("swoop")
 
     @Slot()
     def closeMatch(self) -> None:
@@ -598,6 +605,7 @@ class AppVM(QObject):
         if self._selected_match:
             self._selected_match = 0
             self.selectedMatchChanged.emit()
+            self._audio.play("back")
 
     @Slot(int)
     def openHeroHistory(self, hero_id: int) -> None:
@@ -690,6 +698,7 @@ class AppVM(QObject):
         self._settings.set("theme", code)
         self._sync_settings()
         self.themeChanged.emit()
+        self._audio.play("swoop_theme")
 
     @Slot(bool)
     def setTrayAvailable(self, value: bool) -> None:
@@ -797,6 +806,7 @@ class AppVM(QObject):
         self._settings.set("theme", "custom")
         self._sync_settings()
         self.themeChanged.emit()
+        self._audio.play("swoop_theme")
         self.toastRequested.emit(tr("Tema personalizado importado.", "Custom theme imported."), "ok")
         return True
 
@@ -862,6 +872,7 @@ class AppVM(QObject):
     def shutdown(self) -> None:
         self._watch_timer.stop()
         self._status_timer.stop()
+        self._audio.shutdown()
         self._sync_settings()
 
     # ------------------------------------------------------------- internos
@@ -965,6 +976,7 @@ class AppVM(QObject):
                 f"Sync complete: {new} new match{'es' if new != 1 else ''} · {total} saved.",
             )
             self.newMatchesFound.emit(new, total)
+            self._audio.play("notify")
             self.toastRequested.emit(msg, "ok")
         elif not quiet:
             msg = tr(f"Sin partidas nuevas · {total} guardadas.", f"No new matches · {total} saved.")

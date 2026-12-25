@@ -27,6 +27,7 @@ from viewmodels.app_vm import AppVM
 from viewmodels.dashboard_vm import DashboardVM
 from viewmodels.detail_vm import DetailVM
 from viewmodels.friends_vm import FriendsVM
+from viewmodels.gallery_vm import GalleryVM
 from viewmodels.patches_vm import PatchesVM
 from viewmodels.heroes_vm import HeroesVM
 from viewmodels.history_vm import HistoryVM
@@ -36,6 +37,16 @@ from viewmodels.trends_vm import TrendsVM
 log = logging.getLogger("deadlock.ui")
 
 FONT_FILES = (
+    # Fuentes oficiales de Deadlock (Radiance / Radiance M), de v1/assets/fonts.
+    "radiance-regular.otf",
+    "radiance-semibold.otf",
+    "radiance-bold.otf",
+    "radiance-regularitalic.otf",
+    "radiance-semibolditalic.otf",
+    "radiance-bolditalic.otf",
+    "radiancem-regular.otf",
+    "radiancem-semibold.otf",
+    "radiancem-bold.otf",
     "MarcellusSC-Regular.ttf",
     "Barlow-Regular.ttf",
     "Barlow-Medium.ttf",
@@ -293,8 +304,8 @@ def main(argv: list[str] | None = None) -> int:
     qt_app = QApplication([sys.argv[0]] + args)
     qt_app.setOrganizationName("DeadlockTracker")
     qt_app.setApplicationName("Deadlock Tracker")
-    qt_app.setApplicationDisplayName("Deadlock Tracker")
-    for icon_name in ("app.ico", "diamond.svg"):
+    qt_app.setApplicationDisplayName("Deadlock Ledger")
+    for icon_name in ("app.ico", "ledger.svg", "diamond.svg"):
         icon_path = RES_DIR / "assets" / "icons" / icon_name
         if icon_path.is_file():
             qt_app.setWindowIcon(QIcon(str(icon_path)))
@@ -316,12 +327,14 @@ def main(argv: list[str] | None = None) -> int:
     friends_vm = FriendsVM(app_vm)
     patches_vm = PatchesVM(app_vm)
     settings_vm = SettingsVM(app_vm)
+    gallery_vm = GalleryVM(app_vm)
 
     # Viewmodels como singletons QML tipados (modulo Deadlock 1.0)
     for name, obj in (
         ("App", app_vm), ("Dashboard", dashboard_vm), ("History", history_vm),
         ("Detail", detail_vm), ("Heroes", heroes_vm), ("Trends", trends_vm),
         ("Friends", friends_vm), ("Patches", patches_vm), ("Settings", settings_vm),
+        ("Audio", app_vm.audio()), ("Gallery", gallery_vm),
     ):
         qmlRegisterSingletonInstance(type(obj), "Deadlock", 1, 0, name, obj)
 

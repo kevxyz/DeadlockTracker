@@ -18,7 +18,7 @@ import deadlock_tracker as dt
 from data import analytics, database, insights
 from data.game import ROMAN, hero_visual, queue_label, team_key, team_title
 from data.roster import decorate_roster, player_name, team_color
-from services import cache
+from services import cache, gallery
 from services.i18n import language as current_language
 from services.i18n import tr
 
@@ -356,6 +356,7 @@ def _build_items(meta_match: dict, account_id: int, catalog: dict) -> dict:
             info = catalog.get(str(item_id))
             if not info:
                 continue
+            local_icon = gallery.item_icon(item_id)
             slots[info["slot"]].append({
                 "itemId": item_id,
                 "name": info["name"],
@@ -363,8 +364,8 @@ def _build_items(meta_match: dict, account_id: int, catalog: dict) -> dict:
                 "costText": _thousands(info["cost"]),
                 "timeText": _clock(p.get("game_time_s")),
                 "time": int(p.get("game_time_s") or 0),
-                "icon": "",
-                "remoteIcon": info.get("image_url") or "",
+                "icon": local_icon,
+                "remoteIcon": "" if local_icon else (info.get("image_url") or ""),
             })
     # iconos actualizados: cache local (descarga en paralelo la primera vez)
     jobs, refs = [], []

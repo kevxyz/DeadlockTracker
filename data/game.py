@@ -82,20 +82,37 @@ def wiki_art(kind: str, key: str) -> str:
 
 
 @lru_cache(maxsize=512)
+def _api_art(name: str) -> dict:
+    """Arte oficial de la API (assets/api) para el heroe; vacio si no esta."""
+    try:
+        from services import gallery
+
+        return gallery.hero_art(name)
+    except Exception:  # noqa: BLE001 - sin API local queda el arte de la wiki
+        return {}
+
+
+@lru_cache(maxsize=512)
 def hero_visual(name: str) -> dict:
     """Acento, clave y URL local del render de un heroe (vacio si no hay render)."""
     key = hero_key(name)
-    accent = (_acentos().get(key) or {}).get("acento") or DEFAULT_ACCENT
+    api = _api_art(str(name or ""))
+    accent = (_acentos().get(key) or {}).get("acento") or api.get("color") or DEFAULT_ACCENT
     art = ""
     if key in _art_files():
         art = (ART_DIR / f"{key}.webp").resolve().as_uri()
+    if not art:
+        art = api.get("card") or ""
     return {
         "key": key,
         "accent": accent,
         "art": art,
-        "icon": wiki_art("icon", key),
-        "gloat": wiki_art("gloat", key),
-        "critical": wiki_art("critical", key),
+        "icon": wiki_art("icon", key) or api.get("small") or "",
+        "gloat": wiki_art("gloat", key) or api.get("gloat") or "",
+        "critical": wiki_art("critical", key) or api.get("critical") or "",
+        "card": api.get("card") or art,
+        "background": api.get("background") or "",
+        "logo": api.get("nameLogo") or "",
     }
 
 

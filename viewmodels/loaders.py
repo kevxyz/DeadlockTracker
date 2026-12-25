@@ -69,7 +69,12 @@ def load_trends(db_path: str, account_id: int, window: int) -> dict | None:
         return None
     data = analytics.trends_data(rows, window)
     data["rank"] = analytics.rank_points(rank_rows)
-    data["items"] = analytics.item_stats(items, limit=8)
+    from services import gallery
+
+    item_list = analytics.item_stats(items, limit=8)
+    for item in item_list:
+        item["icon"] = gallery.item_icon(item.get("itemId")) or gallery.item_icon_by_name(item.get("name"))
+    data["items"] = item_list
     data["modes"] = insights.mode_breakdown(rows)
     data["hours"] = insights.best_play_hours(rows)
     data["tags"] = insights.tag_performance(rows, notes)
