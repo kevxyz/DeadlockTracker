@@ -12,7 +12,7 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinMaxButtonsHint
         | (App.miniMode ? Qt.WindowStaysOnTopHint : 0)
     color: Theme.bg0
-    title: "Deadlock Tracker"
+    title: "Deadlock Ledger"
     width: App.miniMode ? 460 : App.windowWidth
     height: App.miniMode ? 190 : App.windowHeight
     minimumWidth: App.miniMode ? 380 : 1100
@@ -87,7 +87,14 @@ Window {
     onYChanged: syncNormalRect()
     onWidthChanged: syncNormalRect()
     onHeightChanged: syncNormalRect()
-    onActiveChanged: if (root.active) App.onWindowActive()
+    onActiveChanged: {
+        if (root.active) {
+            App.onWindowActive()
+            if (!root.booted) Audio.play("loading")
+        }
+        Audio.setSuspended(!root.active || root.visibility === Window.Minimized)
+    }
+    onVisibilityChanged: Audio.setSuspended(!root.active || root.visibility === Window.Minimized)
 
     Component.onCompleted: {
         root.applyThemeNow()
@@ -177,7 +184,7 @@ Window {
             anchors.margins: 18
             spacing: 8
             Text {
-                text: "DEADLOCK TRACKER · " + qsTr("Modo mini")
+                text: "DEADLOCK LEDGER · " + qsTr("Modo mini")
                 color: Theme.accent
                 font.family: Theme.fBody
                 font.weight: Font.Bold
@@ -244,14 +251,14 @@ Window {
                 }
             }
         }
-        // Navegacion: desplazamiento de 24 px + fundido (Animators en el hilo de render)
+        // Navegacion: desplazamiento de 28 px + fundido lento (650 ms, OutQuint)
         XAnimator {
             id: slideAnim
             target: page
-            from: 24
+            from: 28
             to: 0
-            duration: Theme.durBase
-            easing.type: Easing.OutCubic
+            duration: Theme.durScreen
+            easing.type: Easing.OutQuint
             running: false
         }
         OpacityAnimator {
@@ -259,8 +266,8 @@ Window {
             target: page
             from: 0
             to: 1
-            duration: Theme.durBase
-            easing.type: Easing.OutCubic
+            duration: Theme.durScreen
+            easing.type: Easing.OutQuint
             running: false
         }
     }

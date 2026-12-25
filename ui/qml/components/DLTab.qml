@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import Deadlock 1.0
 import "../theme"
 
 // Item de navegacion lateral: numero de seccion, icono, etiqueta y barra de acento.
@@ -104,6 +105,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        onEntered: Audio.play("hover")
         onClicked: root.clicked()
     }
     Keys.onReturnPressed: root.clicked()

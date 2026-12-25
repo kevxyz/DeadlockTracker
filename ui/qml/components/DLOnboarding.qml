@@ -86,7 +86,7 @@ Item {
         Item { width: 1; height: 10 }
         Text {
             width: parent.width
-            text: qsTr("Deadlock Tracker").toUpperCase()
+            text: qsTr("Deadlock Ledger").toUpperCase()
             color: Theme.text
             font.family: Theme.fDisplay
             font.pixelSize: 44

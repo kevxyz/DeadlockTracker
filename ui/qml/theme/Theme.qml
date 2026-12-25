@@ -11,6 +11,7 @@ QtObject {
     property string emblem: "arrow"
     property string effect: "feathers"
     property string heroKey: "grey-talon"
+    property string themeLogo: ""
     property var iconOverrides: ({})
 
     // --- tinta y piedra (del mas oscuro al mas elevado)
@@ -36,6 +37,26 @@ QtObject {
     property color textDim: "#A5A99C"
     property color textMute: "#6C7972"
 
+    // Transicion suave de paleta al cambiar de tema (600 ms). Se activa tras el primer pintado.
+    property bool _themeReady: false
+    Behavior on bg0 { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on bg1 { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on bg2 { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on bg3 { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on bgHover { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on panel { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on panelDeep { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on accent { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on accentDeep { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on accentSoft { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on gold { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on highlight { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on brass { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on brassDim { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on text { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on textDim { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+    Behavior on textMute { enabled: root._themeReady && root.motion; ColorAnimation { duration: Theme.durTheme; easing.type: Easing.InOutCubic } }
+
     // --- equipos: Hidden King (oro) y Archmother (azul)
     readonly property color amber: "#E7A04A"
     readonly property color sapphire: "#4E90DB"
@@ -54,11 +75,11 @@ QtObject {
     readonly property color loss: "#B8483D"
     readonly property color lossLight: "#F08C79"
 
-    // --- tipografia (OFL, embebida en assets/fonts)
-    readonly property string fDisplay: "Marcellus SC"
-    readonly property string fBody: "Barlow"
-    readonly property string fNum: "Barlow Condensed"
-    readonly property string fPoster: "Barlow Condensed"
+    // --- tipografia oficial de Deadlock (Radiance / Radiance M, en assets/fonts)
+    readonly property string fDisplay: "Radiance"
+    readonly property string fBody: "Radiance"
+    readonly property string fNum: "RadianceM"
+    readonly property string fPoster: "Radiance"
 
     readonly property int fsMicro: 13
     readonly property int fsKicker: 13
@@ -92,13 +113,16 @@ QtObject {
     readonly property int radius: 10
     readonly property int radiusLg: 14
 
-    // --- movimiento (nada supera 600 ms salvo el count-up)
-    readonly property int durFast: 120
-    readonly property int durBase: 200
-    readonly property int durSlow: 360
-    readonly property int durReveal: 640
+    // --- movimiento: pausado y suave (hover 300 ms; pantallas y temas 500-800 ms)
+    readonly property int durFast: 300
+    readonly property int durHover: 300
+    readonly property int durBase: 500
+    readonly property int durSlow: 650
+    readonly property int durScreen: 650
+    readonly property int durTheme: 600
+    readonly property int durReveal: 720
     readonly property int durAmbient: 8000
-    readonly property int durCount: 600
+    readonly property int durCount: 900
     readonly property int stagger: 30
     readonly property int maxStagger: 8
 
@@ -131,6 +155,7 @@ QtObject {
         emblem = t.emblem
         effect = t.effect
         heroKey = t.hero
+        themeLogo = t.logo || ""
         iconOverrides = t.icons || ({})
         bg0 = t.bg0
         bg1 = t.bg1
@@ -158,6 +183,7 @@ QtObject {
         emblem = "diamond"
         effect = "embers"
         heroKey = "grey-talon"
+        themeLogo = ""
         iconOverrides = ({})
         bg0 = colors.bg0 || "#060909"
         bg1 = colors.bg1 || "#0A1011"
@@ -186,5 +212,8 @@ QtObject {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1)
     }
 
-    Component.onCompleted: applyTheme(themeId)
+    Component.onCompleted: {
+        applyTheme(themeId)
+        _themeReady = true
+    }
 }

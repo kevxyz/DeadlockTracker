@@ -99,7 +99,7 @@ Rectangle {
                 spacing: 6
                 Rectangle { width: 14; height: 1; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
                 Text {
-                    text: "TRACKER"
+                    text: "LEDGER"
                     color: Theme.accent
                     font.family: Theme.fBody
                     font.weight: Font.Bold

@@ -19,7 +19,19 @@ Rectangle {
     border.color: root.highlighted ? Theme.alpha(root.accent, 0.72) : root.line
     Behavior on border.color {
         enabled: Theme.motion
-        ColorAnimation { duration: Theme.durFast }
+        ColorAnimation { duration: Theme.durHover; easing.type: Easing.OutCubic }
+    }
+    Behavior on fillTop {
+        enabled: Theme.motion
+        ColorAnimation { duration: Theme.durHover; easing.type: Easing.OutCubic }
+    }
+    Behavior on fillBottom {
+        enabled: Theme.motion
+        ColorAnimation { duration: Theme.durHover; easing.type: Easing.OutCubic }
+    }
+    Behavior on accent {
+        enabled: Theme.motion
+        ColorAnimation { duration: Theme.durHover; easing.type: Easing.OutCubic }
     }
     gradient: Gradient {
         GradientStop { position: 0.0; color: root.fillTop }

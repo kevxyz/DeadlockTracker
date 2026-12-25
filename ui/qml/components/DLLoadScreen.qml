@@ -18,6 +18,51 @@ Item {
         opacity: 0.9
     }
 
+    // arte del heroe del tema, grande y flotando despacio
+    Image {
+        id: heroArt
+        visible: source != "" && Theme.effects
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: Math.round(parent.height * 0.92)
+        width: Math.round(Math.min(parent.width * 0.42, height))
+        source: Theme.heroArt
+        fillMode: Image.PreserveAspectFit
+        horizontalAlignment: Image.AlignRight
+        verticalAlignment: Image.AlignBottom
+        asynchronous: true
+        cache: true
+        smooth: true
+        opacity: 0.62
+        transform: Translate { id: artFloat; y: 0 }
+        SequentialAnimation on scale {
+            running: root.moving && Theme.effects
+            loops: Animation.Infinite
+            NumberAnimation { from: 1.0; to: 1.025; duration: 3400; easing.type: Easing.InOutSine }
+            NumberAnimation { from: 1.025; to: 1.0; duration: 3400; easing.type: Easing.InOutSine }
+        }
+        SequentialAnimation {
+            running: root.moving && Theme.effects
+            loops: Animation.Infinite
+            NumberAnimation { target: artFloat; property: "y"; from: 10; to: -10; duration: 4200; easing.type: Easing.InOutSine }
+            NumberAnimation { target: artFloat; property: "y"; from: -10; to: 10; duration: 4200; easing.type: Easing.InOutSine }
+        }
+    }
+    // fundido para que la marca se lea sobre el arte
+    Rectangle {
+        visible: heroArt.visible
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: Math.round(parent.width * 0.46)
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: Theme.alpha(Theme.bg0, 0.95) }
+            GradientStop { position: 0.55; color: Theme.alpha(Theme.bg0, 0.35) }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
+    }
+
     Column {
         anchors.centerIn: parent
         spacing: 14
@@ -84,7 +129,7 @@ Item {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "TRACKER"
+            text: "LEDGER"
             color: Theme.accent
             font.family: Theme.fBody
             font.weight: Font.Bold

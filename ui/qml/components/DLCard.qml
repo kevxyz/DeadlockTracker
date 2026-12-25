@@ -1,4 +1,5 @@
 import QtQuick
+import Deadlock 1.0
 import "../theme"
 
 // Tarjeta con superficie suave (radio pequeno y borde fino) y estado activo/hover.
@@ -32,11 +33,15 @@ Item {
     HoverHandler {
         id: hover
         enabled: root.interactive
+        onHoveredChanged: if (hovered && root.interactive) Audio.play("hover_card")
     }
     MouseArea {
         anchors.fill: parent
         enabled: root.interactive
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            Audio.play("click")
+            root.clicked()
+        }
     }
 }

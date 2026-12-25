@@ -1,4 +1,5 @@
 import QtQuick
+import Deadlock 1.0
 import "../theme"
 
 // Tarjeta de tema: retrato del heroe, miniatura de paleta, emblema, nombre y tono.
@@ -9,6 +10,7 @@ Item {
     property string mood: ""
     property string emblemName: ""
     property string heroSource: ""
+    property string logoSource: ""
     property color cardBg: Theme.bg0
     property color swPanel: Theme.panel
     property color swAccent: Theme.accent
@@ -131,14 +133,31 @@ Item {
             anchors.bottomMargin: 12
             spacing: 2
 
-            Text {
+            Item {
                 width: parent.width
-                text: root.themeName
-                color: root.selected ? Theme.highlight : Theme.text
-                font.family: Theme.fBody
-                font.weight: Font.Bold
-                font.pixelSize: 16
-                elide: Text.ElideRight
+                height: 20
+                Text {
+                    visible: root.logoSource === ""
+                    width: parent.width
+                    text: root.themeName
+                    color: root.selected ? Theme.highlight : Theme.text
+                    font.family: Theme.fBody
+                    font.weight: Font.Bold
+                    font.pixelSize: 16
+                    elide: Text.ElideRight
+                }
+                Image {
+                    visible: root.logoSource !== ""
+                    width: parent.width
+                    height: 20
+                    source: root.logoSource
+                    fillMode: Image.PreserveAspectFit
+                    horizontalAlignment: Image.AlignLeft
+                    verticalAlignment: Image.AlignVCenter
+                    asynchronous: true
+                    cache: true
+                    smooth: true
+                }
             }
             Text {
                 width: parent.width
@@ -190,6 +209,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        onEntered: Audio.play("hover_card")
         onClicked: root.picked(root.themeId)
     }
     Keys.onReturnPressed: root.picked(root.themeId)

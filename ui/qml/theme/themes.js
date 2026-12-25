@@ -127,6 +127,24 @@ var list = [
         accent: "#D88CFF", accentDeep: "#6A3A8A", accentSoft: "#F0C8FF",
         gold: "#FFC65C", highlight: "#FDF0FF", brass: "#9A78A8", brassDim: "#4E3D58",
         text: "#F2E9F8", textDim: "#BCAACB", textMute: "#857293"
+    },
+    {
+        id: "hidden-king", name: "Hidden King", hero: "hidden-king", emblem: "diamond", effect: "gold",
+        logo: "api/patrons/hidden_king_name.png",
+        bg0: "#0A0703", bg1: "#120D06", bg2: "#1C140A", bg3: "#2A1E0F", bgHover: "#3A2A15",
+        panel: "#140F08", panelDeep: "#0A0704",
+        accent: "#F2B14A", accentDeep: "#8A5514", accentSoft: "#FFD58A",
+        gold: "#FFC65C", highlight: "#FFF0D0", brass: "#B08A4E", brassDim: "#57452A",
+        text: "#F6EBD6", textDim: "#C9B793", textMute: "#93805F"
+    },
+    {
+        id: "archmother", name: "Archmother", hero: "archmother", emblem: "eye", effect: "sapphire",
+        logo: "api/patrons/archmother_name.png",
+        bg0: "#03070F", bg1: "#07101F", bg2: "#0C1A33", bg3: "#12264A", bgHover: "#1B3566",
+        panel: "#081326", panelDeep: "#040A15",
+        accent: "#5AA7FF", accentDeep: "#1E4E9E", accentSoft: "#A9D4FF",
+        gold: "#E7C873", highlight: "#EFF7FF", brass: "#7089B0", brassDim: "#36435C",
+        text: "#E6F0FC", textDim: "#A9BCD8", textMute: "#7188A8"
     }]
 
 // Alias antiguo del tema base (antes "verdigris")

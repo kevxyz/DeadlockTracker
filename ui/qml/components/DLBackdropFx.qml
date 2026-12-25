@@ -966,4 +966,177 @@ Item {
             }
         }
     }
+
+    // ======================================================== HIDDEN KING: oro, brasas y rayos
+    Item {
+        id: goldGroup
+        anchors.fill: parent
+        visible: root.active && Theme.effect === "gold"
+        Repeater {
+            model: 3
+            Rectangle {
+                width: 2
+                height: root.height * 1.2
+                color: Theme.alpha(Theme.gold, 0.10)
+                rotation: -24 + index * 24
+                x: root.width * (0.18 + index * 0.32)
+                y: -root.height * 0.1
+                property real beam: 0.4
+                opacity: beam
+                SequentialAnimation on beam {
+                    running: goldGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 900 }
+                    NumberAnimation { from: 0.22; to: 0.75; duration: 3800; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 0.75; to: 0.22; duration: 3800; easing.type: Easing.InOutSine }
+                }
+            }
+        }
+        Repeater {
+            model: 24
+            Rectangle {
+                width: 2 + (index % 3) * 1.5
+                height: width
+                radius: width / 2
+                color: index % 3 === 0 ? Theme.highlight : Theme.gold
+                x: ((index * 67 + 19) % 100) / 100 * root.width
+                property real ember: 0
+                opacity: ember
+                SequentialAnimation on ember {
+                    running: goldGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 240 }
+                    NumberAnimation { from: 0; to: 0.85; duration: 700; easing.type: Easing.OutCubic }
+                    NumberAnimation { from: 0.85; to: 0; duration: 2600; easing.type: Easing.InCubic }
+                }
+                NumberAnimation on y {
+                    running: goldGroup.visible
+                    loops: Animation.Infinite
+                    from: root.height * 0.98
+                    to: root.height * (0.10 + (index % 4) * 0.10)
+                    duration: 5600 + (index % 5) * 1100
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+        Repeater {
+            model: 7
+            Item {
+                width: sz
+                height: sz
+                readonly property int sz: 22 + (index % 3) * 10
+                x: ((index * 71 + 9) % 100) / 100 * root.width
+                y: root.height * (0.18 + ((index * 23) % 60) / 100)
+                property real glow: 0.2
+                opacity: glow
+                DLIcon {
+                    anchors.fill: parent
+                    name: "diamond"
+                    tint: Theme.gold
+                }
+                SequentialAnimation on glow {
+                    running: goldGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 700 }
+                    NumberAnimation { from: 0.08; to: 0.5; duration: 2400; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 0.5; to: 0.08; duration: 2400; easing.type: Easing.InOutSine }
+                }
+            }
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: Math.round(root.height * 0.32)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 1.0; color: Theme.alpha(Theme.accent, 0.12) }
+            }
+            SequentialAnimation on opacity {
+                running: goldGroup.visible
+                loops: Animation.Infinite
+                NumberAnimation { from: 0.5; to: 1.0; duration: 2400; easing.type: Easing.InOutSine }
+                NumberAnimation { from: 1.0; to: 0.5; duration: 2400; easing.type: Easing.InOutSine }
+            }
+        }
+    }
+
+    // ======================================================== ARCHMOTHER: zafiros y ondas
+    Item {
+        id: sapphireGroup
+        anchors.fill: parent
+        visible: root.active && Theme.effect === "sapphire"
+        Repeater {
+            model: 3
+            Rectangle {
+                width: 260 + index * 190
+                height: width
+                radius: width / 2
+                color: "transparent"
+                border.width: 1
+                border.color: Theme.alpha(Theme.accentSoft, 0.14)
+                x: root.width * 0.72 - width / 2
+                y: root.height * 0.52 - height / 2
+                property real ripple: 0.3
+                opacity: ripple
+                SequentialAnimation on ripple {
+                    running: sapphireGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 2300 }
+                    NumberAnimation { from: 0.08; to: 0.62; duration: 2600; easing.type: Easing.OutCubic }
+                    NumberAnimation { from: 0.62; to: 0.08; duration: 3600; easing.type: Easing.InOutSine }
+                }
+            }
+        }
+        Repeater {
+            model: 16
+            Item {
+                width: sz
+                height: sz
+                readonly property int sz: 11 + (index % 4) * 4
+                x: ((index * 59 + 13) % 100) / 100 * root.width
+                property real drift: 0
+                property real glow: 0.25
+                opacity: glow
+                transform: Translate { y: drift }
+                DLIcon {
+                    anchors.fill: parent
+                    name: index % 2 === 0 ? "diamond" : "soul"
+                    tint: index % 3 === 0 ? Theme.highlight : Theme.accentSoft
+                    rotation: (index * 37) % 90
+                }
+                SequentialAnimation on glow {
+                    running: sapphireGroup.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: index * 380 }
+                    NumberAnimation { from: 0.10; to: 0.62; duration: 2100; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 0.62; to: 0.10; duration: 2600; easing.type: Easing.InOutSine }
+                }
+                NumberAnimation on drift {
+                    running: sapphireGroup.visible
+                    loops: Animation.Infinite
+                    from: 60 + (index % 4) * 30
+                    to: -120 - (index % 3) * 50
+                    duration: 12000 + (index % 5) * 2400
+                    easing.type: Easing.InOutSine
+                }
+            }
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: Math.round(root.height * 0.34)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 1.0; color: Theme.alpha(Theme.accent, 0.13) }
+            }
+            SequentialAnimation on opacity {
+                running: sapphireGroup.visible
+                loops: Animation.Infinite
+                NumberAnimation { from: 0.55; to: 1.0; duration: 2600; easing.type: Easing.InOutSine }
+                NumberAnimation { from: 1.0; to: 0.55; duration: 2600; easing.type: Easing.InOutSine }
+            }
+        }
+    }
 }

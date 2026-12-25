@@ -15,6 +15,9 @@ Item {
     property real _max: 1
     property int _hover: -1
     property real _grow: 0
+    // Etiqueta cada N barras para que nunca se corten ni se pisen (Radiance es ancha).
+    readonly property real _slotW: (width - padL - padR) / Math.max(1, bars.length)
+    readonly property int labelStep: Math.max(1, Math.ceil(52 / Math.max(1, _slotW)))
 
     onBarsChanged: {
         var m = 1
@@ -101,13 +104,15 @@ Item {
                     }
                 }
                 Text {
-                    visible: root.bars.length <= 20
-                    width: slot.slotW
+                    readonly property real labelW: Math.max(slot.slotW, slot.slotW * root.labelStep)
+                    visible: root.bars.length > 0 && index % root.labelStep === 0
+                    width: labelW
+                    x: Math.max(0, Math.min(slot.x + slot.slotW / 2 - labelW / 2, root.width - labelW)) - slot.x
                     y: slot.plotH + 6
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData.label
                     color: slot.hovered ? Theme.text : Theme.textMute
-                    font.family: Theme.fBody
+                    font.family: Theme.fNum
                     font.pixelSize: 12
                     elide: Text.ElideRight
                 }

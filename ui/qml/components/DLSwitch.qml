@@ -1,4 +1,5 @@
 import QtQuick
+import Deadlock 1.0
 import "../theme"
 
 // Interruptor en pildora: teclado con Espacio/Enter y anillo de foco.
@@ -16,6 +17,7 @@ Item {
 
     function _toggle() {
         root.checked = !root.checked
+        Audio.play("click_press")
         root.toggled(root.checked)
     }
 

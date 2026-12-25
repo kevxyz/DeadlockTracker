@@ -1,4 +1,5 @@
 import QtQuick
+import Deadlock 1.0
 import "../theme"
 
 // Boton angular con foco visible y teclado (Enter/Espacio).
@@ -90,7 +91,11 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         enabled: root.enabled
-        onClicked: root.clicked()
+        onEntered: Audio.play("hover")
+        onClicked: {
+            Audio.play("click")
+            root.clicked()
+        }
     }
     Keys.onReturnPressed: if (root.enabled) root.clicked()
     Keys.onSpacePressed: if (root.enabled) root.clicked()

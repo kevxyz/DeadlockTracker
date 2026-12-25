@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import Deadlock 1.0
 import "../theme"
 
 // Selector desplegable angular con popup propio y teclado (flechas/Enter/Esc).
@@ -27,6 +28,7 @@ Item {
         popup.open()
     }
     function toggle() {
+        Audio.play("click_press")
         if (popup.opened) popup.close()
         else open()
     }
@@ -86,6 +88,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        onEntered: Audio.play("hover")
         onClicked: root.toggle()
     }
     Keys.onSpacePressed: root.toggle()
@@ -159,6 +162,7 @@ Item {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
+                        Audio.play("click_press")
                         root.activated(index)
                         popup.close()
                     }
