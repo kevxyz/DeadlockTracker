@@ -38,7 +38,7 @@ Item {
         y: 18
         width: parent.width - Theme.pagePad * 2
         index: "05"
-        kicker: "Deadlock Tracker"
+        kicker: "Deadlock Ledger"
         title: qsTr("Tendencias")
         subtitle: qsTr("Evolución de tu rendimiento y tus horarios de juego")
 
@@ -263,30 +263,63 @@ Item {
             DLEntrance {
                 id: trend4
                 width: parent.width
-                height: 264
+                height: 320
                 order: 3
             Row {
                 width: parent.width
-                height: 264
+                height: 320
                 spacing: 14
 
                 DLPanel {
                     width: parent.width
-                    height: 264
+                    height: 320
                     title: qsTr("Objetos más ganadores")
                     subtitle: qsTr("winrate por objeto en las partidas con build guardado")
                     icon: "diamond"
 
                     Column {
                         width: parent.width
-                        spacing: 6
+                        spacing: 4
                         Repeater {
                             model: screen.d.items || []
                             Row {
                                 width: parent.width
-                                spacing: 12
+                                height: 24
+                                spacing: 10
+                                Item {
+                                    width: 24; height: 24
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: 5
+                                        color: Theme.panelDeep
+                                        border.width: 1
+                                        border.color: Theme.alpha(Theme.text, 0.10)
+                                    }
+                                    Image {
+                                        id: trendItemIcon
+                                        anchors.fill: parent
+                                        anchors.margins: 3
+                                        source: modelData.icon || ""
+                                        sourceSize.width: 48
+                                        sourceSize.height: 48
+                                        fillMode: Image.PreserveAspectFit
+                                        asynchronous: true
+                                        cache: true
+                                        smooth: true
+                                        visible: status === Image.Ready
+                                    }
+                                    DLIcon {
+                                        visible: trendItemIcon.status !== Image.Ready
+                                        anchors.centerIn: parent
+                                        name: "diamond"
+                                        size: 12
+                                        tint: Theme.accent
+                                    }
+                                }
                                 Text {
-                                    width: parent.width - 170
+                                    width: parent.width - 208
+                                    anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.name
                                     color: Theme.text
                                     font.family: Theme.fBody
@@ -295,6 +328,7 @@ Item {
                                 }
                                 Text {
                                     width: 70
+                                    anchors.verticalCenter: parent.verticalCenter
                                     horizontalAlignment: Text.AlignRight
                                     text: modelData.games + qsTr(" partidas")
                                     color: Theme.textDim
@@ -303,6 +337,7 @@ Item {
                                 }
                                 Text {
                                     width: 76
+                                    anchors.verticalCenter: parent.verticalCenter
                                     horizontalAlignment: Text.AlignRight
                                     text: modelData.winRateText
                                     color: modelData.winRate >= 0.5 ? Theme.winLight : Theme.lossLight

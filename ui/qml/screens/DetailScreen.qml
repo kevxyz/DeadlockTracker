@@ -23,6 +23,7 @@ Item {
     onReadyChanged: if (ready) {
         bannerIn.replay(); timelineIn.replay(); damageIn.replay(); buildIn.replay(); teamsIn.replay()
         if (screen.compareMode) compareIn.replay()
+        Audio.play(screen.d.won === true ? "victory" : "defeat")
     }
     readonly property var buildSlots: {
         var slots = (screen.d.build && screen.d.build.slots) || []
@@ -123,7 +124,7 @@ Item {
             anchors.right: parent.right
             height: 86
             index: "02"
-            kicker: "Deadlock Tracker"
+            kicker: "Deadlock Ledger"
             title: qsTr("Detalle de partida")
             subtitle: screen.ready ? (screen.d.modeLabel + "  ·  " + screen.d.dateText) : ""
 
@@ -209,6 +210,12 @@ Item {
                 active: true
                 clip: true
                 HoverHandler { id: bannerHover }
+
+                DLResultFx {
+                    anchors.fill: parent
+                    won: screen.d.won === true
+                    active: screen.ready && screen.d.won !== undefined
+                }
 
                 Rectangle {
                     visible: Theme.effects

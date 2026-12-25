@@ -59,7 +59,7 @@ Item {
             width: parent.width - Theme.pagePad * 2
             height: 92
             index: "02"
-            kicker: "Deadlock Tracker"
+            kicker: "Deadlock Ledger"
             title: qsTr("Historial")
             subtitle: qsTr("Todas tus partidas guardadas, con filtros y búsqueda")
 

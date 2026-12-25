@@ -75,7 +75,7 @@ Item {
         width: parent.width - Theme.pagePad * 2
         height: 92
         index: "06"
-        kicker: "Deadlock Tracker"
+        kicker: "Deadlock Ledger"
         title: qsTr("Parches")
         subtitle: qsTr("Últimos 5 parches oficiales: quién sube y quién baja")
         DLButton {

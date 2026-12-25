@@ -52,7 +52,7 @@ Item {
     }
     readonly property var themeMoods: ({
         "grey-talon": qsTr("Verdigris y oro viejo"),
-        "rem": qsTr("Sueño lavanda y luz de vela"),
+        "rem": qsTr("Sueño lavanda"),
         "infernus": qsTr("Brasas y humo"),
         "haze": qsTr("Humo violeta"),
         "wraith": qsTr("Espectro dorado"),
@@ -62,10 +62,12 @@ Item {
         "dynamo": qsTr("Polvo de estrellas"),
         "ivy": qsTr("Jade y piedra"),
         "lady-geist": qsTr("Sangre y fantasma"),
-        "holliday": qsTr("Atardecer y pólvora"),
+        "holliday": qsTr("Sol y pólvora"),
         "abrams": qsTr("Piedra y bronce"),
         "bebop": qsTr("Acero y chispa"),
-        "calico": qsTr("Neón y estrellas")
+        "calico": qsTr("Neón y estrellas"),
+        "hidden-king": qsTr("Ámbar y oro viejo"),
+        "archmother": qsTr("Zafiro y niebla azul")
     })
     readonly property var themeCards: {
         var list = Theme.themeList()
@@ -75,6 +77,7 @@ Item {
             out.push({
                 id: t.id, name: t.name, mood: themeMoods[t.id] || "",
                 emblem: t.emblem, heroSource: Theme.assetRoot + "themes/heroes/" + t.hero + ".webp",
+                logo: t.logo ? Theme.assetRoot + t.logo : "",
                 bg0: t.bg0, panel: t.panel, accent: t.accent, gold: t.gold, text: t.text
             })
         }
@@ -89,7 +92,7 @@ Item {
         width: parent.width - Theme.pagePad * 2
         height: 92
         index: "06"
-        kicker: "Deadlock Tracker"
+        kicker: "Deadlock Ledger"
         title: qsTr("Ajustes")
         subtitle: qsTr("Cuenta, apariencia, datos y créditos")
     }
@@ -152,6 +155,7 @@ Item {
                             swAccent: modelData.accent
                             swGold: modelData.gold
                             swText: modelData.text
+                            logoSource: modelData.logo || ""
                             selected: App.theme === modelData.id
                             onPicked: (id) => App.setTheme(id)
                         }
@@ -453,6 +457,86 @@ Item {
                                 onActivated: function(index) { App.setLanguage(options[index].code) }
                             }
                         }
+                    }
+                }
+            }
+            }
+
+            // ============================================== fila 1b: sonido
+            DLEntrance {
+                width: parent.width
+                height: 148
+                order: 4
+            DLPanel {
+                width: parent.width
+                height: 148
+                title: qsTr("Sonido")
+                subtitle: qsTr("Efectos de la interfaz con los sonidos oficiales de Deadlock")
+                icon: "volume"
+
+                Row {
+                    width: parent.width
+                    height: 40
+                    spacing: 14
+
+                    DLSwitch {
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: !Audio.muted
+                        onToggled: (value) => Audio.setMuted(!value)
+                    }
+                    Column {
+                        width: 330
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+                        Text {
+                            text: Audio.muted ? qsTr("Sonidos silenciados") : qsTr("Sonidos activados")
+                            color: Theme.text
+                            font.family: Theme.fBody
+                            font.weight: Font.DemiBold
+                            font.pixelSize: 15
+                        }
+                        Text {
+                            width: parent.width
+                            text: qsTr("Se calla en segundo plano y durante una partida")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                        }
+                    }
+                    Item { width: 1; height: 1 }
+                    DLIcon {
+                        name: Audio.muted ? "volume-off" : "volume"
+                        size: 18
+                        tint: Audio.muted ? Theme.textMute : Theme.accent
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    DLSlider {
+                        width: 240
+                        anchors.verticalCenter: parent.verticalCenter
+                        enabled: !Audio.muted
+                        opacity: Audio.muted ? 0.4 : 1
+                        value: Audio.volume
+                        onMoved: (v) => Audio.setVolume(Math.round(v))
+                    }
+                    Text {
+                        width: 52
+                        horizontalAlignment: Text.AlignRight
+                        text: Audio.volume + "%"
+                        color: Theme.text
+                        font.family: Theme.fNum
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    DLButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        compact: true
+                        icon: "play"
+                        text: qsTr("Probar")
+                        enabled: !Audio.muted
+                        opacity: Audio.muted ? 0.45 : 1
+                        onClicked: Audio.preview()
                     }
                 }
             }

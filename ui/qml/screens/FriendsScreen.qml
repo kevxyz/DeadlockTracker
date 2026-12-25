@@ -19,7 +19,7 @@ Item {
         width: parent.width - Theme.pagePad * 2
         height: 92
         index: "05"
-        kicker: "Deadlock Tracker"
+        kicker: "Deadlock Ledger"
         title: qsTr("Amigos")
         subtitle: qsTr("Sigue a otros jugadores y compara vuestras partidas compartidas")
     }
@@ -370,7 +370,7 @@ Item {
                             spacing: 14
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 180
+                                width: parent.width - 284
                                 spacing: 2
                                 Text {
                                     text: App.maskName(modelData.name)
@@ -404,7 +404,8 @@ Item {
                                 color: Theme.textMute
                                 font.family: Theme.fBody
                                 font.pixelSize: 13
-                                width: 110
+                                width: 124
+                                elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignRight
                             }
                         }

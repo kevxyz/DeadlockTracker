@@ -59,7 +59,7 @@ Item {
         width: parent.width - Theme.pagePad * 2
         height: 92
         index: "01"
-        kicker: "Deadlock Tracker"
+        kicker: "Deadlock Ledger"
         title: qsTr("Resumen")
         subtitle: qsTr("Tu rendimiento en Deadlock, de un vistazo")
 
@@ -339,6 +339,8 @@ Item {
                                     font.family: Theme.fNum
                                     font.weight: Font.Bold
                                     font.pixelSize: 54
+                                    fontSizeMode: Text.HorizontalFit
+                                    minimumPixelSize: 30
                                     elide: Text.ElideRight
                                 }
                                 Text {

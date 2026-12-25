@@ -9,6 +9,7 @@ import "../components"
 Item {
     id: screen
     property int screenIndex: 3
+    property bool galleryOpen: false
     Component.onCompleted: Heroes.enter()
 
     readonly property var d: Heroes.data
@@ -24,13 +25,16 @@ Item {
         width: parent.width - Theme.pagePad * 2
         height: 92
         index: "04"
-        kicker: "Deadlock Tracker"
+        kicker: "Deadlock Ledger"
         title: qsTr("Héroes")
-        subtitle: screen.ready
-                  ? (screen.shown + " / " + screen.total + " " + qsTr("héroes") + "  ·  " + screen.total + " " + qsTr("con partidas") + "  ·  clic para ver la ficha")
-                  : qsTr("Todos los héroes que has jugado")
+        subtitle: screen.galleryOpen
+                  ? (Gallery.heroTotal + " " + qsTr("héroes") + "  ·  " + Gallery.itemTotal + " " + qsTr("objetos") + "  ·  " + qsTr("arte oficial de la API"))
+                  : (screen.ready
+                     ? (screen.shown + " / " + screen.total + " " + qsTr("héroes") + "  ·  " + qsTr("clic para ver la ficha"))
+                     : qsTr("Todos los héroes que has jugado"))
 
         DLTextField {
+            visible: !screen.galleryOpen
             width: 216
             height: 38
             icon: "search"
@@ -39,10 +43,17 @@ Item {
             onTextEdited: (value) => Heroes.setSearchText(value)
         }
         DLSelect {
+            visible: !screen.galleryOpen
             width: 160
             options: Heroes.minOptions
             currentIndex: Heroes.minIndex
             onActivated: (index) => Heroes.setMinIndex(index)
+        }
+        DLButton {
+            compact: true
+            icon: screen.galleryOpen ? "heroes" : "layers"
+            text: screen.galleryOpen ? qsTr("Mis héroes") : qsTr("Galería")
+            onClicked: screen.galleryOpen = !screen.galleryOpen
         }
     }
 
@@ -56,7 +67,7 @@ Item {
         anchors.leftMargin: Theme.pagePad
         anchors.rightMargin: Theme.pagePad
         anchors.bottomMargin: 16
-        visible: Heroes.state !== "ready"
+        visible: Heroes.state !== "ready" && !screen.galleryOpen
         state: Heroes.state
         message: Heroes.state === "empty" ? qsTr("No hay héroes con partidas guardadas.")
             : Heroes.state === "offline" ? qsTr("No se pudo consultar la base local. Revisa tu conexión.") : Heroes.errorText
@@ -66,7 +77,7 @@ Item {
     // ------------------------------------------------------------- pool de héroes
     DLPanel {
         id: poolPanel
-        visible: screen.ready && !Heroes.detailOpen
+        visible: screen.ready && !Heroes.detailOpen && !screen.galleryOpen
         anchors.top: header.bottom
         anchors.topMargin: 6
         anchors.left: parent.left
@@ -225,7 +236,7 @@ Item {
     // ------------------------------------------------------------- rejilla de carteles
     GridView {
         id: grid
-        visible: screen.ready && !Heroes.detailOpen
+        visible: screen.ready && !Heroes.detailOpen && !screen.galleryOpen
         anchors.top: poolPanel.visible ? poolPanel.bottom : header.bottom
         anchors.topMargin: 6
         anchors.left: parent.left
@@ -461,6 +472,8 @@ Item {
                     font.family: Theme.fNum
                     font.pixelSize: 14
                     font.letterSpacing: 0.3
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 10
                     elide: Text.ElideRight
                 }
                 Rectangle {
@@ -489,7 +502,11 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Heroes.openHero(cell.heroId)
+                    onEntered: Audio.play("hero_select")
+                    onClicked: {
+                        Audio.play("hero_select_play")
+                        Heroes.openHero(cell.heroId)
+                    }
                 }
                 }
             }
@@ -498,13 +515,308 @@ Item {
 
     // sin resultados con el filtro actual
     Column {
-        visible: screen.ready && screen.shown === 0 && !Heroes.detailOpen
+        visible: screen.ready && screen.shown === 0 && !Heroes.detailOpen && !screen.galleryOpen
         anchors.centerIn: parent
         spacing: 8
         DLIcon { name: "search"; size: 26; tint: Theme.textDim; anchors.horizontalCenter: parent.horizontalCenter }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: qsTr("Ningún héroe coincide con el filtro.")
+            color: Theme.textDim
+            font.family: Theme.fBody
+            font.pixelSize: Theme.fsBody
+        }
+    }
+
+    // ------------------------------------------------------------- galeria de heroes e items
+    Item {
+        id: galleryView
+        visible: screen.galleryOpen && !Heroes.detailOpen
+        anchors.top: header.bottom
+        anchors.topMargin: 8
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: Theme.pagePad
+        anchors.rightMargin: Theme.pagePad
+        anchors.bottomMargin: 12
+
+        Item {
+            id: galleryBar
+            width: parent.width
+            height: 38
+
+            Row {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 10
+                DLButton {
+                    compact: true
+                    kind: Gallery.tab === 0 ? "primary" : "ghost"
+                    icon: "heroes"
+                    text: qsTr("Héroes") + " · " + Gallery.heroTotal
+                    onClicked: Gallery.setTab(0)
+                }
+                DLButton {
+                    compact: true
+                    kind: Gallery.tab === 1 ? "primary" : "ghost"
+                    icon: "diamond"
+                    text: qsTr("Ítems") + " · " + Gallery.itemTotal
+                    onClicked: Gallery.setTab(1)
+                }
+            }
+            DLTextField {
+                width: 240
+                height: 36
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                icon: "search"
+                placeholder: Gallery.tab === 0 ? qsTr("Buscar héroe…") : qsTr("Buscar objeto…")
+                text: Gallery.searchText
+                onTextEdited: (value) => Gallery.setSearchText(value)
+            }
+        }
+
+        // ---- heroes oficiales: tarjeta con retrato y nombre
+        GridView {
+            id: heroGallery
+            visible: Gallery.tab === 0
+            anchors.top: galleryBar.bottom
+            anchors.topMargin: 8
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            clip: true
+            reuseItems: true
+            cacheBuffer: 700
+            boundsBehavior: Flickable.StopAtBounds
+            model: Gallery.heroes
+            readonly property int cols: Math.max(3, Math.floor(width / 212))
+            cellWidth: width / cols
+            cellHeight: 282
+            ScrollBar.vertical: ScrollBar {
+                policy: ScrollBar.AsNeeded
+                contentItem: Rectangle { implicitWidth: 6; color: Theme.alpha(Theme.accent, 0.55) }
+                background: Item { implicitWidth: 6 }
+            }
+            delegate: Item {
+                id: heroCell
+                required property string name
+                required property string card
+                required property string small
+                required property color color
+                width: heroGallery.cellWidth
+                height: heroGallery.cellHeight
+                readonly property bool hovered: heroMouse.containsMouse
+
+                Item {
+                    anchors.fill: parent
+                    anchors.margins: 7
+                    Rectangle {
+                        anchors.fill: parent
+                        color: Theme.panelDeep
+                        border.width: 1
+                        border.color: heroCell.hovered ? Theme.alpha(heroCell.color, 0.9) : Theme.alpha(Theme.text, 0.08)
+                        clip: true
+                        Behavior on border.color {
+                            enabled: Theme.motion
+                            ColorAnimation { duration: Theme.durFast }
+                        }
+                        // tarjeta oficial (280x380); si el heroe solo trae icono de 128 px,
+                        // se muestra centrado sin ampliarlo (sin pixelado)
+                        Image {
+                            visible: heroCell.card !== ""
+                            anchors.fill: parent
+                            source: heroCell.card
+                            sourceSize.width: 300
+                            sourceSize.height: 400
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: true
+                            smooth: true
+                            opacity: heroCell.hovered ? 1.0 : 0.86
+                            scale: heroCell.hovered ? 1.045 : 1.0
+                            Behavior on opacity {
+                                enabled: Theme.motion
+                                NumberAnimation { duration: Theme.durBase; easing.type: Easing.OutCubic }
+                            }
+                            Behavior on scale {
+                                enabled: Theme.motion
+                                NumberAnimation { duration: Theme.durBase; easing.type: Easing.OutCubic }
+                            }
+                        }
+                        Rectangle {
+                            visible: heroCell.card === ""
+                            anchors.fill: parent
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: Theme.mix(Theme.panel, heroCell.color, 0.22) }
+                                GradientStop { position: 1.0; color: Theme.panelDeep }
+                            }
+                        }
+                        Image {
+                            visible: heroCell.card === ""
+                            anchors.centerIn: parent
+                            anchors.verticalCenterOffset: -18
+                            width: 108
+                            height: 108
+                            source: heroCell.small
+                            sourceSize.width: 128
+                            sourceSize.height: 128
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            cache: true
+                            smooth: true
+                            scale: heroCell.hovered ? 1.05 : 1.0
+                            Behavior on scale {
+                                enabled: Theme.motion
+                                NumberAnimation { duration: Theme.durBase; easing.type: Easing.OutCubic }
+                            }
+                        }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            height: 84
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: "transparent" }
+                                GradientStop { position: 1.0; color: Theme.alpha(Theme.bg0, 0.94) }
+                            }
+                        }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.bottom: parent.bottom
+                            width: parent.width * (heroCell.hovered ? 1 : 0.42)
+                            height: 2
+                            color: heroCell.color
+                            Behavior on width {
+                                enabled: Theme.motion
+                                NumberAnimation { duration: Theme.durBase; easing.type: Easing.OutCubic }
+                            }
+                        }
+                    }
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 10
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 10
+                        height: 26
+                        text: heroCell.name.toUpperCase()
+                        color: heroCell.hovered ? Theme.highlight : Theme.text
+                        font.family: Theme.fDisplay
+                        font.pixelSize: 17
+                        font.letterSpacing: 1.2
+                        elide: Text.ElideRight
+                        verticalAlignment: Text.AlignBottom
+                    }
+                }
+                MouseArea {
+                    id: heroMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: Audio.play("hover_card")
+                    onClicked: Audio.play("click_press")
+                }
+            }
+        }
+
+        // ---- items oficiales: icono grande (>= 56 px) y nombre
+        GridView {
+            id: itemGallery
+            visible: Gallery.tab === 1
+            anchors.top: galleryBar.bottom
+            anchors.topMargin: 8
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            clip: true
+            reuseItems: true
+            cacheBuffer: 700
+            boundsBehavior: Flickable.StopAtBounds
+            model: Gallery.items
+            readonly property int cols: Math.max(4, Math.floor(width / 146))
+            cellWidth: width / cols
+            cellHeight: 152
+            ScrollBar.vertical: ScrollBar {
+                policy: ScrollBar.AsNeeded
+                contentItem: Rectangle { implicitWidth: 6; color: Theme.alpha(Theme.accent, 0.55) }
+                background: Item { implicitWidth: 6 }
+            }
+            delegate: Item {
+                id: itemCell
+                required property string name
+                required property string icon
+                width: itemGallery.cellWidth
+                height: itemGallery.cellHeight
+                readonly property bool hovered: itemMouse.containsMouse
+
+                Column {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    spacing: 6
+                    Item {
+                        width: 78
+                        height: 78
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 10
+                            color: Theme.panelDeep
+                            border.width: 1
+                            border.color: itemCell.hovered ? Theme.alpha(Theme.accent, 0.85) : Theme.alpha(Theme.text, 0.10)
+                            Behavior on border.color {
+                                enabled: Theme.motion
+                                ColorAnimation { duration: Theme.durFast }
+                            }
+                        }
+                        Image {
+                            anchors.fill: parent
+                            anchors.margins: 5
+                            source: itemCell.icon
+                            sourceSize.width: 128
+                            sourceSize.height: 128
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            cache: true
+                            smooth: true
+                            scale: itemCell.hovered ? 1.06 : 1.0
+                            Behavior on scale {
+                                enabled: Theme.motion
+                                NumberAnimation { duration: Theme.durBase; easing.type: Easing.OutCubic }
+                            }
+                        }
+                    }
+                    Text {
+                        width: parent.width
+                        height: 34
+                        horizontalAlignment: Text.AlignHCenter
+                        text: itemCell.name
+                        color: itemCell.hovered ? Theme.highlight : Theme.text
+                        font.family: Theme.fBody
+                        font.pixelSize: 12
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                    }
+                }
+                MouseArea {
+                    id: itemMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: Audio.play("hover_card")
+                    onClicked: Audio.play("click_press")
+                }
+            }
+        }
+
+        // sin resultados en la galeria
+        Text {
+            visible: (Gallery.tab === 0 && Gallery.heroes.length === 0) || (Gallery.tab === 1 && Gallery.items.length === 0)
+            anchors.centerIn: parent
+            text: qsTr("Ningún resultado en la galería.")
             color: Theme.textDim
             font.family: Theme.fBody
             font.pixelSize: Theme.fsBody
@@ -542,7 +854,10 @@ Item {
                 compact: true
                 icon: "chevron-left"
                 text: qsTr("Volver a héroes")
-                onClicked: Heroes.closeHero()
+                onClicked: {
+                    Audio.play("back")
+                    Heroes.closeHero()
+                }
             }
             DLButton {
                 anchors.left: backHeroBtn.right
