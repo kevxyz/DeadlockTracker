@@ -3,7 +3,7 @@
 ; Compilar: "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" DeadlockTracker.iss
 
 #define MyAppName "Deadlock Tracker"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.1.0"
 #define MyAppExeName "Deadlock Tracker.exe"
 #define MyAppDist "dist\Deadlock Tracker"
 

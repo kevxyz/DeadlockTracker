@@ -95,7 +95,7 @@ Primero genera el `.exe` con el paso anterior. Luego instala Inno Setup 6 y comp
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" DeadlockTracker.iss
 ```
 
-El resultado queda en `dist\installer\DeadlockTracker-Setup-2.0.0.exe`. El instalador copia
+El resultado queda en `dist\installer\DeadlockTracker-Setup-2.1.0.exe`. El instalador copia
 la app, crea un acceso directo en el Escritorio (opcional) y en el Menú Inicio, y deja un
 desinstalador. Se instala para tu usuario, sin pedir permisos de administrador. Si cambias
 la versión en `services/__init__.py`, actualiza también `MyAppVersion` en el `.iss`.
