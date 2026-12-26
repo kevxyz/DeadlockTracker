@@ -66,7 +66,7 @@ Window {
     }
     function applyThemeNow() {
         if (App.theme === "custom" && App.customTheme && App.customTheme.colors)
-            Theme.applyCustomTheme(App.customTheme.colors)
+            Theme.applyCustomTheme(App.customTheme)
         else
             Theme.applyTheme(App.theme)
     }

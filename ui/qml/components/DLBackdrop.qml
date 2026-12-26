@@ -27,6 +27,24 @@ Item {
         }
     }
 
+    // imagen de fondo propia del tema personalizado (cubre toda la ventana)
+    Image {
+        id: customBg
+        anchors.fill: parent
+        source: Theme.customBackground
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: true
+        smooth: true
+        visible: source !== "" && status === Image.Ready
+        opacity: 0.5
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: customBg.visible
+        color: Theme.alpha(Theme.bg0, 0.34)
+    }
+
     // resplandor principal (arriba a la derecha)
     Shape {
         id: glowTop
@@ -118,7 +136,7 @@ Item {
         asynchronous: true
         cache: true
         smooth: true
-        visible: source !== "" && status === Image.Ready
+        visible: Theme.customBackground === "" && source !== "" && status === Image.Ready
         opacity: Theme.effects ? 0.42 + 0.05 * root.ambient : 0.22
         property real floatY: 0
         transform: Translate { y: heroArt.floatY }

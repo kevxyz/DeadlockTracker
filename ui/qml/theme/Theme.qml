@@ -13,6 +13,8 @@ QtObject {
     property string heroKey: "grey-talon"
     property string themeLogo: ""
     property var iconOverrides: ({})
+    property string customBackground: ""
+    property var customIcons: ({})
 
     // --- tinta y piedra (del mas oscuro al mas elevado)
     property color bg0: "#060909"
@@ -148,6 +150,21 @@ QtObject {
         return iconOverrides[name] || name
     }
 
+    // URL local a partir de una ruta de archivo (Windows o POSIX)
+    function fileUrl(path) {
+        var s = String(path || "").replace(/\\/g, "/")
+        if (s === "") return ""
+        if (s.indexOf("file:") === 0) return s
+        if (s.charAt(0) !== "/") s = "/" + s
+        return "file://" + encodeURI(s).replace(/#/g, "%23").replace(/\?/g, "%3F")
+    }
+
+    // Imagen propia elegida para un icono del tema personalizado
+    function customIconUrl(name) {
+        var p = customIcons && customIcons[name] ? String(customIcons[name]) : ""
+        return p !== "" ? fileUrl(p) : ""
+    }
+
     // Aplica la paleta de un tema del catalogo; un id desconocido cae al tema base.
     function applyTheme(id) {
         var t = Themes.byId(id)
@@ -157,6 +174,8 @@ QtObject {
         heroKey = t.hero
         themeLogo = t.logo || ""
         iconOverrides = t.icons || ({})
+        customBackground = ""
+        customIcons = ({})
         bg0 = t.bg0
         bg1 = t.bg1
         bg2 = t.bg2
@@ -176,15 +195,18 @@ QtObject {
         textMute = t.textMute
     }
 
-    // Aplica una paleta personalizada importada desde Ajustes (App.customTheme.colors).
-    function applyCustomTheme(colors) {
-        if (!colors) return
+    // Aplica una paleta personalizada importada o editada en Ajustes.
+    function applyCustomTheme(theme) {
+        if (!theme) return
+        var colors = theme.colors || theme
         themeId = "custom"
         emblem = "diamond"
         effect = "embers"
         heroKey = "grey-talon"
         themeLogo = ""
         iconOverrides = ({})
+        customBackground = theme.background ? fileUrl(theme.background) : ""
+        customIcons = theme.icons && typeof theme.icons === "object" ? theme.icons : ({})
         bg0 = colors.bg0 || "#060909"
         bg1 = colors.bg1 || "#0A1011"
         bg2 = colors.bg2 || "#0F1819"

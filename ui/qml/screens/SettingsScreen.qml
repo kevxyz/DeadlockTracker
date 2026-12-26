@@ -35,6 +35,75 @@ Item {
         nameFilters: ["Temas (*.json)"]
         onAccepted: Settings.exportCustomTheme(screen.localPath(selectedFile))
     }
+    FileDialog {
+        id: bgThemeDialog
+        title: qsTr("Elegir imagen de fondo")
+        nameFilters: ["Imágenes (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"]
+        onAccepted: App.setCustomThemeBackground(screen.localPath(selectedFile))
+    }
+    FileDialog {
+        id: iconThemeDialog
+        title: qsTr("Elegir imagen de icono")
+        property string iconKey: ""
+        nameFilters: ["Imágenes (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"]
+        onAccepted: App.setCustomThemeIcon(iconKey, screen.localPath(selectedFile))
+    }
+    ColorDialog {
+        id: colorDialog
+        title: qsTr("Elegir color")
+        property string colorKey: "accent"
+        selectedColor: "#000000"
+        onAccepted: App.setCustomThemeColor(colorDialog.colorKey, selectedColor.toString())
+    }
+    Timer {
+        id: themeNameTimer
+        interval: 450
+        repeat: false
+        onTriggered: App.setCustomThemeName(themeNameField.text)
+    }
+
+    readonly property var colorSlots: [
+        { key: "bg0", label: qsTr("Fondo 0") },
+        { key: "bg1", label: qsTr("Fondo 1") },
+        { key: "bg2", label: qsTr("Fondo 2") },
+        { key: "bg3", label: qsTr("Fondo 3") },
+        { key: "bgHover", label: qsTr("Fondo hover") },
+        { key: "panel", label: qsTr("Panel") },
+        { key: "panelDeep", label: qsTr("Panel profundo") },
+        { key: "accent", label: qsTr("Acento") },
+        { key: "accentDeep", label: qsTr("Acento profundo") },
+        { key: "accentSoft", label: qsTr("Acento suave") },
+        { key: "gold", label: qsTr("Oro") },
+        { key: "highlight", label: qsTr("Brillo") },
+        { key: "brass", label: qsTr("Latón") },
+        { key: "brassDim", label: qsTr("Latón oscuro") },
+        { key: "text", label: qsTr("Texto") },
+        { key: "textDim", label: qsTr("Texto tenue") },
+        { key: "textMute", label: qsTr("Texto apagado") }
+    ]
+    readonly property var iconSlots: [
+        { key: "dashboard", label: qsTr("Resumen") },
+        { key: "history", label: qsTr("Historial") },
+        { key: "heroes", label: qsTr("Héroes") },
+        { key: "trends", label: qsTr("Tendencias") },
+        { key: "users", label: qsTr("Amigos") },
+        { key: "patches", label: qsTr("Parches") },
+        { key: "settings", label: qsTr("Ajustes") },
+        { key: "search", label: qsTr("Buscar") },
+        { key: "trophy", label: qsTr("Trofeo") },
+        { key: "soul", label: qsTr("Almas") },
+        { key: "weapon", label: qsTr("Arma") },
+        { key: "volume", label: qsTr("Volumen") }
+    ]
+
+    function themeColor(key) {
+        var colors = App.customTheme && App.customTheme.colors ? App.customTheme.colors : ({})
+        return colors[key] || "#000000"
+    }
+    function hasCustomIcon(key) {
+        var icons = App.customTheme && App.customTheme.icons ? App.customTheme.icons : ({})
+        return !!icons[key]
+    }
 
     readonly property var intervalOptions: [
         { label: "1 min", value: 60 },
@@ -162,6 +231,303 @@ Item {
                     }
                 }
             }
+            }
+
+            // ============================================== fila 0b: editor de tema
+            DLEntrance {
+                width: parent.width
+                height: 720
+                order: 1
+                DLPanel {
+                    id: editorPanel
+                    width: parent.width
+                    height: 720
+                    title: qsTr("Editor de tema")
+                    subtitle: qsTr("Colores, imagen de fondo e iconos con vista previa en vivo")
+                    icon: "palette"
+
+                    Column {
+                        id: editorCol
+                        width: parent.width
+                        spacing: 10
+
+                        Row {
+                            width: parent.width
+                            height: 40
+                            spacing: 10
+                            DLTextField {
+                                id: themeNameField
+                                width: 270
+                                anchors.verticalCenter: parent.verticalCenter
+                                placeholder: qsTr("Nombre del tema")
+                                text: App.customTheme.name
+                                onTextEdited: themeNameTimer.restart()
+                                onAccepted: App.setCustomThemeName(themeNameField.text)
+                            }
+                            DLButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                icon: "restore"
+                                text: qsTr("Restablecer")
+                                onClicked: App.resetCustomTheme()
+                            }
+                            DLButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                icon: "download"
+                                text: qsTr("Importar tema")
+                                onClicked: importThemeDialog.open()
+                            }
+                            DLButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                icon: "folder"
+                                text: qsTr("Exportar tema")
+                                onClicked: exportThemeDialog.open()
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: qsTr("Haz clic en un color para abrirlo en el selector. Los cambios se guardan y se aplican al instante.")
+                            color: Theme.textDim
+                            font.family: Theme.fBody
+                            font.pixelSize: 13
+                        }
+
+                        Grid {
+                            id: colorGrid
+                            width: parent.width
+                            columns: 4
+                            spacing: 10
+
+                            Repeater {
+                                model: screen.colorSlots
+                                Item {
+                                    width: Math.floor((colorGrid.width - colorGrid.spacing * (colorGrid.columns - 1)) / colorGrid.columns)
+                                    height: 44
+                                    Row {
+                                        anchors.fill: parent
+                                        spacing: 10
+                                        Item {
+                                            width: 30
+                                            height: 30
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                radius: 6
+                                                color: screen.themeColor(modelData.key)
+                                                border.width: 1
+                                                border.color: Theme.alpha(Theme.highlight, 0.4)
+                                            }
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: {
+                                                    colorDialog.colorKey = modelData.key
+                                                    colorDialog.selectedColor = screen.themeColor(modelData.key)
+                                                    colorDialog.open()
+                                                }
+                                            }
+                                        }
+                                        Column {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: parent.width - 40
+                                            spacing: 0
+                                            Text {
+                                                width: parent.width
+                                                text: modelData.label
+                                                color: Theme.text
+                                                font.family: Theme.fBody
+                                                font.pixelSize: 13
+                                                elide: Text.ElideRight
+                                            }
+                                            Text {
+                                                width: parent.width
+                                                text: screen.themeColor(modelData.key)
+                                                color: Theme.textDim
+                                                font.family: Theme.fNum
+                                                font.pixelSize: 12
+                                                elide: Text.ElideRight
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theme.alpha(Theme.text, 0.08)
+                        }
+
+                        Row {
+                            width: parent.width
+                            height: 56
+                            spacing: 12
+
+                            Item {
+                                width: 84
+                                height: 48
+                                anchors.verticalCenter: parent.verticalCenter
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: Theme.radiusSm
+                                    color: Theme.panelDeep
+                                    border.width: 1
+                                    border.color: Theme.alpha(Theme.text, 0.18)
+                                    clip: true
+                                    Image {
+                                        anchors.fill: parent
+                                        anchors.margins: 2
+                                        source: App.customTheme.background !== "" ? Theme.fileUrl(App.customTheme.background) : ""
+                                        fillMode: Image.PreserveAspectCrop
+                                        asynchronous: true
+                                        cache: false
+                                        visible: status === Image.Ready
+                                    }
+                                    DLIcon {
+                                        anchors.centerIn: parent
+                                        visible: App.customTheme.background === ""
+                                        name: "diamond"
+                                        size: 18
+                                        tint: Theme.textMute
+                                    }
+                                }
+                            }
+                            Column {
+                                width: parent.width - 84 - 12 - 130 - 96 - 36
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Text {
+                                    width: parent.width
+                                    text: qsTr("Imagen de fondo")
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 15
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: App.customTheme.background !== "" ? App.customTheme.background : qsTr("Sin imagen: se usa el fondo y el retrato del tema")
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideMiddle
+                                }
+                            }
+                            DLButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                icon: "palette"
+                                text: qsTr("Elegir imagen")
+                                onClicked: bgThemeDialog.open()
+                            }
+                            DLButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                icon: "trash"
+                                text: qsTr("Quitar")
+                                enabled: App.customTheme.background !== ""
+                                onClicked: App.setCustomThemeBackground("")
+                            }
+                        }
+
+                        Column {
+                            width: parent.width
+                            spacing: 2
+                            Text {
+                                text: qsTr("Imágenes para los iconos")
+                                color: Theme.text
+                                font.family: Theme.fBody
+                                font.weight: Font.DemiBold
+                                font.pixelSize: 15
+                            }
+                            Text {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: qsTr("Reemplaza el icono que quieras por una imagen propia. Sin imagen se usa el icono original.")
+                                color: Theme.textDim
+                                font.family: Theme.fBody
+                                font.pixelSize: 13
+                            }
+                        }
+
+                        Grid {
+                            id: iconGrid
+                            width: parent.width
+                            columns: 4
+                            spacing: 8
+                            Repeater {
+                                model: screen.iconSlots
+                                Rectangle {
+                                    id: iconTile
+                                    readonly property real labelW: Math.max(30, width - 168)
+                                    width: Math.floor((iconGrid.width - iconGrid.spacing * (iconGrid.columns - 1)) / iconGrid.columns)
+                                    height: 40
+                                    radius: Theme.radiusSm
+                                    color: Theme.alpha(Theme.panelDeep, 0.7)
+                                    border.width: 1
+                                    border.color: Theme.alpha(Theme.text, 0.12)
+                                    Row {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 8
+                                        anchors.rightMargin: 8
+                                        spacing: 6
+                                        DLIcon {
+                                            name: modelData.key
+                                            size: 20
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+                                        Text {
+                                            width: iconTile.labelW
+                                            text: modelData.label
+                                            color: Theme.text
+                                            font.family: Theme.fBody
+                                            font.pixelSize: 13
+                                            elide: Text.ElideRight
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+                                        DLButton {
+                                            width: 94
+                                            compact: true
+                                            icon: "palette"
+                                            text: qsTr("Elegir")
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            onClicked: {
+                                                iconThemeDialog.iconKey = modelData.key
+                                                iconThemeDialog.open()
+                                            }
+                                        }
+                                        Item {
+                                            width: 20
+                                            height: 20
+                                            visible: screen.hasCustomIcon(modelData.key)
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            DLIcon {
+                                                anchors.centerIn: parent
+                                                name: "close"
+                                                size: 11
+                                                tint: clearIconMouse.containsMouse ? Theme.highlight : Theme.textDim
+                                            }
+                                            MouseArea {
+                                                id: clearIconMouse
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: App.setCustomThemeIcon(modelData.key, "")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             // ============================================== fila 1: cuenta + apariencia

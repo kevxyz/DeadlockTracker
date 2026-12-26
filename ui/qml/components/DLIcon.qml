@@ -17,11 +17,11 @@ Image {
         return h(root.tint.r) + h(root.tint.g) + h(root.tint.b)
     }
 
-    source: name !== "" ? "image://dlicons/" + Theme.iconFor(name) + "/" + tintHex : ""
+    source: name !== "" ? (Theme.customIconUrl(name) !== "" ? Theme.customIconUrl(name) : "image://dlicons/" + Theme.iconFor(name) + "/" + tintHex) : ""
     width: size
     height: size
     fillMode: Image.PreserveAspectFit
     smooth: true
-    cache: true
+    cache: Theme.customIconUrl(name) === ""
     asynchronous: false
 }
