@@ -15,6 +15,9 @@ COLOR_KEYS = (
 REQUIRED = ("bg0", "bg1", "bg2", "bg3", "panel", "panelDeep", "accent", "accentDeep",
             "accentSoft", "gold", "highlight", "brass", "brassDim", "text", "textDim", "textMute")
 _HEX = re.compile(r"^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+_ICON_NAME = re.compile(r"^[a-z0-9-]{1,40}$")
+_MAX_IMAGE_PATH = 1024
+_MAX_ICONS = 64
 
 DEFAULT_COLORS = {
     "bg0": "#060909", "bg1": "#0A1011", "bg2": "#0F1819", "bg3": "#162426",
@@ -30,7 +33,21 @@ def theme_path() -> Path:
 
 
 def default_theme() -> dict:
-    return {"id": "custom", "name": "Custom", "colors": dict(DEFAULT_COLORS)}
+    return {
+        "id": "custom", "name": "Custom", "colors": dict(DEFAULT_COLORS),
+        "background": "", "icons": {},
+    }
+
+
+def _clean_image_path(value: object) -> str:
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("invalid image path")
+    text = value.strip()
+    if len(text) > _MAX_IMAGE_PATH:
+        raise ValueError("image path too long")
+    return text
 
 
 def validate_theme(data: dict) -> dict:
@@ -50,7 +67,22 @@ def validate_theme(data: dict) -> dict:
             raise ValueError(f"invalid color for {key}: {value!r}")
         colors[key] = text
     name = " ".join(str(data.get("name") or "Custom").split())[:32] or "Custom"
-    return {"id": "custom", "name": name, "colors": colors}
+    background = _clean_image_path(data.get("background"))
+    icons_in = data.get("icons")
+    icons: dict[str, str] = {}
+    if icons_in is not None:
+        if not isinstance(icons_in, dict):
+            raise ValueError("invalid icons payload")
+        if len(icons_in) > _MAX_ICONS:
+            raise ValueError("too many icons")
+        for key, value in icons_in.items():
+            icon = str(key or "").strip().lower()
+            if not _ICON_NAME.match(icon):
+                raise ValueError(f"invalid icon name: {key!r}")
+            path = _clean_image_path(value)
+            if path:
+                icons[icon] = path
+    return {"id": "custom", "name": name, "colors": colors, "background": background, "icons": icons}
 
 
 def load_custom_theme(path: str | Path | None = None) -> dict:

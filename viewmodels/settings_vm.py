@@ -276,6 +276,26 @@ class SettingsVM(QObject):
     def exportCustomTheme(self, path: str) -> None:
         self._app.exportCustomTheme(path)
 
+    @Slot(str, str)
+    def setCustomThemeColor(self, key: str, value: str) -> None:
+        self._app.setCustomThemeColor(key, value)
+
+    @Slot(str)
+    def setCustomThemeName(self, name: str) -> None:
+        self._app.setCustomThemeName(name)
+
+    @Slot(str)
+    def setCustomThemeBackground(self, path: str) -> None:
+        self._app.setCustomThemeBackground(path)
+
+    @Slot(str, str)
+    def setCustomThemeIcon(self, name: str, path: str) -> None:
+        self._app.setCustomThemeIcon(name, path)
+
+    @Slot()
+    def resetCustomTheme(self) -> None:
+        self._app.resetCustomTheme()
+
     # ------------------------------------------------------------------ internos
     def _export(self, kind: str) -> None:
         player = self._app.player

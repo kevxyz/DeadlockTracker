@@ -443,7 +443,7 @@ class AppVM(QObject):
 
     @Property("QVariantMap", notify=themeChanged)
     def customTheme(self) -> dict:
-        return self._custom_theme
+        return self._custom_theme or custom_theme.default_theme()
 
     @Slot(str, result=str)
     def maskName(self, name: str) -> str:
@@ -793,19 +793,104 @@ class AppVM(QObject):
     def toggleMiniMode(self) -> None:
         self.setMiniMode(not self._mini)
 
+    @staticmethod
+    def _local_path(path: str) -> str:
+        text = str(path or "").strip()
+        if text.lower().startswith("file:"):
+            local = QUrl(text).toLocalFile()
+            if local:
+                return str(Path(local))
+        return text
+
+    def _apply_custom_theme(self, data: dict, play: bool = False) -> dict:
+        """Valida, guarda y aplica el tema personalizado como tema activo."""
+        saved = custom_theme.save_custom_theme(data)
+        self._custom_theme = saved
+        self._theme = "custom"
+        self._settings.set("theme", "custom")
+        self._sync_settings()
+        self.themeChanged.emit()
+        if play:
+            self._audio.play("swoop_theme")
+        return saved
+
+    def _custom_base(self) -> dict:
+        base = dict(self._custom_theme or custom_theme.default_theme())
+        base["colors"] = dict(base.get("colors") or custom_theme.DEFAULT_COLORS)
+        base["icons"] = dict(base.get("icons") or {})
+        return base
+
+    @Slot(str, str, result=bool)
+    def setCustomThemeColor(self, key: str, value: str) -> bool:
+        """Cambia un color de la paleta personalizada y lo aplica en vivo."""
+        key = str(key or "").strip()
+        if key not in custom_theme.COLOR_KEYS:
+            return False
+        base = self._custom_base()
+        base["colors"][key] = str(value or "").strip()
+        try:
+            self._apply_custom_theme(base)
+        except ValueError:
+            return False
+        return True
+
+    @Slot(str, result=bool)
+    def setCustomThemeName(self, name: str) -> bool:
+        base = self._custom_base()
+        base["name"] = str(name or "")
+        try:
+            self._apply_custom_theme(base)
+        except ValueError:
+            return False
+        return True
+
+    @Slot(str, result=bool)
+    def setCustomThemeBackground(self, path: str) -> bool:
+        """Elige la imagen de fondo del tema personalizado (vacío la quita)."""
+        base = self._custom_base()
+        base["background"] = self._local_path(path)
+        try:
+            self._apply_custom_theme(base)
+        except ValueError:
+            return False
+        return True
+
+    @Slot(str, str, result=bool)
+    def setCustomThemeIcon(self, name: str, path: str) -> bool:
+        """Reemplaza un icono por una imagen propia (vacío lo devuelve al de fábrica)."""
+        key = str(name or "").strip().lower()
+        base = self._custom_base()
+        icons = base["icons"]
+        local = self._local_path(path)
+        if local:
+            icons[key] = local
+        else:
+            icons.pop(key, None)
+        try:
+            self._apply_custom_theme(base)
+        except ValueError:
+            return False
+        return True
+
+    @Slot(result=bool)
+    def resetCustomTheme(self) -> bool:
+        """Devuelve la paleta, el fondo y los iconos personalizados a su valor base."""
+        try:
+            self._apply_custom_theme(custom_theme.default_theme(), play=True)
+        except ValueError:
+            return False
+        self.toastRequested.emit(tr("Tema personalizado restablecido.", "Custom theme reset."), "ok")
+        return True
+
     @Slot(str, result=bool)
     def importCustomTheme(self, path: str) -> bool:
         """Valida y guarda un tema JSON; lo aplica como tema activo."""
         try:
             theme = custom_theme.import_theme(path)
-            self._custom_theme = custom_theme.save_custom_theme(theme)
+            self._apply_custom_theme(theme)
         except ValueError as err:
             self.toastRequested.emit(tr(f"Tema no válido: {err}", f"Invalid theme: {err}"), "error")
             return False
-        self._theme = "custom"
-        self._settings.set("theme", "custom")
-        self._sync_settings()
-        self.themeChanged.emit()
         self._audio.play("swoop_theme")
         self.toastRequested.emit(tr("Tema personalizado importado.", "Custom theme imported."), "ok")
         return True
