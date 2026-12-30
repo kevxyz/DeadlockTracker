@@ -13,13 +13,15 @@ from typing import Any
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtCore import QLibraryInfo, QLocale, QTimer, QTranslator, QUrl
 from PySide6.QtGui import QFontDatabase, QGuiApplication, QIcon
-from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterSingletonInstance
+from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent, qmlRegisterSingletonInstance
 from PySide6.QtWidgets import QApplication
 
 import deadlock_tracker  # noqa: F401  (nucleo compartido con CLI y dashboard)
 from services import cache, diagnostics
 from services.logging_setup import setup_logging
+from services.hotkey import GlobalHotkey
 from services.paths import APP_DIR, ASSETS_DIR, QML_DIR, RES_DIR
+from services.screen_reader import exclude_from_capture
 from services.settings import AppSettings
 from services.tray import TrayController
 from ui.icons import DLAvatarProvider, DLIconProvider
@@ -364,6 +366,29 @@ def main(argv: list[str] | None = None) -> int:
     root = engine.rootObjects()[0]
     log.info("ventana creada; primera carga en %.0f ms", (time.perf_counter() - start_time) * 1000.0)
 
+    # Overlay externo: ventana aparte, sin foco y con clics atravesados. Nunca se
+    # crea en smoke/benchmark/capturas para no ensuciar esas pruebas.
+    overlay_window = None
+    if not smoke and not app_vm.benchmarkMode and not capture_dir:
+        overlay_component = QQmlComponent(engine, QUrl.fromLocalFile(str(QML_DIR / "OverlayWindow.qml")))
+        if overlay_component.isReady():
+            overlay_window = overlay_component.create()
+            if overlay_window is None:
+                log.warning("no se pudo crear el overlay: %s", overlay_component.errorString())
+            else:
+                # El overlay queda fuera de la captura de pantalla: puede estar
+                # encima del HUD sin tapar los retratos que lee la app.
+                def _exclude_overlay(*_args: Any) -> None:
+                    try:
+                        if overlay_window.isVisible():
+                            exclude_from_capture(overlay_window.winId())
+                    except Exception as err:  # noqa: BLE001
+                        log.info("no se pudo excluir el overlay de la captura: %s", err)
+
+                overlay_window.visibleChanged.connect(_exclude_overlay)
+        else:
+            log.warning("OverlayWindow.qml no compila: %s", overlay_component.errorString())
+
     first_frame: dict[str, float] = {}
 
     def on_first_frame() -> None:
@@ -373,6 +398,7 @@ def main(argv: list[str] | None = None) -> int:
     root.frameSwapped.connect(on_first_frame)
 
     tray: TrayController | None = None
+    hotkey: GlobalHotkey | None = None
     if not smoke and not app_vm.benchmarkMode and not capture_dir:
         def quit_from_tray() -> None:
             root.setProperty("forceQuit", True)
@@ -381,6 +407,13 @@ def main(argv: list[str] | None = None) -> int:
 
         tray = TrayController(qt_app, root, app_vm, on_quit=quit_from_tray)
         app_vm.startBackground()
+        # F8 global: muestra u oculta el overlay mientras la app esta abierta.
+        hotkey = GlobalHotkey(qt_app)
+        if hotkey.install(root.winId()):
+            hotkey.activated.connect(app_vm.toggleOverlayHidden)
+            tray.set_overlay_shortcut(hotkey.registered)
+        else:
+            hotkey = None
 
     if smoke:
         def finish_smoke() -> None:
@@ -393,6 +426,8 @@ def main(argv: list[str] | None = None) -> int:
         _run_capture(qt_app, root, app_vm, dashboard_vm, capture_dir)
 
     code = qt_app.exec()
+    if hotkey is not None:
+        hotkey.dispose()
     if tray is not None:
         tray.dispose()
     app_vm.shutdown()

@@ -33,6 +33,9 @@ class TrayController:
         self._on_quit = on_quit
         self._tray: QSystemTrayIcon | None = None
         self._menu: QMenu | None = None
+        self._overlay_action: Any = None
+        self._show_overlay_action: Any = None
+        self._overlay_shortcut = True
         try:
             if QSystemTrayIcon.isSystemTrayAvailable() and QSystemTrayIcon.supportsMessages():
                 self._build()
@@ -60,6 +63,19 @@ class TrayController:
         show_action.triggered.connect(self.show_window)
         sync_action = menu.addAction(tr("Sincronizar ahora", "Sync now"))
         sync_action.triggered.connect(self._vm.syncNow)
+        if hasattr(self._vm, "overlayEnabled") and hasattr(self._vm, "setOverlayEnabled"):
+            overlay_action = menu.addAction(tr("Overlay en vivo", "Live overlay"))
+            overlay_action.setCheckable(True)
+            overlay_action.setChecked(bool(self._vm.overlayEnabled))
+            overlay_action.toggled.connect(self._vm.setOverlayEnabled)
+            if hasattr(self._vm, "toggleOverlayHidden") and hasattr(self._vm, "overlayHidden"):
+                show_overlay = menu.addAction(tr("Mostrar overlay (F8)", "Show overlay (F8)"))
+                show_overlay.setCheckable(True)
+                show_overlay.setChecked(not bool(self._vm.overlayHidden))
+                show_overlay.toggled.connect(self._on_show_overlay_toggled)
+                self._show_overlay_action = show_overlay
+            menu.aboutToShow.connect(self._sync_overlay_action)
+            self._overlay_action = overlay_action
         menu.addSeparator()
         quit_action = menu.addAction(tr("Salir", "Quit"))
         quit_action.triggered.connect(self.quit)
@@ -74,6 +90,37 @@ class TrayController:
             self._vm.newMatchesFound.connect(self._on_new_matches)
         except Exception:  # noqa: BLE001
             pass
+
+    def _on_show_overlay_toggled(self, checked: bool) -> None:
+        try:
+            self._vm.setOverlayHidden(not bool(checked))
+        except Exception as err:  # noqa: BLE001
+            log.info("no se pudo cambiar la visibilidad del overlay: %s", err)
+
+    def set_overlay_shortcut(self, registered: bool) -> None:
+        """Ajusta la etiqueta de la accion segun si F8 se registro."""
+        self._overlay_shortcut = bool(registered)
+        if self._show_overlay_action is not None and not self._overlay_shortcut:
+            self._show_overlay_action.setText(tr("Mostrar overlay", "Show overlay"))
+
+    def _sync_overlay_action(self) -> None:
+        if self._overlay_action is None:
+            return
+        try:
+            value = bool(self._vm.overlayEnabled)
+        except Exception:  # noqa: BLE001
+            return
+        self._overlay_action.blockSignals(True)
+        self._overlay_action.setChecked(value)
+        self._overlay_action.blockSignals(False)
+        if self._show_overlay_action is not None:
+            try:
+                shown = not bool(self._vm.overlayHidden)
+            except Exception:  # noqa: BLE001
+                return
+            self._show_overlay_action.blockSignals(True)
+            self._show_overlay_action.setChecked(shown)
+            self._show_overlay_action.blockSignals(False)
 
     def _on_activated(self, reason: Any) -> None:
         if reason in (

@@ -51,6 +51,20 @@ durante una partida).
 Atajos: `Ctrl+1` a `Ctrl+7` cambian de pantalla, `F5` sincroniza, `F3` muestra los FPS,
 `F11` maximiza y `Alt+F4` cierra (o esconde la app en la bandeja si lo tienes activado).
 
+## Overlay en vivo
+
+En **Ajustes → Overlay en vivo** puedes activar una ventana pequeña encima del juego. Muestra tu héroe, tu equipo, el equipo enemigo y los objetos recomendados para la partida: una build por ranura (arma, vitalidad y espíritu) y objetos que rinden mejor contra ese equipo, según estadísticas públicas de los últimos 7 días de deadlock-api.com.
+
+El overlay es de **solo lectura**:
+
+- No lee memoria del juego, no inyecta código, no modifica archivos del juego y no envía entradas.
+- **Lectura automática de la pantalla:** cada ~2 s captura solo la banda superior de la pantalla (la barra de héroes del HUD) y reconoce los retratos contra las cartas locales de héroes. Detecta tu héroe (por el recuadro azul de Sapphire o ámbar de Amber), tu equipo y los enemigos, tanto en 6v6 como en Street Brawl 4v4. No hay que calibrar nada y la imagen no sale de tu equipo. El overlay aparece solo al entrar en una partida y se oculta al salir.
+- **Mostrar u ocultar:** pulsa **F8** en cualquier momento (atajo global de Windows), o usa el interruptor **Mostrar overlay en pantalla** en Ajustes y la bandeja del sistema.
+- **Respaldo opcional:** el registro del juego (`-condebug` en Steam → Deadlock → Propiedades → Opciones de lanzamiento) y la lista pública de partidas activas de deadlock-api.com (retransmisión del modo espectador, con 60–90 s de retraso) completan la plantilla y el héroe si la pantalla no los ve.
+- Es una ventana normal de Windows sin foco y con clics atravesados. La app excluye el overlay de su propia captura (Windows 10 2004 o posterior), así que puede estar encima del HUD sin tapar los retratos. En pantalla completa exclusiva puede no verse: usa ventana sin bordes.
+
+Valve no publica una política específica de overlays para Deadlock. Este diseño evita todo lo que las normas de VAC sancionan (leer o modificar el proceso del juego o inyectar código). La captura de pantalla es externa, como la de una grabadora u Overwolf, y solo lee la banda superior del HUD. Aun así, no hay garantía oficial de Valve.
+
 ## Cómo ejecutarla
 
 ```powershell

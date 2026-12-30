@@ -156,6 +156,8 @@ def plan_heroes(force: bool) -> tuple[int, list[tuple[str, Path]], dict]:
         mapping = {
             "card": "icon_hero_card_webp",
             "small": "icon_image_small_webp",
+            "minimap": "minimap_image_webp",
+            "top": "top_bar_vertical_image_webp",
             "critical": "hero_card_critical_webp",
             "gloat": "hero_card_gloat_webp",
             "background": "background_image_webp",

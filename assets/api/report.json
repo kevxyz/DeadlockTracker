@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23 03:24:16",
+  "generated": "2026-12-29 12:44:15",
   "categories": {
     "fonts": {
       "found": 9,
@@ -38,8 +38,8 @@
     },
     "heroes": {
       "found": 65,
-      "planned": 302,
-      "downloaded": 0,
+      "planned": 418,
+      "downloaded": 116,
       "cached": 302,
       "failed": []
     },
@@ -52,12 +52,15 @@
     }
   },
   "used": [
+    "assets/api/...",
+    "assets/api/heroes_index.json",
+    "assets/api/items_index.json",
     "assets/api/patrons/archmother_name.png",
     "assets/api/patrons/hidden_king_name.png"
   ],
   "totals": {
-    "downloaded": 0,
-    "cached": 1154,
+    "downloaded": 116,
+    "cached": 302,
     "failed": 0
   }
 }

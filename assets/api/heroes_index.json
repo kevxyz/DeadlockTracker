@@ -8,6 +8,8 @@
   "files": {
    "card": "assets/api/heroes/inferno_card.webp",
    "small": "assets/api/heroes/inferno_small.webp",
+   "minimap": "assets/api/heroes/inferno_minimap.webp",
+   "top": "assets/api/heroes/inferno_top.webp",
    "critical": "assets/api/heroes/inferno_critical.webp",
    "gloat": "assets/api/heroes/inferno_gloat.webp",
    "background": "assets/api/heroes/inferno_background.webp",
@@ -23,6 +25,8 @@
   "files": {
    "card": "assets/api/heroes/gigawatt_card.webp",
    "small": "assets/api/heroes/gigawatt_small.webp",
+   "minimap": "assets/api/heroes/gigawatt_minimap.webp",
+   "top": "assets/api/heroes/gigawatt_top.webp",
    "critical": "assets/api/heroes/gigawatt_critical.webp",
    "gloat": "assets/api/heroes/gigawatt_gloat.webp",
    "background": "assets/api/heroes/gigawatt_background.webp",
@@ -38,6 +42,8 @@
   "files": {
    "card": "assets/api/heroes/hornet_card.webp",
    "small": "assets/api/heroes/hornet_small.webp",
+   "minimap": "assets/api/heroes/hornet_minimap.webp",
+   "top": "assets/api/heroes/hornet_top.webp",
    "critical": "assets/api/heroes/hornet_critical.webp",
    "gloat": "assets/api/heroes/hornet_gloat.webp",
    "background": "assets/api/heroes/hornet_background.webp",
@@ -53,6 +59,8 @@
   "files": {
    "card": "assets/api/heroes/ghost_card.webp",
    "small": "assets/api/heroes/ghost_small.webp",
+   "minimap": "assets/api/heroes/ghost_minimap.webp",
+   "top": "assets/api/heroes/ghost_top.webp",
    "critical": "assets/api/heroes/ghost_critical.webp",
    "gloat": "assets/api/heroes/ghost_gloat.webp",
    "background": "assets/api/heroes/ghost_background.webp",
@@ -68,6 +76,8 @@
   "files": {
    "card": "assets/api/heroes/atlas_card.webp",
    "small": "assets/api/heroes/atlas_small.webp",
+   "minimap": "assets/api/heroes/atlas_minimap.webp",
+   "top": "assets/api/heroes/atlas_top.webp",
    "critical": "assets/api/heroes/atlas_critical.webp",
    "gloat": "assets/api/heroes/atlas_gloat.webp",
    "background": "assets/api/heroes/atlas_background.webp",
@@ -83,6 +93,8 @@
   "files": {
    "card": "assets/api/heroes/wraith_card.webp",
    "small": "assets/api/heroes/wraith_small.webp",
+   "minimap": "assets/api/heroes/wraith_minimap.webp",
+   "top": "assets/api/heroes/wraith_top.webp",
    "critical": "assets/api/heroes/wraith_critical.webp",
    "gloat": "assets/api/heroes/wraith_gloat.webp",
    "background": "assets/api/heroes/wraith_background.webp",
@@ -98,6 +110,8 @@
   "files": {
    "card": "assets/api/heroes/forge_card.webp",
    "small": "assets/api/heroes/forge_small.webp",
+   "minimap": "assets/api/heroes/forge_minimap.webp",
+   "top": "assets/api/heroes/forge_top.webp",
    "critical": "assets/api/heroes/forge_critical.webp",
    "gloat": "assets/api/heroes/forge_gloat.webp",
    "background": "assets/api/heroes/forge_background.webp",
@@ -113,6 +127,8 @@
   "files": {
    "card": "assets/api/heroes/chrono_card.webp",
    "small": "assets/api/heroes/chrono_small.webp",
+   "minimap": "assets/api/heroes/chrono_minimap.webp",
+   "top": "assets/api/heroes/chrono_top.webp",
    "critical": "assets/api/heroes/chrono_critical.webp",
    "gloat": "assets/api/heroes/chrono_gloat.webp",
    "background": "assets/api/heroes/chrono_background.webp",
@@ -128,6 +144,8 @@
   "files": {
    "card": "assets/api/heroes/dynamo_card.webp",
    "small": "assets/api/heroes/dynamo_small.webp",
+   "minimap": "assets/api/heroes/dynamo_minimap.webp",
+   "top": "assets/api/heroes/dynamo_top.webp",
    "critical": "assets/api/heroes/dynamo_critical.webp",
    "gloat": "assets/api/heroes/dynamo_gloat.webp",
    "background": "assets/api/heroes/dynamo_background.webp",
@@ -143,6 +161,8 @@
   "files": {
    "card": "assets/api/heroes/kelvin_card.webp",
    "small": "assets/api/heroes/kelvin_small.webp",
+   "minimap": "assets/api/heroes/kelvin_minimap.webp",
+   "top": "assets/api/heroes/kelvin_top.webp",
    "critical": "assets/api/heroes/kelvin_critical.webp",
    "gloat": "assets/api/heroes/kelvin_gloat.webp",
    "background": "assets/api/heroes/kelvin_background.webp",
@@ -158,6 +178,8 @@
   "files": {
    "card": "assets/api/heroes/haze_card.webp",
    "small": "assets/api/heroes/haze_small.webp",
+   "minimap": "assets/api/heroes/haze_minimap.webp",
+   "top": "assets/api/heroes/haze_top.webp",
    "critical": "assets/api/heroes/haze_critical.webp",
    "gloat": "assets/api/heroes/haze_gloat.webp",
    "background": "assets/api/heroes/haze_background.webp",
@@ -173,6 +195,8 @@
   "files": {
    "card": "assets/api/heroes/astro_card.webp",
    "small": "assets/api/heroes/astro_small.webp",
+   "minimap": "assets/api/heroes/astro_minimap.webp",
+   "top": "assets/api/heroes/astro_top.webp",
    "critical": "assets/api/heroes/astro_critical.webp",
    "gloat": "assets/api/heroes/astro_gloat.webp",
    "background": "assets/api/heroes/astro_background.webp",
@@ -188,6 +212,8 @@
   "files": {
    "card": "assets/api/heroes/bebop_card.webp",
    "small": "assets/api/heroes/bebop_small.webp",
+   "minimap": "assets/api/heroes/bebop_minimap.webp",
+   "top": "assets/api/heroes/bebop_top.webp",
    "critical": "assets/api/heroes/bebop_critical.webp",
    "gloat": "assets/api/heroes/bebop_gloat.webp",
    "background": "assets/api/heroes/bebop_background.webp",
@@ -203,6 +229,8 @@
   "files": {
    "card": "assets/api/heroes/nano_card.webp",
    "small": "assets/api/heroes/nano_small.webp",
+   "minimap": "assets/api/heroes/nano_minimap.webp",
+   "top": "assets/api/heroes/nano_top.webp",
    "critical": "assets/api/heroes/nano_critical.webp",
    "gloat": "assets/api/heroes/nano_gloat.webp",
    "background": "assets/api/heroes/nano_background.webp",
@@ -218,6 +246,8 @@
   "files": {
    "card": "assets/api/heroes/orion_card.webp",
    "small": "assets/api/heroes/orion_small.webp",
+   "minimap": "assets/api/heroes/orion_minimap.webp",
+   "top": "assets/api/heroes/orion_top.webp",
    "critical": "assets/api/heroes/orion_critical.webp",
    "gloat": "assets/api/heroes/orion_gloat.webp",
    "background": "assets/api/heroes/orion_background.webp",
@@ -233,6 +263,8 @@
   "files": {
    "card": "assets/api/heroes/krill_card.webp",
    "small": "assets/api/heroes/krill_small.webp",
+   "minimap": "assets/api/heroes/krill_minimap.webp",
+   "top": "assets/api/heroes/krill_top.webp",
    "critical": "assets/api/heroes/krill_critical.webp",
    "gloat": "assets/api/heroes/krill_gloat.webp",
    "background": "assets/api/heroes/krill_background.webp",
@@ -248,6 +280,8 @@
   "files": {
    "card": "assets/api/heroes/shiv_card.webp",
    "small": "assets/api/heroes/shiv_small.webp",
+   "minimap": "assets/api/heroes/shiv_minimap.webp",
+   "top": "assets/api/heroes/shiv_top.webp",
    "critical": "assets/api/heroes/shiv_critical.webp",
    "gloat": "assets/api/heroes/shiv_gloat.webp",
    "background": "assets/api/heroes/shiv_background.webp",
@@ -263,6 +297,8 @@
   "files": {
    "card": "assets/api/heroes/tengu_card.webp",
    "small": "assets/api/heroes/tengu_small.webp",
+   "minimap": "assets/api/heroes/tengu_minimap.webp",
+   "top": "assets/api/heroes/tengu_top.webp",
    "critical": "assets/api/heroes/tengu_critical.webp",
    "gloat": "assets/api/heroes/tengu_gloat.webp",
    "background": "assets/api/heroes/tengu_background.webp",
@@ -277,7 +313,8 @@
   "color": "#D7AE61",
   "files": {
    "card": "assets/api/heroes/kali_card.webp",
-   "small": "assets/api/heroes/kali_small.webp"
+   "small": "assets/api/heroes/kali_small.webp",
+   "minimap": "assets/api/heroes/kali_minimap.webp"
   }
  },
  {
@@ -289,6 +326,8 @@
   "files": {
    "card": "assets/api/heroes/warden_card.webp",
    "small": "assets/api/heroes/warden_small.webp",
+   "minimap": "assets/api/heroes/warden_minimap.webp",
+   "top": "assets/api/heroes/warden_top.webp",
    "critical": "assets/api/heroes/warden_critical.webp",
    "gloat": "assets/api/heroes/warden_gloat.webp",
    "background": "assets/api/heroes/warden_background.webp",
@@ -304,6 +343,8 @@
   "files": {
    "card": "assets/api/heroes/yamato_card.webp",
    "small": "assets/api/heroes/yamato_small.webp",
+   "minimap": "assets/api/heroes/yamato_minimap.webp",
+   "top": "assets/api/heroes/yamato_top.webp",
    "critical": "assets/api/heroes/yamato_critical.webp",
    "gloat": "assets/api/heroes/yamato_gloat.webp",
    "background": "assets/api/heroes/yamato_background.webp",
@@ -319,6 +360,8 @@
   "files": {
    "card": "assets/api/heroes/lash_card.webp",
    "small": "assets/api/heroes/lash_small.webp",
+   "minimap": "assets/api/heroes/lash_minimap.webp",
+   "top": "assets/api/heroes/lash_top.webp",
    "critical": "assets/api/heroes/lash_critical.webp",
    "gloat": "assets/api/heroes/lash_gloat.webp",
    "background": "assets/api/heroes/lash_background.webp",
@@ -334,6 +377,8 @@
   "files": {
    "card": "assets/api/heroes/viscous_card.webp",
    "small": "assets/api/heroes/viscous_small.webp",
+   "minimap": "assets/api/heroes/viscous_minimap.webp",
+   "top": "assets/api/heroes/viscous_top.webp",
    "critical": "assets/api/heroes/viscous_critical.webp",
    "gloat": "assets/api/heroes/viscous_gloat.webp",
    "background": "assets/api/heroes/viscous_background.webp",
@@ -348,7 +393,8 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/gunslinger_card.webp",
-   "small": "assets/api/heroes/gunslinger_small.webp"
+   "small": "assets/api/heroes/gunslinger_small.webp",
+   "minimap": "assets/api/heroes/gunslinger_minimap.webp"
   }
  },
  {
@@ -359,7 +405,8 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/yakuza_card.webp",
-   "small": "assets/api/heroes/yakuza_small.webp"
+   "small": "assets/api/heroes/yakuza_small.webp",
+   "minimap": "assets/api/heroes/yakuza_minimap.webp"
   }
  },
  {
@@ -370,7 +417,9 @@
   "color": "#7F2DB1",
   "files": {
    "card": "assets/api/heroes/wrecker_card.webp",
-   "small": "assets/api/heroes/wrecker_small.webp"
+   "small": "assets/api/heroes/wrecker_small.webp",
+   "minimap": "assets/api/heroes/wrecker_minimap.webp",
+   "top": "assets/api/heroes/wrecker_top.webp"
   }
  },
  {
@@ -381,7 +430,8 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/rutger_card.webp",
-   "small": "assets/api/heroes/rutger_small.webp"
+   "small": "assets/api/heroes/rutger_small.webp",
+   "minimap": "assets/api/heroes/rutger_minimap.webp"
   }
  },
  {
@@ -393,6 +443,8 @@
   "files": {
    "card": "assets/api/heroes/synth_card.webp",
    "small": "assets/api/heroes/synth_small.webp",
+   "minimap": "assets/api/heroes/synth_minimap.webp",
+   "top": "assets/api/heroes/synth_top.webp",
    "critical": "assets/api/heroes/synth_critical.webp",
    "gloat": "assets/api/heroes/synth_gloat.webp",
    "background": "assets/api/heroes/synth_background.webp",
@@ -407,7 +459,8 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/thumper_card.webp",
-   "small": "assets/api/heroes/thumper_small.webp"
+   "small": "assets/api/heroes/thumper_small.webp",
+   "minimap": "assets/api/heroes/thumper_minimap.webp"
   }
  },
  {
@@ -419,6 +472,8 @@
   "files": {
    "card": "assets/api/heroes/mirage_card.webp",
    "small": "assets/api/heroes/mirage_small.webp",
+   "minimap": "assets/api/heroes/mirage_minimap.webp",
+   "top": "assets/api/heroes/mirage_top.webp",
    "critical": "assets/api/heroes/mirage_critical.webp",
    "gloat": "assets/api/heroes/mirage_gloat.webp",
    "background": "assets/api/heroes/mirage_background.webp",
@@ -433,7 +488,9 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/slork_card.webp",
-   "small": "assets/api/heroes/slork_small.webp"
+   "small": "assets/api/heroes/slork_small.webp",
+   "minimap": "assets/api/heroes/slork_minimap.webp",
+   "top": "assets/api/heroes/slork_top.webp"
   }
  },
  {
@@ -444,7 +501,8 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/cadence_card.webp",
-   "small": "assets/api/heroes/cadence_small.webp"
+   "small": "assets/api/heroes/cadence_small.webp",
+   "minimap": "assets/api/heroes/cadence_minimap.webp"
   }
  },
  {
@@ -472,6 +530,8 @@
   "files": {
    "card": "assets/api/heroes/viper_card.webp",
    "small": "assets/api/heroes/viper_small.webp",
+   "minimap": "assets/api/heroes/viper_minimap.webp",
+   "top": "assets/api/heroes/viper_top.webp",
    "critical": "assets/api/heroes/viper_critical.webp",
    "gloat": "assets/api/heroes/viper_gloat.webp",
    "background": "assets/api/heroes/viper_background.webp",
@@ -486,7 +546,9 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/vandal_card.webp",
-   "small": "assets/api/heroes/vandal_small.webp"
+   "small": "assets/api/heroes/vandal_small.webp",
+   "minimap": "assets/api/heroes/vandal_minimap.webp",
+   "top": "assets/api/heroes/vandal_top.webp"
   }
  },
  {
@@ -498,6 +560,8 @@
   "files": {
    "card": "assets/api/heroes/magician_card.webp",
    "small": "assets/api/heroes/magician_small.webp",
+   "minimap": "assets/api/heroes/magician_minimap.webp",
+   "top": "assets/api/heroes/magician_top.webp",
    "critical": "assets/api/heroes/magician_critical.webp",
    "gloat": "assets/api/heroes/magician_gloat.webp",
    "background": "assets/api/heroes/magician_background.webp",
@@ -512,7 +576,9 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/trapper_card.webp",
-   "small": "assets/api/heroes/trapper_small.webp"
+   "small": "assets/api/heroes/trapper_small.webp",
+   "minimap": "assets/api/heroes/trapper_minimap.webp",
+   "top": "assets/api/heroes/trapper_top.webp"
   }
  },
  {
@@ -523,7 +589,9 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/operative_card.webp",
-   "small": "assets/api/heroes/operative_small.webp"
+   "small": "assets/api/heroes/operative_small.webp",
+   "minimap": "assets/api/heroes/operative_minimap.webp",
+   "top": "assets/api/heroes/operative_top.webp"
   }
  },
  {
@@ -535,6 +603,8 @@
   "files": {
    "card": "assets/api/heroes/vampirebat_card.webp",
    "small": "assets/api/heroes/vampirebat_small.webp",
+   "minimap": "assets/api/heroes/vampirebat_minimap.webp",
+   "top": "assets/api/heroes/vampirebat_top.webp",
    "critical": "assets/api/heroes/vampirebat_critical.webp",
    "gloat": "assets/api/heroes/vampirebat_gloat.webp",
    "background": "assets/api/heroes/vampirebat_background.webp",
@@ -550,6 +620,8 @@
   "files": {
    "card": "assets/api/heroes/drifter_card.webp",
    "small": "assets/api/heroes/drifter_small.webp",
+   "minimap": "assets/api/heroes/drifter_minimap.webp",
+   "top": "assets/api/heroes/drifter_top.webp",
    "critical": "assets/api/heroes/drifter_critical.webp",
    "gloat": "assets/api/heroes/drifter_gloat.webp",
    "background": "assets/api/heroes/drifter_background.webp",
@@ -565,6 +637,8 @@
   "files": {
    "card": "assets/api/heroes/priest_card.webp",
    "small": "assets/api/heroes/priest_small.webp",
+   "minimap": "assets/api/heroes/priest_minimap.webp",
+   "top": "assets/api/heroes/priest_top.webp",
    "critical": "assets/api/heroes/priest_critical.webp",
    "gloat": "assets/api/heroes/priest_gloat.webp",
    "background": "assets/api/heroes/priest_background.webp",
@@ -580,6 +654,8 @@
   "files": {
    "card": "assets/api/heroes/frank_card.webp",
    "small": "assets/api/heroes/frank_small.webp",
+   "minimap": "assets/api/heroes/frank_minimap.webp",
+   "top": "assets/api/heroes/frank_top.webp",
    "critical": "assets/api/heroes/frank_critical.webp",
    "gloat": "assets/api/heroes/frank_gloat.webp",
    "background": "assets/api/heroes/frank_background.webp",
@@ -595,6 +671,8 @@
   "files": {
    "card": "assets/api/heroes/bookworm_card.webp",
    "small": "assets/api/heroes/bookworm_small.webp",
+   "minimap": "assets/api/heroes/bookworm_minimap.webp",
+   "top": "assets/api/heroes/bookworm_top.webp",
    "critical": "assets/api/heroes/bookworm_critical.webp",
    "gloat": "assets/api/heroes/bookworm_gloat.webp",
    "background": "assets/api/heroes/bookworm_background.webp",
@@ -620,6 +698,8 @@
   "files": {
    "card": "assets/api/heroes/doorman_card.webp",
    "small": "assets/api/heroes/doorman_small.webp",
+   "minimap": "assets/api/heroes/doorman_minimap.webp",
+   "top": "assets/api/heroes/doorman_top.webp",
    "critical": "assets/api/heroes/doorman_critical.webp",
    "gloat": "assets/api/heroes/doorman_gloat.webp",
    "background": "assets/api/heroes/doorman_background.webp",
@@ -634,7 +714,9 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/skyrunner_card.webp",
-   "small": "assets/api/heroes/skyrunner_small.webp"
+   "small": "assets/api/heroes/skyrunner_small.webp",
+   "minimap": "assets/api/heroes/skyrunner_minimap.webp",
+   "top": "assets/api/heroes/skyrunner_top.webp"
   }
  },
  {
@@ -645,7 +727,9 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/swan_card.webp",
-   "small": "assets/api/heroes/swan_small.webp"
+   "small": "assets/api/heroes/swan_small.webp",
+   "minimap": "assets/api/heroes/swan_minimap.webp",
+   "top": "assets/api/heroes/swan_top.webp"
   }
  },
  {
@@ -657,6 +741,8 @@
   "files": {
    "card": "assets/api/heroes/punkgoat_card.webp",
    "small": "assets/api/heroes/punkgoat_small.webp",
+   "minimap": "assets/api/heroes/punkgoat_minimap.webp",
+   "top": "assets/api/heroes/punkgoat_top.webp",
    "critical": "assets/api/heroes/punkgoat_critical.webp",
    "gloat": "assets/api/heroes/punkgoat_gloat.webp",
    "background": "assets/api/heroes/punkgoat_background.webp",
@@ -671,7 +757,9 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/druid_card.webp",
-   "small": "assets/api/heroes/druid_small.webp"
+   "small": "assets/api/heroes/druid_small.webp",
+   "minimap": "assets/api/heroes/druid_minimap.webp",
+   "top": "assets/api/heroes/druid_top.webp"
   }
  },
  {
@@ -682,7 +770,9 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/graf_card.webp",
-   "small": "assets/api/heroes/graf_small.webp"
+   "small": "assets/api/heroes/graf_small.webp",
+   "minimap": "assets/api/heroes/graf_minimap.webp",
+   "top": "assets/api/heroes/graf_top.webp"
   }
  },
  {
@@ -693,7 +783,9 @@
   "color": null,
   "files": {
    "card": "assets/api/heroes/fortuna_card.webp",
-   "small": "assets/api/heroes/fortuna_small.webp"
+   "small": "assets/api/heroes/fortuna_small.webp",
+   "minimap": "assets/api/heroes/fortuna_minimap.webp",
+   "top": "assets/api/heroes/fortuna_top.webp"
   }
  },
  {
@@ -705,6 +797,8 @@
   "files": {
    "card": "assets/api/heroes/necro_card.webp",
    "small": "assets/api/heroes/necro_small.webp",
+   "minimap": "assets/api/heroes/necro_minimap.webp",
+   "top": "assets/api/heroes/necro_top.webp",
    "critical": "assets/api/heroes/necro_critical.webp",
    "gloat": "assets/api/heroes/necro_gloat.webp",
    "background": "assets/api/heroes/necro_background.webp",
@@ -720,6 +814,8 @@
   "files": {
    "card": "assets/api/heroes/fencer_card.webp",
    "small": "assets/api/heroes/fencer_small.webp",
+   "minimap": "assets/api/heroes/fencer_minimap.webp",
+   "top": "assets/api/heroes/fencer_top.webp",
    "critical": "assets/api/heroes/fencer_critical.webp",
    "gloat": "assets/api/heroes/fencer_gloat.webp",
    "background": "assets/api/heroes/fencer_background.webp",
@@ -735,6 +831,8 @@
   "files": {
    "card": "assets/api/heroes/deadpack_card.webp",
    "small": "assets/api/heroes/deadpack_small.webp",
+   "minimap": "assets/api/heroes/deadpack_minimap.webp",
+   "top": "assets/api/heroes/deadpack_top.webp",
    "critical": "assets/api/heroes/deadpack_critical.webp",
    "gloat": "assets/api/heroes/deadpack_gloat.webp",
    "background": "assets/api/heroes/deadpack_background.webp",
@@ -750,6 +848,8 @@
   "files": {
    "card": "assets/api/heroes/familiar_card.webp",
    "small": "assets/api/heroes/familiar_small.webp",
+   "minimap": "assets/api/heroes/familiar_minimap.webp",
+   "top": "assets/api/heroes/familiar_top.webp",
    "critical": "assets/api/heroes/familiar_critical.webp",
    "gloat": "assets/api/heroes/familiar_gloat.webp",
    "background": "assets/api/heroes/familiar_background.webp",
@@ -765,6 +865,8 @@
   "files": {
    "card": "assets/api/heroes/werewolf_card.webp",
    "small": "assets/api/heroes/werewolf_small.webp",
+   "minimap": "assets/api/heroes/werewolf_minimap.webp",
+   "top": "assets/api/heroes/werewolf_top.webp",
    "critical": "assets/api/heroes/werewolf_critical.webp",
    "gloat": "assets/api/heroes/werewolf_gloat.webp",
    "background": "assets/api/heroes/werewolf_background.webp",
@@ -780,6 +882,8 @@
   "files": {
    "card": "assets/api/heroes/unicorn_card.webp",
    "small": "assets/api/heroes/unicorn_small.webp",
+   "minimap": "assets/api/heroes/unicorn_minimap.webp",
+   "top": "assets/api/heroes/unicorn_top.webp",
    "critical": "assets/api/heroes/unicorn_critical.webp",
    "gloat": "assets/api/heroes/unicorn_gloat.webp",
    "background": "assets/api/heroes/unicorn_background.webp",
@@ -803,6 +907,8 @@
   "files": {
    "card": "assets/api/heroes/testhero_card.webp",
    "small": "assets/api/heroes/testhero_small.webp",
+   "minimap": "assets/api/heroes/testhero_minimap.webp",
+   "top": "assets/api/heroes/testhero_top.webp",
    "critical": "assets/api/heroes/testhero_critical.webp",
    "gloat": "assets/api/heroes/testhero_gloat.webp",
    "name": "assets/api/heroes/testhero_name.svg"
@@ -817,6 +923,8 @@
   "files": {
    "card": "assets/api/heroes/ratking_card.webp",
    "small": "assets/api/heroes/ratking_small.webp",
+   "minimap": "assets/api/heroes/ratking_minimap.webp",
+   "top": "assets/api/heroes/ratking_top.webp",
    "critical": "assets/api/heroes/ratking_critical.webp",
    "gloat": "assets/api/heroes/ratking_gloat.webp",
    "background": "assets/api/heroes/ratking_background.webp",
@@ -832,6 +940,8 @@
   "files": {
    "card": "assets/api/heroes/chessmaster_card.webp",
    "small": "assets/api/heroes/chessmaster_small.webp",
+   "minimap": "assets/api/heroes/chessmaster_minimap.webp",
+   "top": "assets/api/heroes/chessmaster_top.webp",
    "critical": "assets/api/heroes/chessmaster_critical.webp",
    "gloat": "assets/api/heroes/chessmaster_gloat.webp",
    "background": "assets/api/heroes/chessmaster_background.webp",
@@ -847,6 +957,8 @@
   "files": {
    "card": "assets/api/heroes/artist_card.webp",
    "small": "assets/api/heroes/artist_small.webp",
+   "minimap": "assets/api/heroes/artist_minimap.webp",
+   "top": "assets/api/heroes/artist_top.webp",
    "critical": "assets/api/heroes/artist_critical.webp",
    "gloat": "assets/api/heroes/artist_gloat.webp",
    "background": "assets/api/heroes/artist_background.webp",
@@ -862,6 +974,8 @@
   "files": {
    "card": "assets/api/heroes/nurse_card.webp",
    "small": "assets/api/heroes/nurse_small.webp",
+   "minimap": "assets/api/heroes/nurse_minimap.webp",
+   "top": "assets/api/heroes/nurse_top.webp",
    "critical": "assets/api/heroes/nurse_critical.webp",
    "gloat": "assets/api/heroes/nurse_gloat.webp",
    "background": "assets/api/heroes/nurse_background.webp",
@@ -877,6 +991,8 @@
   "files": {
    "card": "assets/api/heroes/baba_card.webp",
    "small": "assets/api/heroes/baba_small.webp",
+   "minimap": "assets/api/heroes/baba_minimap.webp",
+   "top": "assets/api/heroes/baba_top.webp",
    "critical": "assets/api/heroes/baba_critical.webp",
    "gloat": "assets/api/heroes/baba_gloat.webp",
    "background": "assets/api/heroes/baba_background.webp",

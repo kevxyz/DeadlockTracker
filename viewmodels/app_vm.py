@@ -12,7 +12,7 @@ from PySide6.QtGui import QDesktopServices
 
 import deadlock_tracker as dt
 from data import database
-from services import APP_VERSION, autostart, custom_theme, i18n, sync_service, updates
+from services import APP_VERSION, autostart, custom_theme, gallery, i18n, live_advisor, live_match, screen_reader, sync_service, updates
 from services.audio import AudioPlayer
 from services.i18n import tr
 from services.paths import find_db
@@ -31,6 +31,16 @@ THEME_IDS = (
 )
 THEME_ALIASES = {"verdigris": "grey-talon"}
 DEFAULT_THEME = "grey-talon"
+
+OVERLAY_CORNERS = ("left-center", "right-center", "top-left", "top-right", "bottom-left", "bottom-right")
+OVERLAY_PREVIEW_HERO = 1
+OVERLAY_PREVIEW_ALLIES = (2, 3, 4, 72)
+OVERLAY_PREVIEW_ENEMIES = (6, 7, 13, 31, 50, 15)
+OVERLAY_POLL_MS = 1000
+OVERLAY_LIVE_EVERY_S = 20.0
+OVERLAY_ACTIVE_EVERY_S = 25.0
+OVERLAY_ADVICE_EVERY_S = 600.0
+OVERLAY_SCREEN_EVERY_S = 1.8
 
 
 class AppVM(QObject):
@@ -63,6 +73,7 @@ class AppVM(QObject):
     goalsChanged = Signal()
     privacyChanged = Signal()
     miniChanged = Signal()
+    overlayChanged = Signal()
 
     def __init__(
         self,
@@ -114,6 +125,31 @@ class AppVM(QObject):
         self._weekly_wins_goal = min(50, max(0, self._settings.get_int("weekly_wins_goal", 3)))
         self._privacy = self._settings.get_bool("privacy_mode", False)
         self._mini = self._settings.get_bool("mini_mode", False)
+        self._overlay_enabled = self._settings.get_bool("overlay_enabled", False)
+        corner = self._settings.get_str("overlay_corner", "left-center")
+        self._overlay_corner = corner if corner in OVERLAY_CORNERS else "left-center"
+        self._overlay_preview = False
+        self._overlay_tailer: live_match.ConsoleLogTailer | None = None
+        self._overlay_log = live_match.LogSnapshot()
+        self._overlay_log_available = False
+        self._overlay_roster: dict | None = None
+        self._overlay_advice: dict = {}
+        self._overlay_advice_key: tuple | None = None
+        self._overlay_advice_loading = False
+        self._overlay_live_busy = False
+        self._overlay_next_live = 0.0
+        self._overlay_next_active = 0.0
+        self._overlay_next_advice = 0.0
+        self._overlay_active_misses = 0
+        self._overlay_error = ""
+        self._overlay_hidden = self._settings.get_bool("overlay_hidden", False)
+        self._overlay_screen_enabled = self._settings.get_bool("overlay_screen_enabled", True)
+        self._overlay_tracker = screen_reader.HudTracker()
+        self._overlay_screen: dict = {}
+        self._overlay_log_match_seen = 0
+        self._overlay_screen_busy = False
+        self._overlay_screen_next = 0.0
+        self._overlay_screen_error = ""
         self._auto_update = self._settings.get_bool("auto_update_check", True)
         self._autostart = autostart.is_enabled() if autostart.supported() else False
         self._update_status = "idle"
@@ -129,6 +165,9 @@ class AppVM(QObject):
 
         self._watch_timer = QTimer(self)
         self._watch_timer.timeout.connect(self._watch_tick)
+        self._overlay_timer = QTimer(self)
+        self._overlay_timer.setInterval(OVERLAY_POLL_MS)
+        self._overlay_timer.timeout.connect(self._overlay_tick)
         self._restore_player()
         if self._watch_enabled and self._player is not None:
             self._watch_timer.start(self._watch_interval * 1000)
@@ -444,6 +483,186 @@ class AppVM(QObject):
     @Property("QVariantMap", notify=themeChanged)
     def customTheme(self) -> dict:
         return self._custom_theme or custom_theme.default_theme()
+
+    # ------------------------------------------------------- overlay en vivo
+    @Property(bool, notify=overlayChanged)
+    def overlayEnabled(self) -> bool:
+        return self._overlay_enabled
+
+    @Property(str, notify=overlayChanged)
+    def overlayCorner(self) -> str:
+        return self._overlay_corner
+
+    @Property(bool, notify=overlayChanged)
+    def overlayPreview(self) -> bool:
+        return self._overlay_preview
+
+    @Property(bool, notify=overlayChanged)
+    def overlayHidden(self) -> bool:
+        return self._overlay_hidden
+
+    @Property(bool, notify=overlayChanged)
+    def overlayVisible(self) -> bool:
+        if not self._overlay_enabled:
+            return False
+        if self._overlay_preview:
+            return True
+        if self._overlay_hidden:
+            return False
+        return self.overlayOnScreen
+
+    @Property(bool, notify=overlayChanged)
+    def overlayOnScreen(self) -> bool:
+        """Hay una partida o HUD en pantalla que mostrar en el overlay."""
+        return bool(
+            self._overlay_roster
+            or self._overlay_log.match_id > 0
+            or self._overlay_screen.get("hud")
+        )
+
+    @Property(str, notify=overlayChanged)
+    def overlayStatus(self) -> str:
+        if self._overlay_preview:
+            if self._overlay_advice_loading:
+                return tr("Calculando recomendaciones…", "Computing recommendations…")
+            error = self._overlay_advice.get("error") if isinstance(self._overlay_advice, dict) else ""
+            if error:
+                return str(error)
+            return tr("Vista previa activa.", "Preview active.")
+        if not self._overlay_enabled:
+            return tr("Overlay desactivado.", "Overlay off.")
+        if self._overlay_advice_loading:
+            return tr("Calculando recomendaciones…", "Computing recommendations…")
+        if self._overlay_hidden and self.overlayOnScreen:
+            return tr("Overlay oculto. Pulsa F8 para mostrarlo.", "Overlay hidden. Press F8 to show it.")
+        if self._overlay_roster or self._overlay_screen.get("hud"):
+            error = self._overlay_advice.get("error") if isinstance(self._overlay_advice, dict) else ""
+            if error:
+                return str(error)
+            return tr("Asistente listo para la partida.", "Advisor ready for the match.")
+        if self._overlay_screen_error and not self._overlay_screen_enabled:
+            return self._overlay_screen_error
+        if self._overlay_log.match_id:
+            return tr("Partida detectada. Leyendo el equipo enemigo…", "Match detected. Reading enemy team…")
+        if self._overlay_error:
+            return self._overlay_error
+        return tr("Esperando partida…", "Waiting for a match…")
+
+    @Property("QVariantMap", notify=overlayChanged)
+    def overlayHero(self) -> dict:
+        return self._overlay_hero_payload(self._overlay_hero_id())
+
+    @Property("QVariantList", notify=overlayChanged)
+    def overlayEnemies(self) -> list[dict]:
+        out: list[dict] = []
+        for raw in self._overlay_enemy_ids():
+            payload = self._overlay_hero_payload(self._int_or_zero(raw))
+            if payload:
+                out.append(payload)
+        return out
+
+    @Property("QVariantList", notify=overlayChanged)
+    def overlayAllies(self) -> list[dict]:
+        out: list[dict] = []
+        for raw in self._overlay_ally_ids():
+            payload = self._overlay_hero_payload(self._int_or_zero(raw))
+            if payload:
+                out.append(payload)
+        return out
+
+    @Property(str, notify=overlayChanged)
+    def overlayTeam(self) -> str:
+        team = str(self._overlay_screen.get("team") or "")
+        if team in ("sapphire", "amber"):
+            return team
+        return ""
+
+    @Property(str, notify=overlayChanged)
+    def overlayTeamName(self) -> str:
+        team = self.overlayTeam
+        if team == "sapphire":
+            return tr("Sapphire", "Sapphire")
+        if team == "amber":
+            return tr("Amber", "Amber")
+        return ""
+
+    @Property("QVariantList", notify=overlayChanged)
+    def overlayCore(self) -> list[dict]:
+        return self._overlay_filtered("core")
+
+    @Property("QVariantList", notify=overlayChanged)
+    def overlayCounters(self) -> list[dict]:
+        return self._overlay_filtered("counters")
+
+    @Property(str, notify=overlayChanged)
+    def overlayNote(self) -> str:
+        if self._overlay_preview:
+            return tr(
+                "Vista previa con datos de ejemplo · estadísticas de los últimos 7 días.",
+                "Preview with sample data · stats from the last 7 days.",
+            )
+        if not self._overlay_enabled:
+            return tr("Overlay desactivado.", "Overlay off.")
+        roster = self._overlay_roster
+        screen_hud = bool(self._overlay_screen.get("hud"))
+        if roster:
+            if roster.get("source") == "live":
+                base = tr("Plantilla en vivo · retraso de 60–90 s", "Live roster · 60–90 s delay")
+            else:
+                base = tr("Lista pública de partidas activas", "Public active-match list")
+            count = self._int_or_zero(roster.get("player_count"))
+            if 0 < count < 12:
+                base += tr(f" · {count} jugadores", f" · {count} players")
+            if screen_hud:
+                base += tr(" · héroes leídos de tu pantalla", " · heroes read from your screen")
+            return base
+        if screen_hud:
+            return tr(
+                "Héroe y equipos leídos de la barra superior de tu pantalla · build con datos públicos de los últimos 7 días.",
+                "Hero and teams read from the top HUD bar on your screen · build from public stats of the last 7 days.",
+            )
+        if self._overlay_log.match_id:
+            return tr("Partida detectada en el registro del juego.", "Match detected in the game log.")
+        return tr(
+            "Entra en una partida: el overlay aparece solo. F8 lo muestra u oculta.",
+            "Join a match: the overlay appears by itself. F8 shows or hides it.",
+        )
+
+    @Property(bool, notify=overlayChanged)
+    def overlayLogDetected(self) -> bool:
+        return self._overlay_log_available
+
+    @Property(str, notify=overlayChanged)
+    def overlayLogHint(self) -> str:
+        return live_match.console_log_hint()
+
+    @Property(bool, notify=overlayChanged)
+    def overlayScreenEnabled(self) -> bool:
+        return self._overlay_screen_enabled
+
+    @Property(str, notify=overlayChanged)
+    def overlayScreenStatus(self) -> str:
+        if not self._overlay_screen_enabled:
+            return tr("Lectura de pantalla desactivada.", "Screen reading off.")
+        if self._overlay_screen_error:
+            return self._overlay_screen_error
+        screen = self._overlay_screen
+        if screen.get("hud"):
+            heroes = len(screen.get("allies") or []) + (1 if screen.get("hero_id") else 0) + len(screen.get("enemies") or [])
+            text = tr(f"HUD detectado: {heroes} héroes reconocidos.", f"HUD detected: {heroes} heroes recognized.")
+            name = self.overlayTeamName
+            if name:
+                text += tr(f" Equipo: {name}.", f" Team: {name}.")
+            return text
+        if self._overlay_log.match_id:
+            return tr(
+                "Partida detectada. Buscando la barra de héroes en pantalla…",
+                "Match detected. Looking for the hero bar on screen…",
+            )
+        return tr(
+            "Lectura automática: busca la barra de héroes del HUD en la pantalla.",
+            "Automatic reading: looking for the hero bar in the HUD.",
+        )
 
     @Slot(str, result=str)
     def maskName(self, name: str) -> str:
@@ -793,6 +1012,129 @@ class AppVM(QObject):
     def toggleMiniMode(self) -> None:
         self.setMiniMode(not self._mini)
 
+    @Slot(bool)
+    def setOverlayEnabled(self, value: bool) -> None:
+        value = bool(value)
+        if value == self._overlay_enabled:
+            return
+        self._overlay_enabled = value
+        self._settings.set("overlay_enabled", value)
+        self._sync_settings()
+        if value:
+            if self._overlay_tailer is None:
+                self._overlay_tailer = live_match.ConsoleLogTailer()
+            else:
+                self._overlay_tailer.reset()
+            self._overlay_log = live_match.LogSnapshot()
+            self._overlay_log_available = live_match.find_console_log() is not None
+            self._overlay_next_live = 0.0
+            self._overlay_next_active = 0.0
+            self._overlay_next_advice = 0.0
+            self._overlay_error = ""
+            self._overlay_reset_screen()
+            self._overlay_timer.start()
+        else:
+            self._overlay_timer.stop()
+            self._overlay_preview = False
+            self._overlay_reset()
+        self.overlayChanged.emit()
+        if value:
+            self._overlay_tick()
+
+    @Slot(str)
+    def setOverlayCorner(self, value: str) -> None:
+        corner = str(value or "").strip()
+        if corner not in OVERLAY_CORNERS or corner == self._overlay_corner:
+            return
+        self._overlay_corner = corner
+        self._settings.set("overlay_corner", corner)
+        self._sync_settings()
+        self.overlayChanged.emit()
+
+    @Slot()
+    def toggleOverlayPreview(self) -> None:
+        preview = not self._overlay_preview
+        if preview and not self._overlay_enabled:
+            self.setOverlayEnabled(True)
+        self._overlay_preview = preview
+        if preview:
+            self._overlay_roster = {
+                "match_id": 0, "hero_id": OVERLAY_PREVIEW_HERO, "team": 0,
+                "allies": list(OVERLAY_PREVIEW_ALLIES),
+                "enemies": list(OVERLAY_PREVIEW_ENEMIES),
+                "owned_item_ids": [], "player_count": 12, "source": "preview",
+                "detected_by": "preview",
+            }
+            self._overlay_advice = {}
+            self._overlay_advice_key = None
+            self._overlay_advice_loading = False
+            self._overlay_error = ""
+            self._overlay_next_advice = 0.0
+        elif self._overlay_roster and self._overlay_roster.get("detected_by") == "preview":
+            self._overlay_roster = None
+            self._overlay_advice = {}
+            self._overlay_advice_key = None
+            self._overlay_advice_loading = False
+            self._overlay_error = ""
+        self.overlayChanged.emit()
+        if preview:
+            self._overlay_maybe_fetch_advice(force=True)
+
+    @Slot()
+    def refreshOverlay(self) -> None:
+        if not self._overlay_enabled:
+            return
+        self._overlay_next_live = 0.0
+        self._overlay_next_active = 0.0
+        self._overlay_next_advice = 0.0
+        self._overlay_screen_next = 0.0
+        if self._overlay_preview:
+            self._overlay_maybe_fetch_advice(force=True)
+        else:
+            self._overlay_tick()
+            if self._overlay_roster or self._overlay_screen.get("hud"):
+                self._overlay_maybe_fetch_advice(force=True)
+        self.overlayChanged.emit()
+
+    @Slot(bool)
+    def setOverlayScreenEnabled(self, value: bool) -> None:
+        value = bool(value)
+        if value == self._overlay_screen_enabled:
+            return
+        self._overlay_screen_enabled = value
+        self._settings.set("overlay_screen_enabled", value)
+        self._sync_settings()
+        self._overlay_screen_error = ""
+        self._overlay_screen_next = 0.0
+        if not value:
+            self._overlay_reset_screen()
+        self.overlayChanged.emit()
+        if value and self._overlay_enabled and not self._overlay_preview and not self._overlay_hidden:
+            self._overlay_tick()
+
+    @Slot(bool)
+    def setOverlayHidden(self, value: bool) -> None:
+        value = bool(value)
+        if value == self._overlay_hidden:
+            return
+        self._overlay_hidden = value
+        self._settings.set("overlay_hidden", value)
+        self._sync_settings()
+        self.overlayChanged.emit()
+        if not value and self._overlay_enabled and not self._overlay_preview and not self._overlay_screen_busy:
+            self._overlay_screen_next = 0.0
+            self._overlay_tick()
+
+    @Slot()
+    def toggleOverlayHidden(self) -> None:
+        """Atajo F8 y bandeja: muestra u oculta el overlay sin apagar la lectura."""
+        if self._overlay_hidden:
+            if not self._overlay_enabled:
+                self.setOverlayEnabled(True)
+            self.setOverlayHidden(False)
+        else:
+            self.setOverlayHidden(True)
+
     @staticmethod
     def _local_path(path: str) -> str:
         text = str(path or "").strip()
@@ -943,6 +1285,13 @@ class AppVM(QObject):
             stale = int(time.time()) - self._last_sync
             if self._last_sync == 0 or stale >= 300:
                 QTimer.singleShot(1200, self._auto_sync)
+        if self._overlay_enabled:
+            if self._overlay_tailer is None:
+                self._overlay_tailer = live_match.ConsoleLogTailer()
+            self._overlay_log_available = live_match.find_console_log() is not None
+            self._overlay_next_live = 0.0
+            self._overlay_next_active = 0.0
+            self._overlay_timer.start()
 
     @Slot(int, int, int, int, bool)
     def saveWindow(self, x: int, y: int, w: int, h: int, maximized: bool) -> None:
@@ -957,6 +1306,7 @@ class AppVM(QObject):
     def shutdown(self) -> None:
         self._watch_timer.stop()
         self._status_timer.stop()
+        self._overlay_timer.stop()
         self._audio.shutdown()
         self._sync_settings()
 
@@ -1150,3 +1500,388 @@ class AppVM(QObject):
     def _watch_tick(self) -> None:
         if not self._syncing and self._player is not None:
             self.syncNow()
+
+    # ---------------------------------------------------- overlay: internos
+    @staticmethod
+    def _int_or_zero(value: Any) -> int:
+        try:
+            return int(value or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    def _overlay_hero_id(self) -> int:
+        screen_hero = self._int_or_zero(self._overlay_screen.get("hero_id"))
+        if screen_hero > 0:
+            return screen_hero
+        if self._overlay_roster:
+            return self._int_or_zero(self._overlay_roster.get("hero_id"))
+        key = getattr(self._overlay_log, "hero_key", "")
+        return live_match.hero_id_for_key(key) if key else 0
+
+    def _overlay_hero_payload(self, hero_id: int) -> dict:
+        hid = self._int_or_zero(hero_id)
+        if hid <= 0:
+            return {}
+        try:
+            for hero in gallery.heroes():
+                if int(hero.get("id") or 0) == hid:
+                    minimap = str(hero.get("minimap") or "")
+                    card = str(hero.get("card") or "")
+                    small = str(hero.get("small") or "")
+                    return {
+                        "id": hid,
+                        "name": str(hero.get("name") or ""),
+                        "icon": minimap or card or small,
+                        "minimap": minimap or card or small,
+                        "card": card or small,
+                        "art": str(hero.get("top") or card or small),
+                        "accent": str(hero.get("color") or ""),
+                    }
+        except Exception as err:  # noqa: BLE001
+            log.info("no se pudo leer el catalogo de heroes: %s", err)
+        return {"id": hid, "name": f"Hero {hid}", "icon": "", "minimap": "", "card": "", "art": "", "accent": ""}
+
+    def _overlay_enemy_ids(self) -> list[int]:
+        roster = self._overlay_roster or {}
+        out: list[int] = []
+        for raw in roster.get("enemies") or []:
+            value = self._int_or_zero(raw)
+            if value > 0 and value not in out:
+                out.append(value)
+        if out:
+            return out
+        out = []
+        for raw in self._overlay_screen.get("enemies") or []:
+            value = self._int_or_zero(raw)
+            if value > 0 and value not in out:
+                out.append(value)
+        return out
+
+    def _overlay_ally_ids(self) -> list[int]:
+        hero_id = self._overlay_hero_id()
+        roster = self._overlay_roster or {}
+        out: list[int] = []
+        for raw in roster.get("allies") or []:
+            value = self._int_or_zero(raw)
+            if value > 0 and value != hero_id and value not in out:
+                out.append(value)
+        if out:
+            return out
+        out = []
+        for raw in self._overlay_screen.get("allies") or []:
+            value = self._int_or_zero(raw)
+            if value > 0 and value != hero_id and value not in out:
+                out.append(value)
+        return out
+
+    def _overlay_reset_screen(self) -> None:
+        self._overlay_tracker.reset()
+        self._overlay_screen = {}
+        self._overlay_screen_error = ""
+        self._overlay_screen_next = 0.0
+
+    def _overlay_screen_tick(self, now: float) -> None:
+        if (
+            not self._overlay_screen_enabled
+            or not self._overlay_enabled
+            or self._overlay_preview
+            or self._overlay_hidden
+        ):
+            return
+        if self._overlay_screen_busy or now < self._overlay_screen_next:
+            return
+        self._overlay_screen_next = now + OVERLAY_SCREEN_EVERY_S
+        capture = screen_reader.capture_top_bar()
+        if capture is None:
+            self._overlay_screen_error = tr(
+                "No se pudo capturar la pantalla; se reintenta…",
+                "Could not capture the screen; retrying…",
+            )
+            self.overlayChanged.emit()
+            return
+        self._overlay_screen_busy = True
+        self._overlay_screen_error = ""
+        self._runner.submit(
+            screen_reader.read_top_bar,
+            capture,
+            on_done=self._overlay_screen_done,
+            on_error=self._overlay_screen_failed,
+        )
+
+    def _overlay_screen_done(self, result: Any) -> None:
+        self._overlay_screen_busy = False
+        if not self._overlay_enabled or self._overlay_preview:
+            return
+        if not isinstance(result, dict):
+            return
+        if result.get("error") and not result.get("slots"):
+            self._overlay_screen_error = tr(
+                "Lectura de pantalla no disponible; se reintenta…",
+                "Screen reading not available; retrying…",
+            )
+            self.overlayChanged.emit()
+            return
+        snap = self._overlay_tracker.update(result)
+        self._overlay_screen_error = ""
+        if snap != self._overlay_screen:
+            self._overlay_screen = snap
+            self.overlayChanged.emit()
+            self._overlay_maybe_fetch_advice()
+
+    def _overlay_screen_failed(self, err: Any) -> None:
+        self._overlay_screen_busy = False
+        log.info("fallo al reconocer la pantalla: %s", err)
+        self._overlay_screen_next = time.monotonic() + 5.0
+
+    def _overlay_owned_ids(self) -> set[int]:
+        roster = self._overlay_roster or {}
+        out: set[int] = set()
+        for raw in roster.get("owned_item_ids") or []:
+            try:
+                out.add(int(raw))
+            except (TypeError, ValueError):
+                continue
+        return out
+
+    def _overlay_filtered(self, key: str) -> list[dict]:
+        rows = self._overlay_advice.get(key) if isinstance(self._overlay_advice, dict) else None
+        if not isinstance(rows, list):
+            return []
+        owned = self._overlay_owned_ids()
+        out: list[dict] = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            if self._int_or_zero(row.get("itemId")) in owned:
+                continue
+            out.append(row)
+        return out
+
+    def _overlay_clear_roster(self) -> None:
+        self._overlay_roster = None
+        self._overlay_advice = {}
+        self._overlay_advice_key = None
+        self._overlay_advice_loading = False
+        self._overlay_error = ""
+        self._overlay_active_misses = 0
+
+    def _overlay_reset(self) -> None:
+        self._overlay_clear_roster()
+        self._overlay_reset_screen()
+        self._overlay_log = live_match.LogSnapshot()
+        self._overlay_log_match_seen = 0
+
+    def _overlay_desired_advice_key(self) -> tuple | None:
+        roster = self._overlay_roster
+        if not self._overlay_preview and not self._overlay_enabled:
+            return None
+        hero_id = self._overlay_hero_id()
+        if hero_id <= 0:
+            return None
+        enemies: list[int] = []
+        for raw in self._overlay_enemy_ids():
+            value = self._int_or_zero(raw)
+            if value > 0 and value != hero_id and value not in enemies:
+                enemies.append(value)
+        if not enemies:
+            return None
+        enemies.sort()
+        return (hero_id, tuple(enemies))
+
+    def _overlay_maybe_fetch_advice(self, force: bool = False) -> None:
+        key = self._overlay_desired_advice_key()
+        if key is None or self._overlay_advice_loading:
+            return
+        now = time.monotonic()
+        if key != self._overlay_advice_key:
+            self._overlay_advice_key = key
+            self._overlay_advice = {}
+            self._overlay_next_advice = 0.0
+            self.overlayChanged.emit()
+        if not force and now < self._overlay_next_advice:
+            return
+        self._overlay_advice_loading = True
+        self._overlay_next_advice = now + 60.0
+        self.overlayChanged.emit()
+        hero_id, enemies = key
+        self._runner.submit(
+            live_advisor.recommend,
+            hero_id,
+            list(enemies),
+            on_done=lambda res, k=key: self._overlay_advice_done(k, res),
+            on_error=lambda err, k=key: self._overlay_advice_failed(k, err),
+        )
+
+    def _overlay_advice_done(self, key: tuple, result: Any) -> None:
+        self._overlay_advice_loading = False
+        if key != self._overlay_advice_key:
+            self._overlay_maybe_fetch_advice()
+            return
+        data = result if isinstance(result, dict) else {}
+        self._overlay_advice = data
+        self._overlay_next_advice = time.monotonic() + (
+            60.0 if data.get("error") else OVERLAY_ADVICE_EVERY_S
+        )
+        self.overlayChanged.emit()
+
+    def _overlay_advice_failed(self, key: tuple, err: Any) -> None:
+        self._overlay_advice_loading = False
+        if key != self._overlay_advice_key:
+            return
+        self._overlay_advice = {
+            "error": tr(
+                "No se pudieron cargar las recomendaciones.",
+                "Could not load recommendations.",
+            )
+        }
+        self._overlay_next_advice = time.monotonic() + 60.0
+        self.overlayChanged.emit()
+
+    def _overlay_live_done(self, result: Any) -> None:
+        self._overlay_live_busy = False
+        if not self._overlay_enabled or self._overlay_preview:
+            return
+        log_match = int(self._overlay_log.match_id or 0)
+        if not isinstance(result, dict):
+            self._overlay_next_live = time.monotonic() + 12.0
+            if log_match and not self._overlay_error:
+                self._overlay_error = tr(
+                    "La transmisión en vivo aún no responde. Se reintenta…",
+                    "Live broadcast not responding yet. Retrying…",
+                )
+                self.overlayChanged.emit()
+            return
+        match_id = self._int_or_zero(result.get("match_id"))
+        if log_match and match_id and match_id != log_match:
+            return
+        ctx = dict(result)
+        ctx["detected_by"] = "log" if log_match else "active"
+        self._overlay_roster = ctx
+        self._overlay_error = ""
+        self._overlay_next_live = time.monotonic() + OVERLAY_LIVE_EVERY_S
+        self._overlay_maybe_fetch_advice()
+        self.overlayChanged.emit()
+
+    def _overlay_live_failed(self, err: Any) -> None:
+        self._overlay_live_busy = False
+        if not self._overlay_enabled:
+            return
+        self._overlay_next_live = time.monotonic() + 12.0
+        self._overlay_error = getattr(err, "message", "") or tr(
+            "Sin conexión con la API. Se reintenta…",
+            "No connection to the API. Retrying…",
+        )
+        self.overlayChanged.emit()
+
+    def _overlay_active_done(self, result: Any) -> None:
+        self._overlay_live_busy = False
+        if not self._overlay_enabled or self._overlay_preview:
+            return
+        if self._overlay_log.match_id > 0:
+            self._overlay_next_live = 0.0
+            return
+        ctx = None
+        if isinstance(result, dict):
+            try:
+                ctx = live_match.build_context(
+                    result.get("players"), self._int_or_zero(self._own_player), 0
+                )
+            except Exception:  # noqa: BLE001
+                ctx = None
+        if ctx:
+            ctx["match_id"] = self._int_or_zero(result.get("match_id"))
+            ctx["source"] = str(result.get("source") or "active")
+            ctx["detected_by"] = "active"
+            self._overlay_active_misses = 0
+            self._overlay_roster = ctx
+            self._overlay_error = ""
+            self._overlay_next_active = time.monotonic() + OVERLAY_ACTIVE_EVERY_S
+            self._overlay_maybe_fetch_advice()
+            self.overlayChanged.emit()
+            return
+        self._overlay_active_misses += 1
+        if (
+            self._overlay_active_misses >= 2
+            and self._overlay_roster
+            and self._overlay_roster.get("detected_by") == "active"
+        ):
+            self._overlay_clear_roster()
+            self.overlayChanged.emit()
+
+    def _overlay_active_failed(self, err: Any) -> None:
+        self._overlay_live_busy = False
+        if not self._overlay_enabled:
+            return
+        self._overlay_active_misses += 1
+        if (
+            self._overlay_active_misses >= 2
+            and self._overlay_roster
+            and self._overlay_roster.get("detected_by") == "active"
+        ):
+            self._overlay_clear_roster()
+        self._overlay_next_active = time.monotonic() + OVERLAY_ACTIVE_EVERY_S
+        self.overlayChanged.emit()
+
+    def _overlay_tick(self) -> None:
+        if not self._overlay_enabled:
+            return
+        if self._overlay_preview:
+            self._overlay_maybe_fetch_advice()
+            return
+        now = time.monotonic()
+        try:
+            if self._overlay_tailer is None:
+                self._overlay_tailer = live_match.ConsoleLogTailer()
+            snap = self._overlay_tailer.poll()
+        except Exception as err:  # noqa: BLE001 - el overlay nunca rompe la app
+            log.info("no se pudo leer el registro del juego: %s", err)
+            snap = live_match.LogSnapshot()
+        available = self._overlay_tailer is not None and self._overlay_tailer.path is not None
+        if available != self._overlay_log_available:
+            self._overlay_log_available = available
+            self.overlayChanged.emit()
+        if snap != self._overlay_log:
+            self._overlay_log = snap
+            self.overlayChanged.emit()
+        log_match = int(snap.match_id or 0)
+        roster = self._overlay_roster
+        if roster and roster.get("detected_by") != "preview":
+            roster_match = self._int_or_zero(roster.get("match_id"))
+            if log_match and roster_match != log_match:
+                self._overlay_clear_roster()
+            elif not log_match and roster.get("detected_by") == "log":
+                self._overlay_clear_roster()
+        if log_match > 0:
+            if not self._overlay_live_busy and now >= self._overlay_next_live:
+                self._overlay_live_busy = True
+                self._overlay_next_live = now + OVERLAY_LIVE_EVERY_S
+                account = self._int_or_zero(self._own_player)
+                hero_fallback = live_match.hero_id_for_key(snap.hero_key) if snap.hero_key else 0
+                prev_match = self._int_or_zero((self._overlay_roster or {}).get("match_id"))
+                timeout = 25.0 if prev_match == log_match else 60.0
+                self._runner.submit(
+                    live_match.resolve_match,
+                    log_match,
+                    account,
+                    hero_fallback,
+                    timeout,
+                    on_done=self._overlay_live_done,
+                    on_error=self._overlay_live_failed,
+                )
+        else:
+            account = self._int_or_zero(self._own_player)
+            if account > 0 and not self._overlay_live_busy and now >= self._overlay_next_active:
+                self._overlay_live_busy = True
+                self._overlay_next_active = now + OVERLAY_ACTIVE_EVERY_S
+                self._runner.submit(
+                    live_match.find_active_match,
+                    account,
+                    on_done=self._overlay_active_done,
+                    on_error=self._overlay_active_failed,
+                )
+        if log_match > 0 and self._overlay_log_match_seen != log_match:
+            self._overlay_log_match_seen = log_match
+            self._overlay_reset_screen()
+            self.overlayChanged.emit()
+        self._overlay_screen_tick(now)
+        self._overlay_maybe_fetch_advice()

@@ -105,6 +105,20 @@ Item {
         return !!icons[key]
     }
 
+    readonly property var cornerOptions: [
+        { value: "left-center", label: qsTr("Centro izquierda") },
+        { value: "right-center", label: qsTr("Centro derecha") },
+        { value: "top-left", label: qsTr("Arriba izquierda") },
+        { value: "top-right", label: qsTr("Arriba derecha") },
+        { value: "bottom-left", label: qsTr("Abajo izquierda") },
+        { value: "bottom-right", label: qsTr("Abajo derecha") }
+    ]
+    readonly property int cornerIndex: {
+        for (var i = 0; i < cornerOptions.length; i++) {
+            if (cornerOptions[i].value === App.overlayCorner) return i
+        }
+        return 0
+    }
     readonly property var intervalOptions: [
         { label: "1 min", value: 60 },
         { label: "2 min", value: 120 },
@@ -525,6 +539,215 @@ Item {
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            // ============================================== fila 0c: overlay en vivo
+            DLEntrance {
+                width: parent.width
+                height: 440
+                order: 2
+                DLPanel {
+                    width: parent.width
+                    height: 440
+                    title: qsTr("Overlay en vivo")
+                    subtitle: qsTr("Héroe, equipo, enemigos y build recomendada durante la partida")
+                    icon: "eye"
+
+                    Column {
+                        width: parent.width
+                        spacing: 10
+
+                        Item {
+                            width: parent.width
+                            height: 40
+
+                            DLSwitch {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: App.overlayEnabled
+                                onToggled: (value) => App.setOverlayEnabled(value)
+                            }
+                            Column {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 58
+                                anchors.right: overlayButtons.left
+                                anchors.rightMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Text {
+                                    text: qsTr("Activar overlay en la partida")
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 15
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: qsTr("Ventana encima del juego, sin foco y con clics atravesados")
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                            }
+                            Row {
+                                id: overlayButtons
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 10
+                                DLButton {
+                                    compact: true
+                                    icon: "eye"
+                                    text: App.overlayPreview ? qsTr("Cerrar vista previa") : qsTr("Vista previa")
+                                    onClicked: App.toggleOverlayPreview()
+                                }
+                                DLButton {
+                                    compact: true
+                                    icon: "refresh"
+                                    text: qsTr("Actualizar")
+                                    enabled: App.overlayEnabled
+                                    onClicked: App.refreshOverlay()
+                                }
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: App.overlayStatus
+                            color: App.overlayEnabled ? Theme.accent : Theme.textDim
+                            font.family: Theme.fBody
+                            font.weight: Font.DemiBold
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                        }
+
+                        Item {
+                            width: parent.width
+                            height: 40
+
+                            DLSwitch {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: App.overlayEnabled && !App.overlayHidden
+                                enabled: App.overlayEnabled
+                                opacity: App.overlayEnabled ? 1 : 0.5
+                                onToggled: (value) => App.setOverlayHidden(!value)
+                            }
+                            Column {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 58
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Text {
+                                    text: qsTr("Mostrar overlay en pantalla")
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 15
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: qsTr("Atajo global F8 (también en la bandeja del sistema)")
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+
+                        Row {
+                            width: parent.width
+                            height: 34
+                            spacing: 10
+                            Text {
+                                width: 92
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: qsTr("Posición")
+                                color: Theme.text
+                                font.family: Theme.fBody
+                                font.weight: Font.DemiBold
+                                font.pixelSize: 14
+                            }
+                            DLSelect {
+                                width: 190
+                                anchors.verticalCenter: parent.verticalCenter
+                                enabled: App.overlayEnabled
+                                opacity: App.overlayEnabled ? 1 : 0.5
+                                options: screen.cornerOptions
+                                currentIndex: screen.cornerIndex
+                                onActivated: (index) => App.setOverlayCorner(screen.cornerOptions[index].value)
+                            }
+                        }
+
+                        Item {
+                            width: parent.width
+                            height: 40
+
+                            DLSwitch {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: App.overlayScreenEnabled
+                                onToggled: (value) => App.setOverlayScreenEnabled(value)
+                            }
+                            Column {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 58
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Text {
+                                    text: qsTr("Leer héroes automáticamente de la pantalla")
+                                    color: Theme.text
+                                    font.family: Theme.fBody
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 15
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: qsTr("Detecta tu héroe, tu equipo y los enemigos en la barra superior del HUD")
+                                    color: Theme.textDim
+                                    font.family: Theme.fBody
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: App.overlayScreenStatus
+                            color: App.overlayScreenEnabled ? Theme.accentSoft : Theme.textDim
+                            font.family: Theme.fBody
+                            font.weight: Font.DemiBold
+                            font.pixelSize: 13
+                        }
+
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: App.overlayLogDetected
+                                ? qsTr("Registro del juego detectado (opcional): ") + App.overlayLogHint
+                                : qsTr("Registro del juego no encontrado (opcional). Para mejorar la build, agrega -condebug en Steam: Deadlock → Propiedades → Opciones de lanzamiento → agrega -condebug. Ruta esperada: ") + App.overlayLogHint
+                            color: App.overlayLogDetected ? Theme.textDim : Theme.gold
+                            font.family: Theme.fBody
+                            font.pixelSize: 12
+                            lineHeight: 1.15
+                        }
+
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: qsTr("No lee memoria, no inyecta código y no envía entradas. La lectura de pantalla captura solo la barra superior del HUD cada ~2 s y compara los retratos con el catálogo local; esa imagen no sale de tu equipo. El registro (-condebug) y los datos públicos de deadlock-api.com son opcionales. En pantalla completa exclusiva puede no verse: usa ventana sin bordes. No hay garantía oficial de Valve.")
+                            color: Theme.textMute
+                            font.family: Theme.fBody
+                            font.pixelSize: 12
+                            lineHeight: 1.15
                         }
                     }
                 }

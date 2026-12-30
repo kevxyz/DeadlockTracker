@@ -19,6 +19,8 @@ DEFAULT_HERO_ACCENT = "#C9A15A"
 _HERO_FILE_KEYS = {
     "card": "card",
     "small": "small",
+    "minimap": "minimap",
+    "top": "top",
     "critical": "critical",
     "gloat": "gloat",
     "background": "background",
